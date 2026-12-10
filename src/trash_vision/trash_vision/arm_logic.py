@@ -18,6 +18,10 @@ DEFAULT_POSES = {
     'grasp': [0.0, 0.0, 45.0, 20.0, 0.0, 50.0],
     'lift': [0.0, -40.0, 60.0, 30.0, 0.0, 0.0],
     'deposit': [90.0, -30.0, 60.0, 30.0, 0.0, 50.0],
+    # Raised waypoint used when leaving or returning to stow (see
+    # arm_safety.route_via_hover); its pan and gripper values are ignored.
+    # TODO: Bryan to set it clear of the bag hoop and camera mast.
+    'hover': [0.0, -90.0, 45.0, 60.0, 0.0, 0.0],
 }
 
 # Sequences of (pose name, gripper override or None).

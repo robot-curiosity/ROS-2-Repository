@@ -15,15 +15,16 @@ from std_srvs.srv import Trigger
 
 # Logic:
 from trash_vision import arm_logic as al
+from trash_vision import arm_safety as asf
 
 
 # Backend that only logs (used when no serial port is set):
 class DryRunBackend:
     """Arm backend that only remembers the last pose."""
 
-    def __init__(self) -> None:
-        """Start at the stow pose."""
-        self.pose = list(al.DEFAULT_POSES['stow'])
+    def __init__(self, pose=None) -> None:
+        """Start at the given pose (stow by default)."""
+        self.pose = list(al.DEFAULT_POSES['stow'] if pose is None else pose)
 
     def read(self):
         """Return the stored pose."""
@@ -66,6 +67,21 @@ class LeRobotBackend:
         self._robot.disconnect()
 
 
+# Backend wrapper so state publishing never interleaves with a move:
+class _LockedBackend:
+    def __init__(self, backend, lock) -> None:
+        self._backend = backend
+        self._lock = lock
+
+    def read(self):
+        with self._lock:
+            return self._backend.read()
+
+    def write(self, pose) -> None:
+        with self._lock:
+            self._backend.write(pose)
+
+
 # Arm node:
 class ArmNode(Node):
     """Pick service and joint state publisher for the SO101 arm."""
@@ -78,14 +94,25 @@ class ArmNode(Node):
         self.declare_parameter('port', '')
         self.declare_parameter('robot_id', 'curiosity_follower')
         self.declare_parameter('use_degrees', True)
-        # TODO: Bryan to calibrate limits, gripper values and poses.
-        self.declare_parameter('joint_min', [-100.0] * 6)
-        self.declare_parameter('joint_max', [100.0] * 6)
+        # dry_run true: plan and log joint targets, never open the servos.
+        self.declare_parameter('dry_run', True)
+        # Joint limits default to the SO-101 URDF (arm_safety.py cites the
+        # file). TODO: Bryan to check them against the calibrated arm.
+        urdf_min, urdf_max = asf.urdf_limits(True)
+        self.declare_parameter('joint_min', urdf_min)
+        self.declare_parameter('joint_max', urdf_max)
+        # TODO: Bryan to calibrate gripper values and poses.
         self.declare_parameter('gripper_open', 50.0)
         self.declare_parameter('gripper_closed', 0.0)
         self.declare_parameter('grasp_min_gap', 5.0)
-        self.declare_parameter('max_step', 3.0)
+        # Speed limits (agent defaults, not measured). TODO: Bryan to tune.
+        self.declare_parameter('max_speed', 30.0)
+        self.declare_parameter('max_accel', 60.0)
         self.declare_parameter('step_period_s', 0.05)
+        self.declare_parameter('move_timeout_s', 10.0)
+        self.declare_parameter('reach_tolerance', 4.0)
+        self.declare_parameter('stow_tolerance', 5.0)
+        self.declare_parameter('pick_requires_target', True)
         self.declare_parameter('state_rate_hz', 10.0)
         # IK pick waypoints (arm_kinematics.py). Off until Bryan has
         # calibrated joint_sign/offset and the mount position.
@@ -112,9 +139,14 @@ class ArmNode(Node):
         for problem in problems:
             self.get_logger().error(problem)
 
-        lo = list(self.get_parameter('joint_min').value)
-        hi = list(self.get_parameter('joint_max').value)
-        self._limits = list(zip(lo, hi))
+        self._limits, err = asf.limits_from_params(
+            self.get_parameter('joint_min').value,
+            self.get_parameter('joint_max').value)
+        if err:
+            self.get_logger().error(
+                '%s; using the SO-101 URDF limits' % err)
+            self._limits = list(zip(*asf.urdf_limits(True)))
+        self._dry_run = bool(self.get_parameter('dry_run').value)
 
         self._lock = threading.Lock()
         self._backend = self._open_backend()
@@ -147,13 +179,19 @@ class ArmNode(Node):
     # Build the pose table for one pick (IK if enabled and target fresh):
     def _pick_poses(self):
         """Return (poses, error). error is None when poses can be used."""
-        if not bool(self.get_parameter('ik_enabled').value):
-            return self._poses, None
-        age = time.monotonic() - self._target_time
-        if (self._target is None
-                or age > float(self.get_parameter('target_max_age_s').value)):
-            return None, 'no fresh target with base_x/base_y'
         g = self.get_parameter
+        ik = bool(g('ik_enabled').value)
+        if ik or bool(g('pick_requires_target').value):
+            why = asf.target_problem(
+                self._target, time.monotonic() - self._target_time,
+                float(g('target_max_age_s').value),
+                float(g('ik_zone_min_x').value),
+                float(g('ik_zone_max_x').value),
+                float(g('ik_zone_max_abs_y').value))
+            if why:
+                return None, why
+        if not ik:
+            return self._poses, None
         cfg = al.PickConfig(
             mount_x=float(g('ik_mount_x').value),
             mount_y=float(g('ik_mount_y').value),
@@ -178,12 +216,17 @@ class ArmNode(Node):
 
     # Open backend:
     def _open_backend(self):
+        if self._dry_run:
+            self.get_logger().warning(
+                'arm dry_run: planned joint targets are logged, nothing is '
+                'sent to the servos. Set dry_run: false to move the arm.')
+            return DryRunBackend(self._poses['stow'])
         port = self.get_parameter('port').value
         if not port:
             self.get_logger().warning(
                 'arm idle: set port in config/robot.yaml (dry-run, no '
                 'motion). TODO: Bryan to fill in.')
-            return DryRunBackend()
+            return DryRunBackend(self._poses['stow'])
         try:
             return LeRobotBackend(
                 port, self.get_parameter('robot_id').value,
@@ -191,7 +234,7 @@ class ArmNode(Node):
         except Exception as exc:
             self.get_logger().error(
                 'Cannot open arm on %s: %s; using dry-run' % (port, exc))
-            return DryRunBackend()
+            return DryRunBackend(self._poses['stow'])
 
     # Publish joint state:
     def _publish_state(self) -> None:
@@ -227,19 +270,21 @@ class ArmNode(Node):
                     return res
             targets = al.plan_sequence(
                 name, poses, grip_open, grip_closed)
-            step = float(self.get_parameter('max_step').value)
-            period = float(self.get_parameter('step_period_s').value)
-            # Check every pose before moving (a bad one raises here).
-            targets = [al.clamp_pose(t, self._limits) for t in targets]
-            for target in targets:
-                with self._lock:
-                    current = self._backend.read()
-                for pose in al.interpolate(current, target, step):
-                    with self._lock:
-                        self._backend.write(al.clamp_pose(pose, self._limits))
-                    time.sleep(period)
-            res.success = True
-            res.message = name + ' done'
+            ok, message = self._execute(targets)
+            res.success = ok
+            if ok:
+                res.message = name + ' ' + message
+            elif message.startswith('arm error'):
+                res.message = message
+            else:
+                res.message = 'arm error: ' + message
+            if not ok:
+                self.get_logger().error(res.message)
+                return res
+            if name == 'pick' and self._dry_run:
+                # Nothing was picked: do not report an item as held.
+                res.success = False
+                return res
             if name == 'pick':
                 with self._lock:
                     grip = self._backend.read()[-1]
@@ -257,6 +302,23 @@ class ArmNode(Node):
             with self._lock:
                 self._busy = False
         return res
+
+    # Execute targets with limits, hover, speed profile and stow-on-error:
+    def _execute(self, targets):
+        g = self.get_parameter
+        cfg = asf.MotionConfig(
+            limits=self._limits,
+            stow=list(self._poses['stow']),
+            hover=list(self._poses['hover']),
+            max_speed=float(g('max_speed').value),
+            max_accel=float(g('max_accel').value),
+            period=float(g('step_period_s').value),
+            move_timeout_s=float(g('move_timeout_s').value),
+            reach_tolerance=float(g('reach_tolerance').value),
+            stow_tolerance=float(g('stow_tolerance').value))
+        return asf.run_moves(
+            _LockedBackend(self._backend, self._lock), targets, cfg,
+            self._dry_run, self.get_logger().info)
 
     # Shutdown:
     def close(self) -> None:
