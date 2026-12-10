@@ -77,7 +77,8 @@ let `hardware_check` catch duplicates.
 - Fill in: `arm.port` (`ls /dev/ttyACM*`), then joint limits, gripper open/closed and the five poses. They are placeholders: tune each one at low speed.
 - Run: `ros2 launch trash_vision bringup_arm.launch.py`; command stow, pre_grasp, grasp, lift, deposit one at a time via the arm node's pick service/topics.
 - PASS: arm reaches each pose without hitting the frame, gripper closes on a can and the can stays held.
-- Common failure: wrong port or permission denied (add user to `dialout`); a pose that collides, lower `max_step` and re-tune.
+- Safety: `dry_run: true` (default) only logs the planned waypoints; set `dry_run: false` to move. Leaving and returning to stow goes via `pose_hover`; poses outside `joint_min/max` are refused; on a timeout or error the arm stows. Set `pick_requires_target: false` to test `/arm/pick` without the detector.
+- Common failure: wrong port or permission denied (add user to `dialout`); a pose that collides, lower `max_speed` and re-tune `pose_hover`.
 
 ## 7. IMU and GPS
 

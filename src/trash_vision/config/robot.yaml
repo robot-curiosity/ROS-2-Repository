@@ -66,13 +66,19 @@ arm:
     port: ""                  # serial port of the SO101 follower, e.g. /dev/ttyACM0 (ls /dev/ttyACM*)
     robot_id: "curiosity_follower"  # LeRobot calibration id
     use_degrees: true         # joint units in degrees
-    joint_min: [-100.0, -100.0, -100.0, -100.0, -100.0, -100.0]  # lower limit per joint (calibrate)
-    joint_max: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]        # upper limit per joint (calibrate)
+    dry_run: true             # true = log the planned joint targets and send NOTHING to the servos; set false only when the arm is clear and a hand is on its power
+    joint_min: [-110.0, -100.0, -96.83, -95.0, -157.21, -10.0]  # lower limit per joint, degrees, from SO-101 URDF (URDF-arm branch so101_arm_macro.xacro). TODO: Bryan to check vs calibrated arm
+    joint_max: [110.0, 100.0, 96.83, 95.0, 162.79, 100.0]       # upper limit per joint, same source. A pose outside these is refused, not clamped
     gripper_open: 50.0        # gripper value when open (calibrate)
     gripper_closed: 0.0       # gripper value when closed (calibrate)
     grasp_min_gap: 5.0        # gripper must stay open at least this much when holding a can
-    max_step: 3.0             # max joint change per step (degrees)
-    step_period_s: 0.05       # seconds per interpolation step
+    max_speed: 30.0           # deg/s for the fastest-moving joint (agent default, not measured; TODO: Bryan to tune)
+    max_accel: 60.0           # deg/s^2 (agent default, not measured; TODO: Bryan to tune)
+    step_period_s: 0.05       # seconds between commanded poses
+    move_timeout_s: 10.0      # s allowed for one waypoint (move + settle); on timeout or error the arm goes back to stow
+    reach_tolerance: 4.0      # deg, the arm counts as at a waypoint when every joint but the gripper is this close
+    stow_tolerance: 5.0       # deg, a pose this close to pose_stow counts as stow (moves from/to stow go via pose_hover)
+    pick_requires_target: true  # true = arm/pick is refused without a fresh /vision/target inside the ik_zone_* pick zone (set false only for bench tests without the detector)
     state_rate_hz: 10.0       # joint state publish rate
     ik_enabled: false         # true = compute pick waypoints from /vision/target base_x/base_y with arm_kinematics (enable only after the ik_* values below are calibrated)
     ik_mount_x: 0.115         # m, arm base ahead of base_link. TODO: Bryan to measure (0.115 is the experimental branch's drivebase, not this CAD)
@@ -92,6 +98,7 @@ arm:
     pose_grasp: [0.0, 0.0, 45.0, 20.0, 0.0, 50.0]        # placeholder pose, calibrate
     pose_lift: [0.0, -40.0, 60.0, 30.0, 0.0, 0.0]        # placeholder pose, calibrate
     pose_deposit: [90.0, -30.0, 60.0, 30.0, 0.0, 50.0]   # placeholder pose, calibrate
+    pose_hover: [0.0, -90.0, 45.0, 60.0, 0.0, 0.0]       # raised waypoint between stow and any other pose (pan and gripper ignored). TODO: Bryan to set clear of the bag hoop and camera mast
 gps_imu:
   ros__parameters:
     gps_port: ""              # GPS serial port, e.g. /dev/ttyAMA0
