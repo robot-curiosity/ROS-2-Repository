@@ -51,6 +51,7 @@ setup(
             'analyze_run = trash_vision.analyze_run:run',
             'replay_run = trash_vision.replay_run:run',
             'sweep_sim = trash_vision.sweep_sim:run',
+            'rig_pick = trash_vision.rig_pick:main',
         ],
     },
 )

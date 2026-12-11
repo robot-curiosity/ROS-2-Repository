@@ -80,6 +80,15 @@ let `hardware_check` catch duplicates.
 - Safety: `dry_run: true` (default) only logs the planned waypoints; set `dry_run: false` to move. Leaving and returning to stow goes via `pose_hover`; poses outside `joint_min/max` are refused; on a timeout or error the arm stows. Set `pick_requires_target: false` to test `/arm/pick` without the detector.
 - Common failure: wrong port or permission denied (add user to `dialout`); a pose that collides, lower `max_speed` and re-tune `pose_hover`.
 
+## Arm and camera on the bench (before mounting)
+
+- Set up: arm and camera clamped to the bench, cans on the same surface. Hand on the arm power.
+- Fill in the `rig:` group in `robot.yaml`, measured from the ARM BASE (not base_link): `camera_x_m` (ahead, negative = behind), `camera_y_m` (left), `camera_height_m` (lens above the surface), `camera_pitch_deg` (down), `arm_base_height_m` (0 if on the same table), then `camera_pose_measured: true`. Also `arm.port` and `detector.model_path`/`camera_source`.
+- Run: `ros2 launch trash_vision rig.launch.py` (detector and arm only, with the rig pose; the arm gets IK on and its mount at the frame origin), then in a second terminal `ros2 run trash_vision rig_pick --dry-run` to see plans, then `ros2 run trash_vision rig_pick`: each detection prints the target in arm-base metres and the joint targets; Enter picks, deposits and stows, `s` skips, `q` quits. Attempts go to `~/curiosity_trials/rig_*.jsonl`, `ros2 run trash_vision trial_summary` reads them.
+- The arm still obeys `arm.dry_run` (default true: nothing moves). Set `dry_run: false` only after the dry-run plans look right.
+- PASS: printed x/y match a tape measure from the arm base within about 3 cm; the arm grasps the can and deposits it.
+- Common failure: `detector_frame_mismatch` (detector not started by `rig.launch.py`); `outside pick zone` (`rig.zone_*`); `target not reachable` (can too far or `ik_grasp_height`/`arm_base_height_m` wrong); grasp misses by a constant offset (`ik_joint_sign`/`ik_joint_offset` not calibrated).
+
 ## 7. IMU and GPS
 
 - Wire: BNO055 on I2C (GPIO2/3), GPS on a UART (GPIO14/15) or USB. Keep sonar/motor pins off those GPIOs.
