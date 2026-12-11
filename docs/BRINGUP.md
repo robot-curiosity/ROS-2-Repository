@@ -70,6 +70,7 @@ let `hardware_check` catch duplicates.
 - Run: `ros2 run trash_vision hardware_check camera`, `ros2 launch trash_vision bringup_camera.launch.py`, `ros2 topic echo /vision/target`. Put a marker at a known distance and run `ros2 run trash_vision calibrate_camera`; then a can at the arm pick spot and `ros2 run trash_vision calibrate_pick_zone` (sets `behavior.pick_floor_y` and `pick_center_tolerance`).
 - PASS: `[PASS] camera`; a can in view gives a target with `base_x`, `base_y` close to the tape measure (within about 3 cm at the pick spot).
 - Common failure: no frames (wrong `camera_source`, stream not running); `base_x` consistently off (pitch or height wrong).
+- Detector accuracy (optional, before field trials): with the detector stopped, `ros2 run trash_vision capture_dataset --surface <s> --lighting <l> --litter <type> --distance <m>` saves frames plus metadata JSON (no upload). Label them, then `ros2 run trash_vision eval_detector --model <model> --images <dir>/images` prints precision/recall per class, a confusion table and the F1-best `detector.confidence`. Retraining: [train_detector.md](train_detector.md).
 
 ## 6. Arm
 

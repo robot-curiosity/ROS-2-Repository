@@ -49,6 +49,8 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | arm and camera on the bench (rig) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision rig_pick` (`--dry-run` plan only, `--auto` no prompt) | `rig:` values in `robot.yaml`, BRINGUP "Arm and camera on the bench" |
 | fit the camera pose to the arm (camera-to-arm calibration) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision calibrate_handeye` (`--load <file>.json` re-fits saved samples) | 6+ cans at spots measured from the arm base, BRINGUP "Arm and camera on the bench" |
 | check where the arm goes vs the camera | `ros2 run trash_vision arm_touch_test` | after `calibrate_handeye`, `arm.dry_run: false` |
+| save camera frames for training data | `ros2 run trash_vision capture_dataset --surface grass --lighting sun --litter can --distance 0.4` (Enter = save, `key=value` = change, `--interval 2` = timed, `q` = quit) | detector stopped (stream takes one client); frames in `~/curiosity_dataset/<session>/`, no upload |
+| score the detector, pick the confidence | `ros2 run trash_vision eval_detector --model <model> --images <dir>/images` | YOLO labels in `<dir>/labels`, [train_detector.md](train_detector.md) |
 | run the sim (no hardware) | `ros2 launch trash_vision sim.launch.py` | nothing |
 | watch it live | `ros2 run trash_vision dashboard`, open `http://<pi-address>:8080` | nodes running |
 | change settings from the page | `ros2 run trash_vision dashboard --allow-write` (no password, trusted network only) | nodes running |
