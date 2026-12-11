@@ -262,11 +262,11 @@ class ArmNode(Node):
             grip_open = float(self.get_parameter('gripper_open').value)
             grip_closed = float(self.get_parameter('gripper_closed').value)
             poses = self._poses
-            if name == 'pick':
+            if name in al.TARGET_SEQUENCES:
                 poses, error = self._pick_poses()
                 if error:
                     res.success = False
-                    res.message = 'pick rejected: ' + error
+                    res.message = name + ' rejected: ' + error
                     return res
             targets = al.plan_sequence(
                 name, poses, grip_open, grip_closed)

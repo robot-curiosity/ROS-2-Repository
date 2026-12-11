@@ -31,7 +31,13 @@ SEQUENCES = {
     'deposit': [('deposit', 'close'), ('deposit', 'open'),
                 ('stow', 'close')],
     'stow': [('stow', None)],
+    # arm_touch_test (item 47): hover at pre_grasp above the current target
+    # (IK, like pick) and stay there; call stow afterwards.
+    'touch': [('pre_grasp', None)],
 }
+
+# Sequences whose poses are planned from the current /vision/target.
+TARGET_SEQUENCES = ('pick', 'touch')
 
 
 def clamp(value, low, high):
