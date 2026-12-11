@@ -52,6 +52,8 @@ setup(
             'replay_run = trash_vision.replay_run:run',
             'sweep_sim = trash_vision.sweep_sim:run',
             'rig_pick = trash_vision.rig_pick:main',
+            'calibrate_handeye = trash_vision.handeye:main_handeye',
+            'arm_touch_test = trash_vision.handeye:main_touch',
         ],
     },
 )
