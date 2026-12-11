@@ -61,6 +61,8 @@ ultrasonic:
     echo_timeout_s: 0.025     # s max wait for an echo per sensor (4 m round trip is ~0.023 s)
     median_window: 3          # readings in the median filter
     frame_prefix: "ultrasonic_"
+    firing_order: "front_priority"  # "front_priority" (front pair after every other sensor, faster front updates) or "round_robin"; agent default, Bryan may override
+    fault_limit: 3            # wiring faults in a row (echo never rises or stuck high) before a sonar is published as blocked (0.0 m); 0 = off
 arm:
   ros__parameters:
     port: ""                  # serial port of the SO101 follower, e.g. /dev/ttyACM0 (ls /dev/ttyACM*)
@@ -161,7 +163,9 @@ behavior:
     approach_timeout: 30.0    # seconds before APPROACH gives up
     approach_cooldown: 3.0    # seconds detections are ignored after an approach timeout
     target_stale_timeout: 1.0 # seconds before a /vision/target message counts as stale
-    sonar_stale_timeout: 2.0  # seconds before a sonar that reported earlier counts as blocked (full 8-sensor round takes ~0.7 s)
+    sonar_stale_timeout: 2.0  # seconds before a sonar that reported earlier counts as blocked (front_priority: other sensors revisit every ~1.5 s worst case)
+    boxed_in_reverse_after: 2.0  # seconds SEARCH may be unable to spin (front and sides blocked) before RECOVER backs out; 0 = wait forever
+    recover_requires_rear: true  # true: a rear sonar that never reported blocks reversing; false: treated as not installed
     # Search pattern (lawnmower rows driven by odometry; origin = robot start pose)
     search_pattern: "lawnmower"   # "lawnmower" or "spin" (old behavior, no odometry)
     search_area_length: 4.0   # metres along the start heading; TODO: Bryan, measure the test field
@@ -183,6 +187,7 @@ behavior:
     safety_hard_stop_escape: true  # true: below hard stop only forward motion is cut, reverse/turn still allowed; false: everything zero
     safety_behavior_timeout: 0.5  # seconds without a behavior update before zero velocity
     safety_require_sonars: true   # true: stop if no sonar ever reported; false only for bring-up without sonars
+    safety_required_sonars: ["front_1", "front_2"]  # these must report or the robot stops ("required_sonar_missing"); [""] = none, bring-up only
 # Standalone arm and camera rig (arm and camera on the bench, before mounting).
 # Read by rig.launch.py and rig_pick, not a node of its own. The camera pose
 # here is measured from the ARM BASE, not base_link. TODO: Bryan to measure.

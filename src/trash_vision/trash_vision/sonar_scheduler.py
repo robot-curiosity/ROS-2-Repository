@@ -105,21 +105,128 @@ def sonar_age(now, last_update):
 
 
 def apply_staleness(names, ranges, stamps, now, stale_after_s,
-                    blocked_value=0.0):
+                    blocked_value=0.0, missing_value=math.inf):
     """List of ranges (in ``names`` order) with stale sensors set to blocked.
 
     A sensor that has reported before but not within ``stale_after_s`` reads
     ``blocked_value`` (0.0 = obstacle touching). A sensor that has never
     reported is treated as not installed and reads "nothing seen" (inf), so
     a partly assembled robot still runs; ``sonar_test`` finds dead sensors.
+    ``missing_value`` overrides that (0.0 = a never-heard sensor is blocked).
     """
     out = []
     for name in names:
         stamp = stamps.get(name)
         if stamp is None or name not in ranges:
-            out.append(math.inf)
+            out.append(missing_value)
         elif sonar_age(now, stamp) > stale_after_s:
             out.append(blocked_value)
         else:
             out.append(ranges[name])
     return out
+
+
+# Firing order and sensor health (review findings #2 and #3, item 49).
+# Defaults set by the agent; Bryan may override them in robot.yaml.
+
+ROUND_ROBIN = 'round_robin'
+FRONT_PRIORITY = 'front_priority'
+FIRING_ORDERS = (ROUND_ROBIN, FRONT_PRIORITY)
+
+# Ping outcomes that point at wiring, not at the scene.
+NO_RISE = 'no_rise'        # echo never went high: broken echo/trig wire
+STUCK_HIGH = 'stuck_high'  # echo already high before the trigger
+PING_ERROR = 'ping_error'  # GPIO raised an exception
+NO_FALL = 'no_fall'        # echo rose but did not fall in time: nothing seen
+FAULTS = (NO_RISE, STUCK_HIGH, PING_ERROR)
+
+
+def firing_order(names, mode=FRONT_PRIORITY, priority=None):
+    """Sequence the scheduler cycles through (a name may repeat).
+
+    ``round_robin`` fires each sensor once per round. ``front_priority``
+    fires every priority sensor (default: the front pair) after each other
+    sensor, so the sensors that guard forward motion update about three
+    times as often. Unknown modes raise ValueError.
+    """
+    names = list(names)
+    if mode == ROUND_ROBIN:
+        return names
+    if mode != FRONT_PRIORITY:
+        raise ValueError('firing_order must be one of %s, not %r'
+                         % (', '.join(FIRING_ORDERS), mode))
+    if priority is None:
+        priority = ul.FRONT_NAMES
+    first = [n for n in names if n in priority]
+    rest = [n for n in names if n not in priority]
+    if not first or not rest:
+        return names
+    order = []
+    for name in rest:
+        order += first + [name]
+    return order
+
+
+def worst_revisit_s(order, slot_s):
+    """{name: worst seconds between two firings of that sensor}.
+
+    ``slot_s`` is the worst time of one ping slot (settle gap + echo
+    timeout). Used to check the order against ``sonar_stale_timeout``.
+    """
+    n = len(order)
+    out = {}
+    for name in set(order):
+        idx = [i for i, x in enumerate(order) if x == name]
+        gaps = [(idx[(k + 1) % len(idx)] - i) % n or n
+                for k, i in enumerate(idx)]
+        out[name] = max(gaps) * slot_s
+    return out
+
+
+def ping_with_status(trigger, read_pin, clock, timeout_s):
+    """Fire one sensor; return (pulse_s or None, status).
+
+    Checks the echo line is low before triggering (``STUCK_HIGH``), then
+    times the pulse. ``NO_RISE`` (line never went high) means a broken wire
+    or dead module: a working HC-SR04 always raises echo after its burst,
+    even with nothing in range. ``NO_FALL`` (rose, never fell in time) is
+    the normal "nothing in range" case and is not a fault.
+    """
+    if read_pin():
+        return None, STUCK_HIGH
+    trigger()
+    deadline = clock() + timeout_s
+    while not read_pin():
+        if clock() > deadline:
+            return None, NO_RISE
+    start = clock()
+    while read_pin():
+        if clock() > deadline:
+            return None, NO_FALL
+    return clock() - start, OK
+
+
+class SonarHealth:
+    """Per-sensor count of consecutive wiring faults.
+
+    ``update`` returns ``'ok'`` (publish the reading), ``'pending'`` (a
+    fault below the limit: publish nothing) or ``'faulty'`` (limit reached:
+    publish the sensor as blocked). One good ping clears the count.
+    ``fault_limit`` <= 0 turns the check off (every ping counts as ok,
+    the old behavior: a dead echo wire reads as max range).
+    """
+
+    def __init__(self, fault_limit=3):
+        """Flag a sensor after ``fault_limit`` faults in a row."""
+        self.fault_limit = int(fault_limit)
+        self.counts = {}
+
+    def update(self, name, status):
+        """Record one ping outcome for ``name``; return its health."""
+        if self.fault_limit <= 0 or status not in FAULTS:
+            self.counts[name] = 0
+            return 'ok'
+        self.counts[name] = self.counts.get(name, 0) + 1
+        if self.counts[name] >= self.fault_limit:
+            return 'faulty'
+        return 'pending'

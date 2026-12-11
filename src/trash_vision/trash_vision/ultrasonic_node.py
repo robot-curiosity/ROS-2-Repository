@@ -28,6 +28,13 @@ class UltrasonicArray(Node):
         self.declare_parameter('echo_timeout_s', 0.025)
         self.declare_parameter('median_window', 3)
         self.declare_parameter('frame_prefix', 'ultrasonic_')
+        # Item 49 defaults (set by agent, Bryan may override):
+        # 'front_priority' fires the front pair after every other sensor
+        # (shorter front detection delay); 'round_robin' is the old order.
+        self.declare_parameter('firing_order', ss.FRONT_PRIORITY)
+        # Wiring faults (echo never rises, or stuck high) in a row before a
+        # sensor is published as blocked (range 0.0). 0 = off (old behavior).
+        self.declare_parameter('fault_limit', 3)
 
         configured, problems = ul.build_sensor_config(
             ul.SENSOR_NAMES,
@@ -58,11 +65,24 @@ class UltrasonicArray(Node):
                     Range, 'ultrasonic/' + cfg['name'], 10),
             })
 
-        self._sched = ss.SonarScheduler(
-            [s['name'] for s in self._sensors],
-            self.get_parameter('settle_gap_s').value)
-        self._by_name = {s['name']: s for s in self._sensors}
         self._timeout = float(self.get_parameter('echo_timeout_s').value)
+        mode = str(self.get_parameter('firing_order').value)
+        names = [s['name'] for s in self._sensors]
+        try:
+            order = ss.firing_order(names, mode)
+        except ValueError as exc:
+            self.get_logger().error('%s; using round_robin' % exc)
+            order = names
+        gap = float(self.get_parameter('settle_gap_s').value)
+        self._sched = ss.SonarScheduler(order, gap)
+        if order:
+            worst = ss.worst_revisit_s(order, gap + self._timeout)
+            self.get_logger().info(
+                'sonar order %s; worst revisit %.2f s (keep below behavior '
+                'sonar_stale_timeout)' % (mode, max(worst.values())))
+        self._health = ss.SonarHealth(
+            int(self.get_parameter('fault_limit').value))
+        self._by_name = {s['name']: s for s in self._sensors}
         self.create_timer(0.005, self._tick)
 
     # Open one sensor:
@@ -79,13 +99,15 @@ class UltrasonicArray(Node):
                 % (cfg['name'], cfg['trig'], cfg['echo'], exc))
             return None
 
-    # Fire one sensor and read its echo:
+    # Fire one sensor and read its echo; returns (pulse_s or None, status):
     def _ping(self, device):
-        device['trig'].on()
-        time.sleep(1e-5)
-        device['trig'].off()
-        return ss.measure_echo(
-            lambda: device['echo'].value, time.perf_counter, self._timeout)
+        def trigger():
+            device['trig'].on()
+            time.sleep(1e-5)
+            device['trig'].off()
+        return ss.ping_with_status(
+            trigger, lambda: device['echo'].value, time.perf_counter,
+            self._timeout)
 
     # Fire the next sensor when the settle gap has passed:
     def _tick(self) -> None:
@@ -93,15 +115,26 @@ class UltrasonicArray(Node):
         if name is None:
             return
         s = self._by_name[name]
-        ok, pulse = ss.try_ping(lambda: self._ping(s['device']))
+        ok, result = ss.try_ping(lambda: self._ping(s['device']))
         self._sched.fired(time.monotonic())
-        if not ok:
-            # GPIO error: publish nothing so the sensor goes stale (blocked).
+        pulse, status = result if ok else (None, ss.PING_ERROR)
+        health = self._health.update(name, status)
+        if health == 'faulty':
+            # Dead wiring: publish blocked so behavior and safety stop.
             self.get_logger().error(
-                'Ping failed on %s' % name, throttle_duration_sec=5.0)
+                'Sonar %s faulty (%s); published as blocked'
+                % (name, status), throttle_duration_sec=5.0)
+            rng = 0.0
+        elif health == 'pending' or status == ss.PING_ERROR:
+            # GPIO error or a fault below the limit: publish nothing, so a
+            # bad reading never looks like a clear path.
+            self.get_logger().error(
+                'Ping problem on %s: %s' % (name, status),
+                throttle_duration_sec=5.0)
             return
-        rng, _status = ss.validate_range(pulse)
-        rng = s['filter'].update(rng)
+        else:
+            rng, _status = ss.validate_range(pulse)
+            rng = s['filter'].update(rng)
         msg = Range()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = self.get_parameter('frame_prefix').value + name
