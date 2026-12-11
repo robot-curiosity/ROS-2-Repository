@@ -111,3 +111,26 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 | serial port permission denied | user not in `dialout` | `sudo usermod -aG dialout $USER`, log in again |
 | robot will not move | behavior off, or safety stop (no sonars, obstacle) | `ros2 topic echo /behavior/state`, `ros2 topic echo /behavior/safety` |
 | never reaches PICK | pick zone not calibrated | `ros2 run trash_vision calibrate_pick_zone` |
+
+## 6. Start the robot on boot
+
+After `colcon build`, once `robot.yaml` is filled in and the checks pass:
+
+```bash
+cd ~/curiosity_ws/src/ROS-2-Repository
+sudo deploy/install.sh
+sudo systemctl start curiosity.target
+```
+
+Each node (`drive`, `ultrasonic`, `detector`, `arm`, `gps_imu`, `behavior`) runs as its own unit
+`curiosity-node@<name>.service`, restarts after a crash, and starts on every boot. `behavior`
+always starts with `enabled:=false`, so the robot does not move. Enable it by hand:
+`ros2 param set /behavior enabled true`. Stopping (`sudo systemctl stop curiosity.target`) sends
+SIGINT so the drive node sets the motors to zero. Do not run `bringup.launch.py` while the units
+are running (GPIO busy).
+
+- Logs: `journalctl -u 'curiosity-node@*' -f` (journal capped at 200 MB; ROS log folders older
+  than 14 days are deleted). Pickup logs in `~/curiosity_trials` are never deleted.
+- Rebuilt the workspace: `sudo systemctl restart curiosity.target`.
+- Remove: `sudo deploy/uninstall.sh`.
+

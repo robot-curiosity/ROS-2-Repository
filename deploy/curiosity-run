@@ -1,0 +1,25 @@
+#!/bin/bash
+# Start one Curiosity node with the robot.yaml of the installed workspace.
+# Used by curiosity-node@.service. Usage: curiosity-run <node>
+# The behavior node ALWAYS starts with enabled:=false; enable it by hand with
+#   ros2 param set /behavior enabled true
+set -eo pipefail
+node="$1"
+case "$node" in
+    drive|ultrasonic|detector|arm|gps_imu|behavior) ;;
+    *) echo "curiosity-run: unknown node '$node'" >&2; exit 2 ;;
+esac
+ws="${CURIOSITY_WS:-$HOME/curiosity_ws}"
+# ROS setup scripts use unset variables.
+set +u
+# shellcheck disable=SC1091
+. /opt/ros/jazzy/setup.bash
+# shellcheck disable=SC1091
+. "$ws/install/setup.bash"
+params="$(ros2 pkg prefix trash_vision)/share/trash_vision/config/robot.yaml"
+extra=()
+if [ "$node" = "behavior" ]; then
+    extra=(-p enabled:=false)
+fi
+exec ros2 run trash_vision "$node" --ros-args -r "__node:=$node" \
+    --params-file "$params" "${extra[@]}"
