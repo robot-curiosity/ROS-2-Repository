@@ -48,6 +48,15 @@ DEFAULTS = {
     # A sonar that reported before but has been silent this long counts as
     # blocked (range 0). One full round of 8 sensors takes about 0.7 s.
     'sonar_stale_timeout': 2.0,
+    # Review finding #12 (item 49; defaults set by agent, Bryan may
+    # override). SEARCH whose spin is refused (front and both sides blocked)
+    # for this long enters RECOVER and backs out. 0 disables (old behavior:
+    # wait at 0,0 until something moves).
+    'boxed_in_reverse_after': 2.0,
+    # Review finding #11: true makes a rear sonar that never reported read
+    # as blocked, so RECOVER (and the boxed-in reverse) never backs up
+    # blind. False treats it as not installed (old behavior).
+    'recover_requires_rear': True,
 }
 # Search pattern parameters live in search_pattern.DEFAULTS (same flat
 # namespace, so the node declares them together with the ones above).
@@ -141,6 +150,7 @@ class BehaviorMachine:
         self._pattern_active = False
         self._was_searching = False
         self._pose = None
+        self._boxed_since = None
 
     def set_param(self, name, value):
         """Change one parameter while running (live tuning)."""
@@ -158,6 +168,7 @@ class BehaviorMachine:
         self.state = state
         self._state_start = now
         self._requested = False
+        self._boxed_since = None
 
     def arm_result(self, success, now, action=None):
         """
@@ -214,7 +225,30 @@ class BehaviorMachine:
             pose = None  # bad odometry: SEARCH falls back to spinning
         self._pose = pose
         cmd = self._step(now, target, front, rear)
-        return self._limit_spin(cmd, left, right)
+        limited = self._limit_spin(cmd, left, right)
+        return self._check_boxed_in(now, cmd, limited)
+
+    def _check_boxed_in(self, now, wanted, cmd):
+        """
+        Back out of SEARCH when every spin is refused for too long.
+
+        ``wanted`` is the command before ``_limit_spin``; a refused spin is a
+        wanted rotation that came back as (0, 0). After
+        ``boxed_in_reverse_after`` seconds of that, RECOVER backs up (it
+        still stops for the rear sonars).
+        """
+        refused = (self.state == SEARCH and wanted.angular != 0.0
+                   and cmd.linear == 0.0 and cmd.angular == 0.0)
+        limit = self.p['boxed_in_reverse_after']
+        if not refused or limit <= 0:
+            self._boxed_since = None
+            return cmd
+        if self._boxed_since is None:
+            self._boxed_since = now
+        if now - self._boxed_since >= limit:
+            self.reason = 'boxed_in'
+            self._enter(RECOVER, now)
+        return cmd
 
     def _limit_spin(self, cmd, left, right):
         """

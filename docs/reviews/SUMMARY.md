@@ -51,4 +51,9 @@ consumer; `package.xml` licence/maintainer still TODO.
 
 Required-sonar list for the front (#4), stop bypassing the slew limit (#6), sonar
 timing options (#2), per-sensor health count (#3), reverse-out in SEARCH (#12), and
-stow-on-error for the arm (#10). The agent has not decided any of these.
+stow-on-error for the arm (#10). Item 49 (2026-12-11) set the safest default for
+each as a parameter Bryan may override (see `DECISIONS.md` rows of 2026-12-11):
+`safety_required_sonars`, `firing_order`, `fault_limit`, `boxed_in_reverse_after`,
+`recover_requires_rear`; stow-on-error came with item 45. The stop that bypasses
+the slew limit exists only as `drive_logic.slew_with_stop` and is not wired into
+the drive node yet (the drive node is frozen until Bryan's wheel-loop decision).

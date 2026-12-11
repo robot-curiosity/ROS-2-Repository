@@ -61,6 +61,9 @@ def replay(events, params=None):
             ss.apply_staleness(names, ranges, stamps, t, stale)
             for names in (ul.FRONT_NAMES, ul.REAR_NAMES,
                           ul.LEFT_NAMES, ul.RIGHT_NAMES))
+        if machine.p['recover_requires_rear']:
+            rear = ss.apply_staleness(
+                ul.REAR_NAMES, ranges, stamps, t, stale, missing_value=0.0)
         fresh = bl.fresh_target(
             target, target_stamp, t, float(cfg['target_stale_timeout']))
         use_pose = pose
@@ -71,9 +74,11 @@ def replay(events, params=None):
         healthy = sfl.sonars_healthy(
             ul.SENSOR_NAMES, stamps, t, stale,
             bool(safety.cfg['safety_require_sonars']))
+        required = sfl.required_sonars_ok(
+            safety.cfg['safety_required_sonars'], stamps, t, stale)
         linear, angular = safety.apply(
             t, float(cmd.linear), float(cmd.angular),
-            sfl.front_minimum(front), healthy)
+            sfl.front_minimum(front), healthy, required)
         out.append({
             't': t, 'state': machine.state, 'recorded_state': state,
             'linear': linear, 'angular': angular, 'recorded': recorded_cmd,

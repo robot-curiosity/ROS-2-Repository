@@ -73,6 +73,20 @@ def slew(current: float, target: float, max_rate: float, dt: float) -> float:
     return current + max(-step, min(step, target - current))
 
 
+# Slew limit with an immediate stop (review finding #6, item 49). With
+# stop_bypass a zero target is applied at once instead of ramped down.
+# NOT wired into drive_node: the drive node is frozen until Bryan decides
+# the wheel control loop (docs/TODO.md, blocked list). Default set by agent.
+STOP_BYPASSES_SLEW = True
+
+
+def slew_with_stop(current: float, target: float, max_rate: float,
+                   dt: float, stop_bypass: bool = STOP_BYPASSES_SLEW) -> float:
+    if stop_bypass and (not math.isfinite(target) or target == 0.0):
+        return 0.0
+    return slew(current, target, max_rate, dt)
+
+
 # Simple PI controller with feed-forward and anti-windup:
 class PIController:
 

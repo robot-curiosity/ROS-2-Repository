@@ -25,6 +25,11 @@ DEFAULTS = {
     # True: stop if no sonar has ever reported. False: allow a robot without
     # sonars (bring-up only; never for field use).
     'safety_require_sonars': True,
+    # Sonars that must report before the robot may move (review finding #4,
+    # item 49; default set by agent, Bryan may override). A listed sensor
+    # that never reported, or went stale, forces a stop with reason
+    # 'required_sonar_missing'. [''] requires none (bring-up only).
+    'safety_required_sonars': ['front_1', 'front_2'],
 }
 
 
@@ -39,6 +44,27 @@ def sonars_healthy(names, stamps, now, stale_after_s, require_any=True):
     if not seen:
         return not require_any
     return all(now - s <= stale_after_s for s in seen)
+
+
+def required_list(names):
+    """Clean the ``safety_required_sonars`` value (drop empty names)."""
+    if isinstance(names, str):
+        names = names.split(',')
+    return [str(n).strip() for n in (names or []) if str(n).strip()]
+
+
+def required_sonars_ok(required, stamps, now, stale_after_s):
+    """Return True if every required sonar reported within ``stale_after_s``.
+
+    Unlike ``sonars_healthy`` a required sensor that never reported is a
+    fault (finding #4: a dead front sonar must not read as "not installed").
+    An unknown name never reports, so it also stops the robot.
+    """
+    for name in required_list(required):
+        stamp = stamps.get(name)
+        if stamp is None or now - stamp > stale_after_s:
+            return False
+    return True
 
 
 def front_minimum(values):
@@ -103,16 +129,20 @@ class SafetyStage:
         self._last_out = now
         return 0.0, 0.0
 
-    def apply(self, now, linear, angular, front_min, sonars_ok=True):
+    def apply(self, now, linear, angular, front_min, sonars_ok=True,
+              required_ok=True):
         """Return the safe (linear, angular) for a requested command.
 
         ``front_min`` is the smallest front sonar range in metres (stale
-        sensors already read 0 via ``apply_staleness``).
+        sensors already read 0 via ``apply_staleness``). ``required_ok`` is
+        ``required_sonars_ok`` for ``safety_required_sonars``.
         """
         if not (math.isfinite(linear) and math.isfinite(angular)):
             return self._stop(now, 'invalid_command')
         if self.timed_out(now):
             return self._stop(now, 'behavior_timeout')
+        if not required_ok:
+            return self._stop(now, 'required_sonar_missing')
         if not sonars_ok:
             return self._stop(now, 'sonars_stale')
         if front_min is None or math.isnan(front_min):

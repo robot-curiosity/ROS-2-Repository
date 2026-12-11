@@ -51,6 +51,13 @@ class BehaviorNode(Node):
             {k: self.get_parameter(k).value for k in sfl.DEFAULTS})
         self._last_safety_reason = ''
         self._was_enabled = False
+        known = set(FRONT + REAR + LEFT + RIGHT)
+        for name in sfl.required_list(
+                self._safety.cfg['safety_required_sonars']):
+            if name not in known:
+                self.get_logger().error(
+                    'safety_required_sonars: unknown sonar %r; the robot '
+                    'will not move' % name)
 
         self._recorder = self._make_recorder()
         self._target = None
@@ -172,7 +179,11 @@ class BehaviorNode(Node):
                 names, self._ranges, self._range_stamps, now, stale)
 
         front = sonars(FRONT)
-        rear = sonars(REAR)
+        # Finding #11: a rear sonar that never reported blocks reversing.
+        rear = ss.apply_staleness(
+            REAR, self._ranges, self._range_stamps, now, stale,
+            missing_value=0.0 if self._machine.p['recover_requires_rear']
+            else math.inf)
         target = bl.fresh_target(
             self._target, self._target_stamp, now, self._stale_after)
         left = sonars(LEFT)
@@ -190,10 +201,13 @@ class BehaviorNode(Node):
         sonars_ok = sfl.sonars_healthy(
             FRONT + REAR + LEFT + RIGHT, self._range_stamps, now, stale,
             bool(self.get_parameter('safety_require_sonars').value))
+        required_ok = sfl.required_sonars_ok(
+            self._safety.cfg['safety_required_sonars'], self._range_stamps,
+            now, stale)
         lin, ang = self._safety.apply(
             now, float(cmd.linear), float(cmd.angular),
             sfl.front_minimum(front),
-            sonars_ok)
+            sonars_ok, required_ok)
         self._log_safety()
         twist = Twist()
         twist.linear.x = float(lin)

@@ -42,7 +42,9 @@ def test_side_sensors_matter():
     # side-sensor logic is what the near-wall scenario exercises.
     base = sm.run_mission(sm.WALL_LITTER)['fraction']
     blind = sm.run_mission(sm.WALL_LITTER,
-                           params={'side_clearance': 5.0})['fraction']
+                           params={'side_clearance': 5.0,
+                                   # item 49 reverse-out would rescue it
+                                   'boxed_in_reverse_after': 0.0})['fraction']
     assert blind < base
 
 
