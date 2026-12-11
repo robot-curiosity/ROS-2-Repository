@@ -183,3 +183,19 @@ behavior:
     safety_hard_stop_escape: true  # true: below hard stop only forward motion is cut, reverse/turn still allowed; false: everything zero
     safety_behavior_timeout: 0.5  # seconds without a behavior update before zero velocity
     safety_require_sonars: true   # true: stop if no sonar ever reported; false only for bring-up without sonars
+# Standalone arm and camera rig (arm and camera on the bench, before mounting).
+# Read by rig.launch.py and rig_pick, not a node of its own. The camera pose
+# here is measured from the ARM BASE, not base_link. TODO: Bryan to measure.
+rig:
+  ros__parameters:
+    camera_x_m: 0.0           # m, camera lens ahead of the arm base (negative = behind). TODO: Bryan to measure
+    camera_y_m: 0.0           # m, camera lens left of the arm base (negative = right). TODO: Bryan to measure
+    camera_height_m: 0.0      # m, camera lens above the surface the cans stand on. TODO: Bryan to measure
+    camera_pitch_deg: 0.0     # degrees the camera looks down. TODO: Bryan to measure
+    camera_pose_measured: false  # set true once the four camera values above are measured; rig_pick refuses to move the arm until then
+    arm_base_height_m: 0.0    # m, arm base above the surface the cans stand on (0 = same table)
+    zone_min_x_m: 0.235       # m, nearest accepted can ahead of the ARM BASE (STATE.md pick zone 0.35 minus ik_mount_x placeholder 0.115, not measured)
+    zone_max_x_m: 0.445       # m, farthest accepted can ahead of the arm base (STATE.md 0.56 minus 0.115, not measured)
+    zone_max_abs_y_m: 0.30    # m, max sideways offset from the arm base. TODO: Bryan to confirm
+    target_max_age_s: 1.5     # s, a detection older than this is not used for a pick
+    trial_log_dir: "~/curiosity_trials"  # folder for rig attempt logs (rig_*.jsonl); empty string turns logging off
