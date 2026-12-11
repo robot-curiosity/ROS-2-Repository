@@ -56,6 +56,7 @@ setup(
             'arm_touch_test = trash_vision.handeye:main_touch',
             'capture_dataset = trash_vision.capture_dataset:run',
             'eval_detector = trash_vision.eval_detector:run',
+            'preflight = trash_vision.preflight:main',
         ],
     },
 )

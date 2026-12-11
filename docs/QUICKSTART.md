@@ -46,6 +46,7 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | leave a part out | add `use_arm:=false` (also `use_drive`, `use_ultrasonic`, `use_detector`, `use_gps_imu`) | |
 | start one subsystem | `ros2 launch trash_vision bringup_drive.launch.py` (also `bringup_sonar.launch.py`, `bringup_arm.launch.py`, `bringup_camera.launch.py`, `bringup_imu_gps.launch.py`) | filled values |
 | use the Pico wheel loop | add `wheel_backend:=pico` to `bringup.launch.py` or `bringup_drive.launch.py` | `pico_bridge:` values, [PICO_PROTOCOL.md](PICO_PROTOCOL.md) |
+| go/no-go before a rig pick or a drive | `ros2 run trash_vision preflight rig` (or `robot`), run in the repo folder so it finds `docs/HARDWARE_TESTS.md` (or `--tests <file>`) | `robot`: `bringup_sonar.launch.py` running; detector stopped (stream takes one client) |
 | arm and camera on the bench (rig) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision rig_pick` (`--dry-run` plan only, `--auto` no prompt) | `rig:` values in `robot.yaml`, BRINGUP "Arm and camera on the bench" |
 | fit the camera pose to the arm (camera-to-arm calibration) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision calibrate_handeye` (`--load <file>.json` re-fits saved samples) | 6+ cans at spots measured from the arm base, BRINGUP "Arm and camera on the bench" |
 | check where the arm goes vs the camera | `ros2 run trash_vision arm_touch_test` | after `calibrate_handeye`, `arm.dry_run: false` |
