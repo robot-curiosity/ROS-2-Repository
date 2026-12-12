@@ -80,6 +80,21 @@ After editing `robot.yaml`, run `colcon build --packages-select trash_vision` an
 - `docs/HARDWARE_TESTS.md`: tests to run on the robot and their results.
 - `tools/record_result.py`: `next` shows the next untested row; `pass <n> "note"` or
   `fail <n> "note"` records it (commit and push the file so the agent sees it).
+- Nodes (started by the launch files; `ros2 run trash_vision <name>` to run one alone):
+  `detector`, `ultrasonic`, `drive`, `pico_bridge`, `arm`, `gps_imu`, `behavior`, `sim`.
+- `ros2 run trash_vision bench <sonar|drive|arm|camera|all>`: test one part directly from `robot.yaml`.
+- Arm and camera on the bench: `rig.launch.py`, then `rig_pick` (detect, plan, pick),
+  `calibrate_handeye` (fits the camera pose from cans at known spots) and `arm_touch_test`
+  (hover over each can and type the miss). Steps in `docs/BRINGUP.md`.
+- Detector data: `capture_dataset` saves labelled-later frames with metadata (no upload);
+  `eval_detector` scores a model on a labelled folder. Retraining: `docs/train_detector.md`.
+- `ros2 run trash_vision preflight [rig|robot]`: go/no-go check before a pick or a drive
+  (config set, safety rows in `docs/HARDWARE_TESTS.md` PASS, sonars and camera live).
+- `ros2 run trash_vision analyze_trials` (or `python3 tools/analyze_trials.py`): pickup rate with
+  95 % intervals, time per item, failure reasons, tables and SVG plots. Method text for the
+  report: `docs/REPORT_METHODS.md`.
+- Auto-start on the Pi: `sudo deploy/install.sh` / `sudo deploy/uninstall.sh` (see `docs/QUICKSTART.md`).
+- `docs/TEST_LOG.md`: one line per agent run of what was tested.
 - `docs/PIN_BUDGET.md`, `docs/BOM.md`, `docs/PICO_PROTOCOL.md`, `docs/DECISIONS.md`, `docs/TODO.md`.
 
 ## Tests on a PC

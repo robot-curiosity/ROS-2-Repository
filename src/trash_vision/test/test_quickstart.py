@@ -76,3 +76,24 @@ def test_options_and_launch_arguments_exist():
 
 def test_readme_links_the_quickstart():
     assert 'docs/QUICKSTART.md' in _read(ROOT, 'README.md')
+
+
+def test_readme_names_every_command_and_doc():
+    readme = _read(ROOT, 'README.md')
+    for name in _console_scripts():
+        assert re.search(r'\b%s\b' % name, readme), name
+    for name in _launch_files():
+        assert name.replace('.launch.py', '') in readme, name
+    for path in glob.glob(os.path.join(ROOT, 'docs', '*.md')):
+        assert os.path.basename(path) in readme, path
+
+
+def test_bringup_covers_late_stage_tools():
+    text = _read(ROOT, 'docs', 'BRINGUP.md')
+    for word in ('preflight', 'analyze_trials', 'deploy/install.sh',
+                 'record_trial'):
+        assert word in text, word
+    for name in re.findall(r'ros2 run trash_vision (\w+)', text):
+        assert name in _console_scripts(), name
+    for link in re.findall(r'\]\(([^)#]+)\)', text):
+        assert os.path.exists(os.path.join(ROOT, 'docs', link)), link

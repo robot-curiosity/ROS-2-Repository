@@ -110,3 +110,11 @@ let `hardware_check` catch duplicates.
 - Run: `ros2 launch trash_vision bringup.launch.py enable_behavior:=true`, wheels off the ground first, then on the floor in an open area with a can and a hand on the power.
 - PASS: SEARCH spins slowly, APPROACH turns to the can and drives to it, PICK/DEPOSIT/STOW cycle, a hand in front of a front sensor stops or turns the robot, Ctrl-C stops the motors.
 - Common failure: spins away from the can (camera x sign or `invert_*`); never reaches PICK (re-run `calibrate_pick_zone`).
+
+## 10. Before field trials
+
+- Run: `ros2 run trash_vision preflight robot` (or `rig`) from the repo folder. It prints NOT READY while `robot.yaml` values are unset, safety rows in `docs/HARDWARE_TESTS.md` are not PASS, or a sonar or the camera does not report.
+- Log trials with `ros2 run trash_vision record_trial`, then `ros2 run trash_vision analyze_trials --out report` for pickup rate with confidence intervals, time per item and failure reasons. Method text for the report is in [REPORT_METHODS.md](REPORT_METHODS.md).
+- Auto-start on boot (optional, only after step 9 passes): `sudo deploy/install.sh`; remove with `sudo deploy/uninstall.sh`. Units start with the behavior disabled; see `docs/QUICKSTART.md`.
+- PASS: `preflight robot` prints READY.
+- Common failure: a safety row still blank in `docs/HARDWARE_TESTS.md`; run its test on the robot and record it with `tools/record_result.py`.

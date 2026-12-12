@@ -54,7 +54,6 @@ The end goal Bryan set: as each part of the robot is assembled he only puts valu
 
 
 
-- [ ] 53. Documentation sync. Update `QUICKSTART.md`, `BRINGUP.md` and the tool tables so every new command from items 45-52 is listed, and extend the test that checks the commands named in `QUICKSTART.md` exist.
 
 If every item is done or blocked, stop and say so in the run summary. Do not invent new work.
 
@@ -68,6 +67,8 @@ If every item is done or blocked, stop and say so in the run summary. Do not inv
 - Anything that needs the real robot or purchasing: counts per revolution, fuse sizing, IMU/GPS wiring, field trials.
 
 ## Done
+
+- [x] 53. Documentation sync. Update `QUICKSTART.md`, `BRINGUP.md` and the tool tables so every new command from items 45-52 is listed, and extend the test that checks the commands named in `QUICKSTART.md` exist. Done: README lists every command, launch file and doc; BRINGUP step 10 (preflight, record_trial/analyze_trials, deploy); two new tests in `test_quickstart.py`.
 
 - [x] 52. Results analysis and report draft. `tools/analyze_trials`: from trial logs compute pickup rate with Wilson 95 percent confidence intervals by litter type, surface and lighting, time per item, and failure-reason counts, and write a markdown table plus PNG or SVG plots with no extra dependencies required. Draft `docs/REPORT_METHODS.md` (software architecture and methods) from the repo. All result numbers stay placeholders "TODO: Bryan, from real trials"; never invent results. (Done 2026-12-11: `trial_report_logic.py` (Wilson interval, grouping, time per item, failure counts, markdown, SVG charts), `analyze_trials.py` console script and `tools/analyze_trials.py`; trial records now carry `surface` and `lighting` (behavior params `trial_surface`, `trial_lighting`); sim runs ignored unless `--include-sim`; `docs/REPORT_METHODS.md` draft with all results as placeholders; tests in `test_trial_report.py`. Not run on real logs yet, see HARDWARE_TESTS.)
 - [x] 51. Auto-start on the Pi. systemd unit files and an install script (`deploy/`) that start the robot stack on boot with `enabled:=false`, restart crashed nodes, rotate logs, and leave motors at zero on stop. Document install and removal in `QUICKSTART.md`. Unit files are tested for syntax with `systemd-analyze verify` if available, otherwise by a parser test. Done: `deploy/` (template unit `curiosity-node@.service`, `curiosity.target`, `curiosity-run`, `install.sh`, `uninstall.sh`, journald and tmpfiles log limits), QUICKSTART section 6, parser tests in `test_deploy_units.py`. Needs a real Pi test (HARDWARE_TESTS.md).
