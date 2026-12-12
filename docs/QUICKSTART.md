@@ -59,6 +59,7 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | measure a recorded run | `ros2 run trash_vision analyze_run <run folder>` | a recording |
 | replay its decisions | `ros2 run trash_vision replay_run <run folder>` (`--at`, `--set name=value`) | a recording |
 | see pickup rate | `ros2 run trash_vision trial_summary` | trial logs |
+| report with confidence intervals and charts | `ros2 run trash_vision analyze_trials --out report` or `python3 tools/analyze_trials.py` (sim runs ignored unless `--include-sim`) | trial logs |
 | try behavior settings in sim | `ros2 run trash_vision sweep_sim` or `python3 tools/sweep_sim.py` | nothing (sim only) |
 | tune from the repo | `python3 tools/tune_wheels.py` (`--analyze <file.csv>` needs no robot) | as `tune_wheels` |
 | see progress and unset values | `python3 tools/status.py` | nothing |

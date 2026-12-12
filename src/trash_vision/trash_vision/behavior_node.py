@@ -41,6 +41,8 @@ class BehaviorNode(Node):
         self.declare_parameter('rate_hz', 10.0)
         self.declare_parameter('enabled', False)
         self.declare_parameter('trial_log_dir', '~/curiosity_trials')
+        self.declare_parameter('trial_surface', '')
+        self.declare_parameter('trial_lighting', '')
         for key, val in bl.DEFAULTS.items():
             self.declare_parameter(key, val)
         params = {k: self.get_parameter(k).value for k in bl.DEFAULTS}
@@ -124,7 +126,10 @@ class BehaviorNode(Node):
             self.get_logger().error('trial log disabled: %s' % exc)
             return None
         self.get_logger().info('logging pickup attempts to %s' % path)
-        return tl.TrialRecorder(self._machine, self._log_writer, run_id)
+        return tl.TrialRecorder(
+            self._machine, self._log_writer, run_id,
+            surface=self.get_parameter('trial_surface').value,
+            lighting=self.get_parameter('trial_lighting').value)
 
     # True while enabled; on the switch to disabled publish zero once so the
     # last cmd_vel cannot keep the robot moving:
