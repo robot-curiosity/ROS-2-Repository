@@ -36,7 +36,10 @@ def litter_type(target):
 class TrialRecorder:
     """Turn machine state transitions into attempt records."""
 
-    def __init__(self, machine, writer, run_id='run'):
+    def __init__(self, machine, writer, run_id='run', surface='',
+                 lighting=''):
+        self._surface = str(surface or '').strip() or UNKNOWN
+        self._lighting = str(lighting or '').strip() or UNKNOWN
         self._machine = machine
         self._write = writer
         self._run = run_id
@@ -69,7 +72,8 @@ class TrialRecorder:
                 'run': self._run, 't_start': round(now, 3), 't_end': None,
                 'detected': True, 'approached': False, 'picked': False,
                 'success': False, 'litter_type': litter_type(target),
-                'confidence': conf, 'failure_reason': None}
+                'confidence': conf, 'failure_reason': None,
+                'surface': self._surface, 'lighting': self._lighting}
         elif self._attempt is None:
             return
         elif old == APPROACH and new == PICK:
