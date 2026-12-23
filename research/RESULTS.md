@@ -6,6 +6,13 @@
 | R2 | `dev_baseline` (dev `plan_pick_poses` waypoints + `arm_safety.run_moves`, dev commit db3b3bf, robot.yaml as is) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds) | 0 of 560 grasps succeeded = 0.000 (Wilson 0.000-0.007). Dev's IK had a solution for 146 of the 560; none of those 146 lifted anything. SIM ONLY | calibrated joint and gripper mapping, arm mount position (dev's x 0.115 m is a placeholder), real jaw pad friction | `PYTHONPATH=research python3 -m grasp_bench.run --method dev_baseline --seeds test --out research/results/grasp_bench_v1_dev_baseline_test.csv` |
 | R2 | `control_placed` (benchmark puts the object in the open gripper; NOT a method) | grasp_bench v1 | 140 episodes (7 objects x 20 TEST seeds, 0 cm error); 80 attempted, 60 not (no pinch window from above) | 0 of 140 = 0.000 (0.000-0.027); 4 of the 80 lifted an object 10 cm and then lost it. SIM ONLY | same | `PYTHONPATH=research python3 -m grasp_bench.run --method control_placed --seeds test --out research/results/grasp_bench_v1_control_placed_test.csv` |
 | R3 | geometry study, not a method (current mount, pitch/height/orientation sweeps, second and wrist camera) | camera_gap v1 | analytic floor visibility; Monte Carlo of 20000 blind drives per cell, seed 12345 | with the current mount the item leaves view 0.76 m ahead of base_link and a blind drive of 0.36 m (1.8 s at 0.2 m/s) follows; with the nav_bench odometry error it ends within 2 cm of the target in 0.89 of drives (median 1.2 cm); with 5 percent scale error and 5 deg/m drift only 0.47. SIM ONLY | none beyond the CAD numbers; real mast height, pitch and the arm mount y need measuring | `PYTHONPATH=research python3 -m camera_gap.run --out research/results` |
+| R4 | `scripted_top_down` (straight down, jaws along the arm, parameters tuned on TUNE seeds) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 95 attempted | 2 of 560 = 0.004 (Wilson 0.001-0.013). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_top_down --seeds test --out research/results/grasp_bench_v1_scripted_top_down_test.csv` |
+| R4 | `scripted_angled` (approach 60 degrees below horizontal) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 121 attempted | 0 of 560 = 0.000 (Wilson 0.000-0.007). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_angled --seeds test --out research/results/grasp_bench_v1_scripted_angled_test.csv` |
+| R4 | `scripted_side` (approach 45 degrees, wrist rolled 90 degrees) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 75 attempted | 0 of 560 = 0.000 (Wilson 0.000-0.007). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_side --seeds test --out research/results/grasp_bench_v1_scripted_side_test.csv` |
+| R4 | `scripted_yaw_aligned` (straight down, jaws closed across the long side; ORACLE yaw, not given by the detector) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 125 attempted | 5 of 560 = 0.009 (Wilson 0.004-0.021). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_yaw_aligned --seeds test --out research/results/grasp_bench_v1_scripted_yaw_aligned_test.csv` |
+| R4 | `scripted_yaw_aligned_s20` (same with a 20 degree Gaussian yaw error) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 122 attempted | 3 of 560 = 0.005 (Wilson 0.002-0.016). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_yaw_aligned_s20 --seeds test --out research/results/grasp_bench_v1_scripted_yaw_aligned_s20_test.csv` |
+| R4 | `scripted_sweep` (open jaws dragged 5 cm toward the base, then close) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 75 attempted | 0 of 560 = 0.000 (Wilson 0.000-0.007). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_sweep --seeds test --out research/results/grasp_bench_v1_scripted_sweep_test.csv` |
+| R4 | `scripted_ground_push` (fixed finger dragged along the floor 3 cm, then close) | grasp_bench v1 | 560 episodes (7 objects x 4 position-error levels x 20 TEST seeds), 75 attempted | 0 of 560 = 0.000 (Wilson 0.000-0.007). SIM ONLY | arm mount position (placeholder), calibrated joint and gripper mapping, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_ground_push --seeds test --out research/results/grasp_bench_v1_scripted_ground_push_test.csv` |
 
 ## R2: grasp_bench baseline (SIM ONLY, TEST seeds, run once)
 
@@ -184,3 +191,72 @@ heading drift of the wheels.
 Not done here: occlusion by the arm, hoop and mast, lens distortion, rolling
 shutter blur while driving, motion blur at 0.2 m/s, detector range limits (a can
 may stop being detected well before the far edge), and a camera yaw.
+
+
+## R4: scripted grasp families (SIM ONLY, TEST seeds, run once)
+
+Result in two sentences: no scripted family got above 1 percent of 560 simulated
+grasps (best: gripper yaw aligned to the object, 5 of 560 = 0.009, Wilson
+0.004-0.021, with an oracle yaw the detector does not give today), and every
+success was a lying can or bottle at a position the arm could reach; top-down,
+angled, side, sweep and ground-push without the yaw scored 2, 0, 0, 0 and 0.
+The two biggest reasons are reach (only 75-125 of 560 episodes had an IK
+solution, because the arm at the placeholder mount cannot reach the floor beyond
+about x 0.42 m) and the squeeze: where an object was lifted it often sagged out
+of the jaws during the 2 s hold. Because the numbers are this small, "no clear
+difference" applies between all families except that the two yaw-aligned rows
+and `top_down` are the only ones above 0.
+
+Method, all in `research/grasp_bench/`: `scripted.py` (one parametrized policy
+plus a preset and grid per family), `ik.py` (numerical IK on the benchmark model
+with robot.yaml joint limits), `tune_scripted.py` (same budget per family: its
+whole grid, 8 to 18 points, each on 3 TUNE seeds x 7 objects x error 0 and 2 cm = 42
+episodes, rank by successes then lifts then attempts; every point in
+`grasp_bench_v1_scripted_tuning.csv`, chosen values in `scripted_tuned.json`).
+Policies see the estimated position only; `yaw_aligned` also gets the true yaw
+(plus a Gaussian error for the `_s20` row). Waypoints: hover pose, standoff 0.10 m
+back along the approach axis, grasp, close (command 0, then a 0.5 s hold), lift
+0.15 m straight up (IK), judge after the standard 2 s hold. The run ends at the lift
+pose, not at stow (dev's baseline ends at stow, so times are not comparable).
+Joint-space moves at dev's 30 deg/s; no hoop, mast or chassis in the scene.
+
+1. **Reach limits everything** (`grasp_bench_v1_reach.csv`, max reachable
+   gripper-frame x at y = 0, mount x 0.115 m): at frame height 0.03 m, 0.40 m
+   straight down, 0.44 m at 60 degrees pitch, nothing at 30 degrees or less;
+   at 0.10 m, 0.44 to 0.52 m for pitches 90 to 30. A random sample of
+   joint space (100000 poses, not saved) found no pose with the gripper axis
+   within 10 degrees of horizontal and the frame below 8 cm at x > 0.3 m,
+   so side approaches at floor height do not exist for this arm and mount.
+   The side family (45 degree pitch, hand rolled) could only reach 75 of 560.
+   The pick zone runs to 0.56 m; mount x is dev's placeholder (TODO: Bryan), so
+   the reach rows are the first thing to recompute when it is measured.
+2. **What scored.** Successes: `yaw_aligned` 5 (can_lying 4, bottle_lying 1; error
+   0 cm: 3, 2 cm: 2), `yaw_aligned_s20` 3 (can_lying), `top_down` 2 (can_lying 1,
+   bottle_lying 1). Never an upright can, cup, ball, crushed can or wrapper: they have
+   no pinch window from above (R2 finding 3), and the angled and side families
+   did not find one either in this grid. A 20 degree yaw error kept 3 of the 5.
+3. **Lifted then lost.** `yaw_aligned` lifted the object 10 cm at some point in 12
+   episodes but held it in 5. In the one traced case (can_lying, seed 1002, a
+   0.12 kg part-full can, friction 0.63) the can rose to 0.152 m and slid down to
+   0.063 m during the hold: the gripper stalled at value 38 with the
+   50 percent torque limit. So for heavier litter the squeeze, not the geometry,
+   is the limit; R6 (load feedback) and the real jaw pad friction matter here.
+4. **Tuning was thin.** Hand-picked grids of 8-18 points on 42 episodes with at
+   most 1 success each; the chosen parameters differ little from the
+   next-best ones, and R5 (CMA-ES, Bayesian optimization) is the item that
+   searches properly. A dense side search on `yaw_aligned` (z 0.012-0.04, off
+   0.03-0.06, open 50/100, 8 TUNE seeds, error 0, only objects x < 0.42, 480
+   episodes, not saved) gave 10 successes, all can_lying and bottle_lying.
+5. **Position error:** successes are at 0 and 2 cm, none at 1 and 3 cm, but with
+   5 or fewer successes this is noise, not an effect.
+6. **Floor contact:** 3 of 95 attempted `top_down` episodes touched the floor
+   (frame z 0.012 m), 0 for `yaw_aligned`.
+
+What each needs on the real robot: all scripted rows need the arm mount x/y, the
+gripper 0-100 to angle calibration and a pad friction check; `yaw_aligned` also
+needs the long-axis direction of the item from the detector (a rotated box or a
+mask), which the current JSON message does not carry. Biggest sim-to-real risk:
+rigid objects with friction 0.3-1.2 and jaw hulls larger than the real jaw.
+For R5-R7 the useful lead: only lying cylinders and boxes (and probably paper ball
+with a real, deformable model) are worth tuning; upright cans and flat wrappers
+need a different tool or a different jaw geometry before any policy can score.
