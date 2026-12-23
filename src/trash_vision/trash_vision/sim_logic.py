@@ -4,6 +4,7 @@ import math
 import random
 
 from trash_vision import arm_logic as al
+from trash_vision import camera_footprint as cf
 from trash_vision import detection_logic as dl
 
 # Sensor mounting (sim only, NOT real hardware facts; layout per TODO.md,
@@ -24,6 +25,8 @@ CAMERA_FOV = 1.2          # horizontal field of view, rad (sim only)
 CAMERA_MAX_DIST = 3.0     # m
 FLOOR_K = 0.1225          # floor row y = 0.5 + FLOOR_K / distance (sim only)
 PICK_REACH = 0.40         # m, litter closer than this and in front is pickable
+GRASP_TOLERANCE = 0.06    # m, camera mode: the arm grasps litter this close
+#                           to the position it was told to pick (sim only)
 
 
 DEFAULT_LITTER_TYPE = 'can'
@@ -65,12 +68,16 @@ class SimWorld:
     """Robot in a walled rectangle [0, width] x [0, height] with litter."""
 
     def __init__(self, width=4.0, height=4.0, litter=None,
-                 x=2.0, y=2.0, yaw=0.0, noise=None, arm=None):
+                 x=2.0, y=2.0, yaw=0.0, noise=None, arm=None, camera=None):
         """Create a world.
 
         noise: a SimNoise, or None for the ideal sensors and grasps.
         arm: an arm_logic.PickConfig; when given, a pick only works if the
         litter is in the pick zone and arm IK finds a solution.
+        camera: a ground_projection.CameraModel. When given, the camera sees
+        only litter inside its real floor footprint (near limit included,
+        item 54) and ``pick`` grasps at the position the arm was told, not
+        at the nearest visible litter. None keeps the old ideal camera.
         """
         self.width = float(width)
         self.height = float(height)
@@ -83,6 +90,7 @@ class SimWorld:
         self.grasp_stats = {}   # type -> [grasp attempts in zone, successes]
         self.noise = noise
         self.arm = arm
+        self.camera = camera
         self._rng = random.Random(noise.seed if noise else 0)
 
     def step(self, v, w, dt):
@@ -138,12 +146,23 @@ class SimWorld:
         dx, dy = item[0] - self.x, item[1] - self.y
         return math.hypot(dx, dy), wrap(math.atan2(dy, dx) - self.yaw)
 
+    def base_xy(self, item):
+        """Litter position in base_link (x forward, y left, metres)."""
+        dx, dy = item[0] - self.x, item[1] - self.y
+        c, s = math.cos(self.yaw), math.sin(self.yaw)
+        return dx * c + dy * s, -dx * s + dy * c
+
+    def _in_view(self, item, d, b):
+        if self.camera is None:
+            return abs(b) <= CAMERA_FOV / 2
+        return cf.floor_point_visible(*self.base_xy(item), self.camera)
+
     def nearest_visible(self):
         """(distance, bearing) of nearest litter in camera view or None."""
         best = None
         for item in self.litter:
             d, b = self._polar(item)
-            if d <= CAMERA_MAX_DIST and abs(b) <= CAMERA_FOV / 2:
+            if d <= CAMERA_MAX_DIST and self._in_view(item, d, b):
                 if best is None or d < best[0]:
                     best = (d, b)
         return best
@@ -162,17 +181,71 @@ class SimWorld:
             return dl.build_no_target(frame_number)
         d, b = seen
         width, height = 640.0, 480.0
+        half = 20.0
+        if self.camera is not None:
+            u, v = self._view_uv(seen)
+            if not (0.0 <= u <= 1.0 and 0.0 <= v <= 1.0):
+                return dl.build_no_target(frame_number)   # phantom off-image
+            cx, floor_y = u * width, v * height
+            return dl.build_target(cx - half, floor_y - 2 * half, cx + half,
+                                   floor_y, width, height, 0.9,
+                                   frame_number, deadband, source='sim',
+                                   camera=self.camera)
         cx = (0.5 - b / CAMERA_FOV) * width
         floor_y = min(0.5 + FLOOR_K / max(d, 0.01), 0.99) * height
-        half = 20.0
         return dl.build_target(cx - half, floor_y - 2 * half, cx + half,
                                floor_y, width, height, 0.9,
                                frame_number, deadband, source='sim')
 
-    def pick(self):
-        """Try to pick litter in reach. Returns (success, message)."""
+    def _view_uv(self, seen):
+        """Image point (u, v) of a (distance, bearing) in camera mode."""
+        d, b = seen
+        x, y = d * math.cos(b), d * math.sin(b)
+        return cf.floor_point_to_image(x, y, self.camera)
+
+    def _pick_camera_mode(self, target_xy):
+        """Item the arm grasps when the camera model is on, or (None, why).
+
+        The arm goes to target_xy (base_link metres) as the behavior node
+        passes it; None means "use the current detection" like the real arm
+        node does with /vision/target. Litter within GRASP_TOLERANCE of that
+        point is grasped; a point outside the arm's zone is refused.
+        """
+        if target_xy is None:
+            seen = self.nearest_visible()
+            if seen is None:
+                return None, 'no fresh target'
+            target_xy = (seen[0] * math.cos(seen[1]),
+                         seen[0] * math.sin(seen[1]))
+        if self.arm is not None:
+            poses, reason = al.plan_pick_poses(
+                target_xy[0], target_xy[1], self.arm)
+            if poses is None:
+                return None, reason
+        elif math.hypot(*target_xy) > PICK_REACH:
+            return None, 'nothing in reach'
+        best, best_err = None, GRASP_TOLERANCE
+        for cand in self.litter:
+            bx, by = self.base_xy(cand)
+            err = math.hypot(bx - target_xy[0], by - target_xy[1])
+            if err <= best_err:
+                best, best_err = cand, err
+        if best is None:
+            return None, 'nothing at the picked position'
+        return best, 'ok'
+
+    def pick(self, target_xy=None):
+        """Try to pick litter in reach. Returns (success, message).
+
+        target_xy is only used when the world has a camera model.
+        """
         if self.held:
             return False, 'already holding'
+        if self.camera is not None:
+            item, why = self._pick_camera_mode(target_xy)
+            if item is None:
+                return False, why
+            return self._grasp(item)
         seen = self.nearest_visible()
         if seen is None:
             return False, 'nothing in reach'
@@ -192,6 +265,10 @@ class SimWorld:
                 d * math.cos(b), d * math.sin(b), self.arm)
             if poses is None:
                 return False, reason
+        return self._grasp(item)
+
+    def _grasp(self, item):
+        """Grasp the item (noise model applies); update held state."""
         if self.noise is not None:
             nz = self.noise
             prob = nz.grasp_prob.get(litter_type(item),

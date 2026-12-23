@@ -5,7 +5,9 @@ Each subsystem gets PASS, FAIL or SKIP:
   FAIL  something is unset, invalid or conflicting
   PASS  every required value is set and no pin problem was found
 """
+from trash_vision import camera_footprint as cf
 from trash_vision import config_logic as cl
+from trash_vision import ground_projection as gp
 
 PASS = 'PASS'
 FAIL = 'FAIL'
@@ -165,6 +167,40 @@ def check_arm(config):
     return _result(FAIL if errors else PASS, errors)
 
 
+def camera_model(config):
+    """CameraModel from detector.camera_* (CAD defaults for missing keys)."""
+    params = cl.node_params(config, 'detector')
+    base = gp.CameraModel()
+
+    def num(name, default):
+        value = params.get(name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return default
+        return float(value)
+
+    return gp.camera_from_degrees(
+        num('camera_x_m', base.x), num('camera_y_m', base.y),
+        num('camera_height_m', base.height),
+        num('camera_pitch_deg', 35.0), num('camera_hfov_deg', 66.0),
+        num('camera_vfov_deg', 41.0))
+
+
+def pick_zone_x(config):
+    """(min_x, max_x) of the pick zone from arm.ik_zone_min_x / max_x."""
+    arm = cl.node_params(config, 'arm')
+    low, high = arm.get('ik_zone_min_x'), arm.get('ik_zone_max_x')
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool)
+           for v in (low, high)) and low < high:
+        return float(low), float(high)
+    return 0.35, 0.56     # STATE.md pick zone
+
+
+def camera_blind_gap(config):
+    """(overlap, message): does the camera see the floor in the pick zone?"""
+    low, high = pick_zone_x(config)
+    return cf.blind_gap(camera_model(config), low, high)
+
+
 def check_camera(config):
     """Check the camera section of the config."""
     params = cl.node_params(config, 'detector')
@@ -182,7 +218,20 @@ def check_camera(config):
                       % pitch)
     if cl.is_unset(params.get('camera_height_m')):
         errors.append('unset: detector.camera_height_m')
-    return _result(FAIL if errors else PASS, errors)
+    notes = []
+    if not errors:
+        overlap, text = camera_blind_gap(config)
+        blind = cl.node_params(config, 'behavior').get(
+            'blind_approach_enabled') is True
+        if overlap:
+            notes.append(text)
+        elif blind:
+            notes.append('%s; blind approach is on (behavior.'
+                         'blind_approach_enabled)' % text)
+        else:
+            notes.append('WARNING: %s; set behavior.blind_approach_enabled '
+                         'or pitch the camera down' % text)
+    return _result(FAIL if errors else PASS, errors, notes)
 
 
 def check_imu_gps(config):

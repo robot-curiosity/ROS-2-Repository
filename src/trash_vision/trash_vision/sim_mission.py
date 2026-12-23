@@ -77,9 +77,14 @@ def pickup_rate_by_type(result):
             for k, n in result['total_by_type'].items()}
 
 
+# Camera mode (item 54): the sim camera only sees its real floor footprint,
+# so the pick zone is blind and the behavior uses its blind approach.
+BLIND_PARAMS = {'blind_approach_enabled': True}
+
+
 def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
                 params=None, recorder_sink=None, search_only=False,
-                noise=None, arm=None, safety=None):
+                noise=None, arm=None, safety=None, camera=None):
     """Simulate one mission; return a dict of results.
 
     Keys: total, collected, fraction, duration, states (visit counts),
@@ -91,12 +96,18 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
     commands as the behavior node does, or None to drive them unfiltered.
     safety_stops counts the times that stage began a front hard stop (always
     0 without one).
+    camera is a ground_projection.CameraModel: the sim camera then sees only
+    its real floor footprint (near limit included) and picks use the position
+    the behavior hands the arm. Without ``blind_approach_enabled`` in params
+    that exposes the item 54 bug (the pick zone is never visible).
     The odometry pose is the world pose relative to the start (centre).
     """
-    if arm is not None:
+    if camera is not None:
+        params = dict(BLIND_PARAMS, **(params or {}))
+    elif arm is not None:
         params = dict(ARM_PICK_PARAMS, **(params or {}))
     world = sl.SimWorld(width, height, litter, x=width / 2, y=height / 2,
-                        noise=noise, arm=arm)
+                        noise=noise, arm=arm, camera=camera)
     total_by_type = type_counts(world.litter)
     machine = bl.BehaviorMachine(params)
     recorder = (tl.TrialRecorder(machine, recorder_sink, 'sim')
@@ -106,6 +117,7 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
     cov_params.update(params or {})
     coverage = CoverageGrid(world, cov_params)
     pending = None  # (action, finish_time)
+    pick_xy = None   # target position handed to the arm with the request
     visits = {}
     last_state = None
     frame = 0
@@ -118,7 +130,7 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
             action = pending[0]
             pending = None
             if action == 'pick':
-                ok, _ = world.pick()
+                ok, _ = world.pick(pick_xy)
             elif action == 'deposit':
                 ok, _ = world.deposit()
             else:
@@ -136,6 +148,7 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
         if recorder:
             recorder.update(now, target)
         if cmd.arm_action and pending is None:
+            pick_xy = cmd.target_xy
             pending = (cmd.arm_action,
                        now + ARM_DURATION[cmd.arm_action])
         linear, angular = cmd.linear, cmd.angular

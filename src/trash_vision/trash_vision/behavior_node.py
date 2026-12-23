@@ -7,7 +7,7 @@ import os
 import time
 
 # ROS:
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import PointStamped, Twist
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import SetParametersResult
 import rclpy
@@ -74,6 +74,9 @@ class BehaviorNode(Node):
         self._cmd_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self._state_pub = self.create_publisher(String, 'behavior/state', 10)
         self._safety_pub = self.create_publisher(String, 'behavior/safety', 10)
+        # Stored target position for the arm (blind approach, item 54):
+        self._pick_pub = self.create_publisher(
+            PointStamped, 'arm/pick_target', 10)
         self.create_subscription(
             String, '/vision/target', self._on_target, 10)
         self.create_subscription(Odometry, 'odom', self._on_odom, 10)
@@ -218,9 +221,21 @@ class BehaviorNode(Node):
         twist.linear.x = float(lin)
         twist.angular.z = float(ang)
         self._cmd_pub.publish(twist)
+        if cmd.target_xy is not None:
+            self._publish_pick_target(cmd.target_xy)
         if cmd.arm_action:
             self._call_arm(cmd.arm_action)
         self._state_pub.publish(String(data=self._machine.state))
+
+    # Tell the arm where the stored target is (every tick while it applies,
+    # so the arm has it before the pick request arrives):
+    def _publish_pick_target(self, xy) -> None:
+        msg = PointStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+        msg.point.x = float(xy[0])
+        msg.point.y = float(xy[1])
+        self._pick_pub.publish(msg)
 
     # Publish zero if the main tick stopped running (enabled only):
     def _watchdog(self) -> None:

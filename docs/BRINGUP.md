@@ -67,7 +67,7 @@ let `hardware_check` catch duplicates.
 
 - Wire: Camera Module 3 on the Pi, stream running at `detector.camera_source`.
 - Fill in: `detector.model_path`, `detector.camera_source`, then measure `camera_x_m`, `camera_y_m`, `camera_height_m`, `camera_pitch_deg` (CAD values are not measured).
-- Run: `ros2 run trash_vision hardware_check camera`, `ros2 launch trash_vision bringup_camera.launch.py`, `ros2 topic echo /vision/target`. Put a marker at a known distance and run `ros2 run trash_vision calibrate_camera`; then a can at the arm pick spot and `ros2 run trash_vision calibrate_pick_zone` (sets `behavior.pick_floor_y` and `pick_center_tolerance`).
+- Run: `ros2 run trash_vision hardware_check camera`, `ros2 launch trash_vision bringup_camera.launch.py`, `ros2 topic echo /vision/target`. Put a marker at a known distance and run `ros2 run trash_vision calibrate_camera`; `hardware_check camera` prints the floor range the camera sees; with the CAD pose the nearest visible floor point is about 0.69 m ahead of base_link, so a can in the 0.35-0.56 m pick zone is NOT visible and `calibrate_pick_zone` refuses to run (it would read nothing useful). The robot picks through the blind approach (`behavior.blind_approach_enabled: true`): it stores the can position when the can nears the bottom of the image, drives the last stretch from odometry and stops with the can `behavior.blind_pick_x` m ahead of base_link. Measure the nearest visible floor point (stand a can on the floor and move it until the detector just sees it) and set `blind_pick_x` from the arm (`arm_touch_test`). `calibrate_pick_zone` only applies if the camera is pitched down enough to see the pick zone (then set `blind_approach_enabled: false` and use `pick_floor_y`). Camera pitch is Bryan's choice; the defaults are not changed.
 - PASS: `[PASS] camera`; a can in view gives a target with `base_x`, `base_y` close to the tape measure (within about 3 cm at the pick spot).
 - Common failure: no frames (wrong `camera_source`, stream not running); `base_x` consistently off (pitch or height wrong).
 - Detector accuracy (optional, before field trials): with the detector stopped, `ros2 run trash_vision capture_dataset --surface <s> --lighting <l> --litter <type> --distance <m>` saves frames plus metadata JSON (no upload). Label them, then `ros2 run trash_vision eval_detector --model <model> --images <dir>/images` prints precision/recall per class, a confusion table and the F1-best `detector.confidence`. Retraining: [train_detector.md](train_detector.md).
@@ -109,7 +109,7 @@ let `hardware_check` catch duplicates.
 
 - Run: `ros2 launch trash_vision bringup.launch.py enable_behavior:=true`, wheels off the ground first, then on the floor in an open area with a can and a hand on the power.
 - PASS: SEARCH spins slowly, APPROACH turns to the can and drives to it, PICK/DEPOSIT/STOW cycle, a hand in front of a front sensor stops or turns the robot, Ctrl-C stops the motors.
-- Common failure: spins away from the can (camera x sign or `invert_*`); never reaches PICK (re-run `calibrate_pick_zone`).
+- Common failure: spins away from the can (camera x sign or `invert_*`); never reaches PICK (blind approach: check `behavior/state` shows BLIND, odometry is running, and the failure reason in the trial log, e.g. `blind_no_odometry`; without the blind approach, re-run `calibrate_pick_zone` only if the camera sees the pick zone).
 
 ## 10. Before field trials
 

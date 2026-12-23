@@ -80,6 +80,22 @@ def parse_target_xy(text):
     return x, y
 
 
+def choose_pick_target(vision_xy, vision_age, stored_xy, stored_age,
+                       max_age):
+    """Pick the (base_x, base_y) the arm plans from: (xy, age, source).
+
+    A stored position from the behavior node's blind approach (topic
+    ``arm/pick_target``, item 54) wins while it is at most max_age seconds
+    old, because the detector cannot see the pick zone. Otherwise the latest
+    /vision/target is used. xy is None when there is neither.
+    """
+    if stored_xy is not None and stored_age <= max_age:
+        return stored_xy, stored_age, 'stored'
+    if vision_xy is not None:
+        return vision_xy, vision_age, 'vision'
+    return None, 0.0, 'none'
+
+
 def validate_pose(pose, n=len(JOINT_NAMES)):
     """Return an error string for a bad pose, or None if it is fine."""
     if len(pose) != n:

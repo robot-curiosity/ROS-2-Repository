@@ -13,6 +13,7 @@ PICK = 'PICK'
 DEPOSIT = 'DEPOSIT'
 STOW = 'STOW'
 RECOVER = 'RECOVER'
+BLIND = 'BLIND'
 
 DEFAULTS = {
     'search_turn_speed': 0.5,
@@ -57,6 +58,32 @@ DEFAULTS = {
     # as blocked, so RECOVER (and the boxed-in reverse) never backs up
     # blind. False treats it as not installed (old behavior).
     'recover_requires_rear': True,
+    # Item 54, camera blind gap. With the CAD camera the nearest visible
+    # floor point is ~0.69 m ahead of base_link but the arm picks at
+    # 0.35-0.56 m, so a can is never visible in the pick zone. True: when a
+    # confirmed target nears the bottom of the image, remember its position
+    # in the odometry frame, drive a last blind stretch to blind_pick_x, stop
+    # and give that stored position (not /vision/target) to the arm. PICK is
+    # then only entered this way (pick_floor_y is unused). Needs odometry.
+    # Off here so the plain logic is unchanged; config/robot.yaml turns it on.
+    'blind_approach_enabled': False,
+    # Normalized image y of the target's floor point at which the blind
+    # stretch starts (1.0 = bottom edge of the image).
+    'blind_trigger_floor_y': 0.90,
+    # A target that vanished (left the view) after being seen at least this
+    # low in the image also starts the blind stretch, from its stored
+    # position, once it has been missing for blind_lost_after seconds.
+    'blind_lost_floor_y': 0.75,
+    'blind_lost_after': 0.5,
+    # Stand-off: metres ahead of base_link where the target ends up. Inside
+    # the pick zone 0.35-0.56 m (STATE.md) and inside the reach band of the
+    # placeholder arm. TODO: Bryan to calibrate with the real arm.
+    'blind_pick_x': 0.40,
+    'blind_tolerance': 0.03,        # m, forward error that counts as arrived
+    'blind_lateral_tolerance': 0.05,  # m, sideways error to start the pick
+    'blind_speed': 0.12,            # m/s during the blind stretch
+    'blind_max_distance': 0.60,     # m, give up after driving this far
+    'blind_timeout': 10.0,          # s, give up after this long
 }
 # Search pattern parameters live in search_pattern.DEFAULTS (same flat
 # namespace, so the node declares them together with the ones above).
@@ -71,12 +98,19 @@ def fresh_target(target, stamp, now, max_age):
 
 
 class Command:
-    """Velocity command plus an optional arm action request."""
+    """Velocity command plus an optional arm action request.
 
-    def __init__(self, linear=0.0, angular=0.0, arm_action=None):
+    target_xy is set during the blind stretch and the pick that follows it:
+    the stored target position in base_link (x forward, y left, metres) that
+    the node must give the arm instead of /vision/target.
+    """
+
+    def __init__(self, linear=0.0, angular=0.0, arm_action=None,
+                 target_xy=None):
         self.linear = linear
         self.angular = angular
         self.arm_action = arm_action
+        self.target_xy = target_xy
 
 
 def min_range(values):
@@ -106,6 +140,21 @@ def _finite(value):
     except (TypeError, ValueError):
         return None
     return number if math.isfinite(number) else None
+
+
+def to_world(pose, bx, by):
+    """Base_link point (bx forward, by left) -> odometry frame (x, y)."""
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    return x + bx * c - by * s, y + bx * s + by * c
+
+
+def to_base(pose, wx, wy):
+    """Odometry-frame point -> base_link (x forward, y left)."""
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    dx, dy = wx - x, wy - y
+    return dx * c + dy * s, -dx * s + dy * c
 
 
 def valid_target(target, min_confidence):
@@ -151,6 +200,13 @@ class BehaviorMachine:
         self._was_searching = False
         self._pose = None
         self._boxed_since = None
+        # Blind approach (item 54): target in the odometry frame, the
+        # message it came from, and the blind stretch's start.
+        self._target_world = None
+        self._world_source = None
+        self._blind_start = None
+        self._blind_pose = None
+        self._pick_xy = None
 
     def set_param(self, name, value):
         """Change one parameter while running (live tuning)."""
@@ -169,6 +225,11 @@ class BehaviorMachine:
         self._state_start = now
         self._requested = False
         self._boxed_since = None
+        if state not in (BLIND, PICK):
+            self._pick_xy = None
+        if state == SEARCH:
+            self._target_world = None
+            self._world_source = None
 
     def arm_result(self, success, now, action=None):
         """
@@ -279,6 +340,8 @@ class BehaviorMachine:
         self._last_front_min = min_range(front)
         if self.state in (PICK, DEPOSIT, STOW):
             return self._arm_step(now)
+        if self.state == BLIND:
+            return self._blind_step(now, front)
         if self.state == RECOVER:
             return self._recover_step(now, rear)
 
@@ -287,11 +350,17 @@ class BehaviorMachine:
         if valid_target(target, p['min_confidence']):
             self._last_seen = now
             self._last_target = target
+            self._remember_world(target)
         seen = now - self._last_seen <= p['target_lost_timeout']
 
         scale, avoid_turn = self._obstacle_scale(front)
         if self.state == SEARCH and seen:
             self._enter(APPROACH, now)
+        if self.state == APPROACH and p['blind_approach_enabled']:
+            if self._blind_due(now):
+                self._start_blind(now)
+                if self.state == BLIND:
+                    return self._blind_step(now, front)
         if self.state == APPROACH and not seen:
             self.reason = 'target_lost'
             self._enter(SEARCH, now)
@@ -325,7 +394,10 @@ class BehaviorMachine:
         floor_y = float(tgt['floor_point_normalized']['y'])
         in_reach = floor_y >= p['pick_floor_y']
         centred = abs(err) <= p['pick_center_tolerance']
-        if in_reach and centred and now - self._last_seen < 0.5:
+        # With the blind approach on, PICK is only entered from BLIND: the
+        # detector cannot see the pick zone (item 54).
+        if (in_reach and centred and now - self._last_seen < 0.5
+                and not p['blind_approach_enabled']):
             self._enter(PICK, now)
             return self._arm_step(now)
         if scale == 0.0:
@@ -337,13 +409,87 @@ class BehaviorMachine:
 
     def _arm_step(self, now):
         action = {PICK: 'pick', DEPOSIT: 'deposit', STOW: 'stow'}[self.state]
+        xy = self._pick_xy if self.state == PICK else None
         if not self._requested:
             self._requested = True
-            return Command(0.0, 0.0, action)
+            return Command(0.0, 0.0, action, target_xy=xy)
         if now - self._state_start > self.p['arm_timeout']:
             self.arm_result(False, now)
             self.reason = 'arm_timeout'
+            return Command()
+        return Command(target_xy=xy)
+
+    # Blind approach (item 54) -------------------------------------------
+
+    def _remember_world(self, target):
+        """Store the target's position in the odometry frame (new message)."""
+        if not self.p['blind_approach_enabled']:
+            return
+        if target is self._world_source:
+            return                       # same message, pose has moved on
+        self._world_source = target
+        self._target_world = None
+        x, y = _finite(target.get('base_x')), _finite(target.get('base_y'))
+        if self._pose is None or x is None or y is None:
+            return
+        self._target_world = to_world(self._pose, x, y)
+
+    def _blind_due(self, now):
+        """True when the target is low enough in the image (or just left it)."""
+        p = self.p
+        floor = self._last_target.get('floor_point_normalized') or {}
+        floor_y = _finite(floor.get('y'))
+        if floor_y is None:
+            return False
+        if self._last_seen == now:
+            return floor_y >= p['blind_trigger_floor_y']
+        return (now - self._last_seen >= p['blind_lost_after']
+                and floor_y >= p['blind_lost_floor_y'])
+
+    def _give_up_blind(self, now, reason):
+        """Back to SEARCH, ignoring this target for a while."""
+        self.reason = reason
+        self._ignore_until = now + self.p['approach_cooldown']
+        self._last_seen = -math.inf
+        self._enter(SEARCH, now)
         return Command()
+
+    def _start_blind(self, now):
+        if self._pose is None:
+            self._give_up_blind(now, 'blind_no_odometry')
+        elif self._target_world is None:
+            self._give_up_blind(now, 'blind_no_position')
+        else:
+            self._blind_pose = self._pose
+            self._enter(BLIND, now)
+
+    def _blind_step(self, now, front):
+        """Drive the stored target to blind_pick_x, stop, then PICK."""
+        p = self.p
+        if self._pose is None or self._target_world is None:
+            return self._give_up_blind(now, 'blind_no_odometry')
+        if now - self._state_start > p['blind_timeout']:
+            return self._give_up_blind(now, 'blind_timeout')
+        x0, y0, _ = self._blind_pose
+        if math.hypot(self._pose[0] - x0, self._pose[1] - y0) \
+                > p['blind_max_distance']:
+            return self._give_up_blind(now, 'blind_too_far')
+        tx, ty = to_base(self._pose, *self._target_world)
+        self._pick_xy = (tx, ty)
+        scale, _ = self._obstacle_scale(front)
+        if scale == 0.0:
+            return self._give_up_blind(now, 'blind_blocked')
+        remaining = tx - p['blind_pick_x']
+        heading = math.atan2(ty, max(tx, 0.05))
+        angular = clamp(heading * p['turn_gain'], p['max_turn_speed'])
+        if remaining <= p['blind_tolerance']:
+            if abs(ty) <= p['blind_lateral_tolerance']:
+                self._enter(PICK, now)
+                return self._arm_step(now)
+            return Command(0.0, angular, target_xy=self._pick_xy)
+        align = max(0.0, 1.0 - abs(heading) / 0.5)
+        speed = min(p['blind_speed'], remaining) * scale * align
+        return Command(speed, angular, target_xy=self._pick_xy)
 
     def _recover_step(self, now, rear):
         p = self.p

@@ -20,6 +20,7 @@ import yaml
 
 from trash_vision import calibration_logic as cl
 from trash_vision import ground_projection as gp
+from trash_vision import hardware_check_logic as hl
 from trash_vision import ultrasonic_logic as ul
 
 
@@ -214,7 +215,19 @@ def pick_zone(argv=None):
                                 'should pick it, then run this.')
     p.add_argument('--seconds', type=float, default=5.0)
     p.add_argument('--config', default=None)
+    p.add_argument('--force', action='store_true',
+                   help='run even though the camera cannot see the pick zone')
     a = p.parse_args(argv)
+    overlap, text = hl.camera_blind_gap(_config(a.config))
+    if not overlap and not a.force:
+        print('The camera cannot see a can at the pick position:')
+        print('  ' + text)
+        print('pick_floor_y cannot be read from the detector here. The '
+              'robot picks through the blind approach instead: set '
+              'behavior.blind_pick_x (metres ahead of base_link where the '
+              'can must stand for the arm) and check the arm with '
+              'arm_touch_test. See docs/BRINGUP.md. (--force runs anyway.)')
+        return 1
     input('Put ONE can at the exact pick position, detector running, '
           'press Enter. ')
     seen = _collect_targets(a.seconds, a.config)
