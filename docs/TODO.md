@@ -55,7 +55,9 @@ The end goal Bryan set: as each part of the robot is assembled he only puts valu
 
 
 
-If every item is done or blocked, stop and say so in the run summary. Do not invent new work.
+- [ ] 54. BUG, camera blind gap (allowed after the Dec 22 feature freeze). With the CAD camera pose (0.642 m high, x 0.248, 35 degrees down, 41 degree vertical view) the nearest visible floor point is 0.69 m ahead of base_link, but `plan_pick_poses` rejects targets beyond 0.56 m. So `behavior_logic.py`, which needs a fresh target with `floor_y >= pick_floor_y` to enter PICK, can never do a valid pick: the robot approaches, loses the target and returns to SEARCH. The sim hides this because `SimWorld.nearest_visible` has no near limit. Do: (a) add the real camera footprint, near limit included, to `sim_logic.py`, computed from the camera parameters, and show the current behavior failing in a test; (b) add a final blind segment to APPROACH: when a confirmed target nears the bottom of the image, store its position in the odometry frame, drive to a stand-off that puts it at a parameter distance inside the pick zone, stop, and pass the stored position, not the stale `/vision/target`, to the arm; limits on distance and time, sonar and safety stops stay active, fall back to SEARCH with a reason if odometry is missing or stale; (c) make `hardware_check` and `preflight` print the visible floor range from the camera parameters and warn when it does not overlap the pick zone; (d) fix `calibrate_pick_zone` and the docs, which tell Bryan to read the detector with a can at the pick spot; (e) hardware-test rows: measure the nearest visible point on the floor, and the position error after the blind segment. If odometry is not set up, a camera pitched further down is the other fix, and that is Bryan's choice: describe it, do not change the camera defaults.
+
+If every item is done or blocked, continue with `research/QUEUE.md` on the `research` branch if your instructions say so; otherwise stop and say so in the run summary. Do not invent new work.
 
 ## Blocked on Bryan's decisions (do NOT work on these)
 
