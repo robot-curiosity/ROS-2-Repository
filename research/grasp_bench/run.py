@@ -27,6 +27,13 @@ def make_method(name):
     if name == 'control_placed':
         from grasp_bench.positive_control import PlacedInGripper
         return PlacedInGripper(), (0,), ob.OBJECT_NAMES
+    if name.startswith('scripted_'):
+        from grasp_bench import scripted
+        family = name[len('scripted_'):]
+        if family.replace('_s20', '') not in scripted.FAMILIES:
+            raise SystemExit('unknown family %r' % family)
+        return (scripted.load_tuned(family), ob.POSITION_ERRORS_CM,
+                ob.OBJECT_NAMES)
     raise SystemExit('unknown method %r' % name)
 
 

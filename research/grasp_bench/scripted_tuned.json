@@ -1,0 +1,69 @@
+{
+ "angled": {
+  "params": {
+   "off": 0.055,
+   "open": 50,
+   "pitch": 60,
+   "roll": "fixed0",
+   "z": 0.04
+  },
+  "tune_n": 42,
+  "tune_success": 0
+ },
+ "ground_push": {
+  "params": {
+   "open": 50,
+   "pitch": 75,
+   "roll": "fixed0",
+   "sweep": 0.03,
+   "z": 0.015
+  },
+  "tune_n": 42,
+  "tune_success": 0
+ },
+ "side": {
+  "params": {
+   "off": 0.04,
+   "open": 50,
+   "pitch": 45,
+   "roll": "fixed90",
+   "z": 0.08
+  },
+  "tune_n": 42,
+  "tune_success": 0
+ },
+ "sweep": {
+  "params": {
+   "off": 0.04,
+   "open": 100,
+   "pitch": 60,
+   "roll": "fixed0",
+   "sweep": 0.05,
+   "z": 0.05
+  },
+  "tune_n": 42,
+  "tune_success": 0
+ },
+ "top_down": {
+  "params": {
+   "off": 0.03,
+   "open": 50,
+   "pitch": 90,
+   "roll": "fixed0",
+   "z": 0.012
+  },
+  "tune_n": 42,
+  "tune_success": 1
+ },
+ "yaw_aligned": {
+  "params": {
+   "off": 0.04,
+   "open": 50,
+   "pitch": 90,
+   "roll": "yaw",
+   "z": 0.02
+  },
+  "tune_n": 42,
+  "tune_success": 1
+ }
+}

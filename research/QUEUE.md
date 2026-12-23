@@ -22,7 +22,8 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 
 ## Grasping, without learning
 
-- [ ] R4. Scripted grasp families: top-down, angled, side, gripper yaw aligned to the object, sweep/scoop, push against the ground then close. Per object and per position-error level.
+- [x] R4. Scripted grasp families: top-down, angled, side, gripper yaw aligned to the object, sweep/scoop, push against the ground then close. Per object and per position-error level.
+  Done in `research/grasp_bench/scripted.py` (+ `ik.py`, `tune_scripted.py`, `reach_map.py`). Decisions, agent's: one parametrized policy with a preset and tuning grid per family; the sweep family stands for sweep/scoop (no separate scoop); yaw is an oracle (+20 degree variant) because the detector gives none; run ends at the lift pose; own joint mover at 30 deg/s instead of dev's `arm_safety`. Best: yaw_aligned 5 of 560 (0.004-0.021); most others 0. Reach (arm at the placeholder mount cannot go beyond x about 0.42 m at the floor) and the squeeze on heavy items are the limits. For R5: tune `yaw_aligned` and `top_down` on can_lying and bottle_lying; for R6: the lifted-then-slipped cases are the feedback target. Results in RESULTS.md.
 - [ ] R5. Optimized grasps: tune the parameters of the best families with CMA-ES and with Bayesian optimization, per object type and one shared setting.
 - [ ] R6. Feedback without vision: use servo position and load to detect contact, a missed grasp and a slip; regrasp, small search pattern, retry policies. Measure what each retry adds and costs in time.
 - [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.

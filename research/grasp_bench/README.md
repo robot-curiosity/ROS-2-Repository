@@ -92,3 +92,12 @@ Add a class with `name` and `run(sim)` returning a dict with at least
 `attempted` (0/1) and `reason`, register it in `run.make_method`, and run
 `--seeds tune` while tuning. Never change the scoring to help a method; if the
 benchmark is wrong, fix it, bump `VERSION` and rerun every row.
+
+## Scripted families (R4)
+
+    PYTHONPATH=research python3 -m grasp_bench.tune_scripted --out /tmp/tuning.csv   # TUNE seeds, rewrites scripted_tuned.json
+    PYTHONPATH=research python3 -m grasp_bench.run --method scripted_yaw_aligned --seeds test --out /tmp/y.csv
+    PYTHONPATH=research python3 -m grasp_bench.reach_map --out /tmp/reach.csv
+
+Methods: `scripted_{top_down,angled,side,yaw_aligned,yaw_aligned_s20,sweep,ground_push}`.
+Needs `scipy` (IK). Details and results: RESULTS.md, section R4.
