@@ -5,7 +5,18 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 ## Benchmarks first
 
 - [x] R1. `nav_bench`. A fast 2D sim (numba or C if Python is too slow) with: skid-steer slip and odometry drift, the 8 real sonar positions with one-at-a-time timing, noise and dropouts, the real camera ground footprint INCLUDING its near limit, detector misses and false positives, and pick time per item. Scenario sets: open yard, yard with benches/poles/planters, walls and corners, corridor; sparse, dense and clustered litter. Fixed TUNE and TEST seeds. Metrics: items per minute, fraction collected in 10 min, coverage, distance, total turning, collisions, near misses, final position error. Add the current `dev` behavior as the baseline row. Define the method interface in one file.
-- [ ] R2. `grasp_bench` in MuJoCo with the official SO-101 model at the real shelf height (0.2155 m). Objects: can upright, can lying, crushed can, 0.5 L bottle lying, paper cup, paper ball, flat wrapper (state how it is approximated). Randomize pose, yaw, size, mass, friction, floor friction, servo lag and torque limit, and the position error the gripper sees (0, 1, 2, 3 cm). Success: lifted 10 cm and still held after 2 s. Report collisions with the floor and time per grasp. Baseline row: `dev` waypoints from `plan_pick_poses`. First check whether the gripper physically opens wide enough for each object, and report the ones it cannot take.
+- [x] R2. `grasp_bench` in MuJoCo with the official SO-101 model at the real shelf height (0.2155 m). Objects: can upright, can lying, crushed can, 0.5 L bottle lying, paper cup, paper ball, flat wrapper (state how it is approximated). Randomize pose, yaw, size, mass, friction, floor friction, servo lag and torque limit, and the position error the gripper sees (0, 1, 2, 3 cm). Success: lifted 10 cm and still held after 2 s. Report collisions with the floor and time per grasp. Baseline row: `dev` waypoints from `plan_pick_poses`. First check whether the gripper physically opens wide enough for each object, and report the ones it cannot take.
+  Done in `research/grasp_bench/` (README there). Decisions, agent's: success is
+  judged after a 2 s hold of the last command; position error is a fixed
+  magnitude (0-3 cm) in a random direction; object friction is the contact
+  friction (arm geoms are 0); gripper 0-100 maps onto the jaw range -10..100
+  degrees; jaw collision uses CoACD pieces; mount x 0.115 m is dev's placeholder.
+  Opening check, hold check and both rows are in RESULTS.md. Baseline 0 of 560.
+  **For R4: first find any grasp that scores above 0** (the mid-air hold works, so
+  look at finger height and approach angle; an upright can and the flat wrapper have
+  no pinch window from straight above, so try angled and side approaches). If no
+  family succeeds, re-examine the jaw hulls (concavity 0.116 on the moving jaw)
+  before concluding the gripper cannot do it.
 - [ ] R3. Camera and drive gap study. Using the geometry only: which floor area is visible for each pitch (25-60 degrees), mast height and landscape/portrait mounting, and how it overlaps the pick zone. For the current mounting, how far the robot must drive without seeing the item, and the resulting position error for several odometry error levels. Rank the fixes: blind final drive, more pitch, portrait mount, a second camera, a wrist camera. Give angles and centimetres Bryan can act on.
 
 ## Grasping, without learning

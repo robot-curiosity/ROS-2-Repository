@@ -10,7 +10,8 @@ REF=${1:-origin/dev}
 OUT=research/dev_snapshot
 mkdir -p "$OUT"
 for m in behavior_logic search_pattern safety_logic sonar_scheduler \
-         ultrasonic_logic ground_projection detection_logic camera_footprint; do
+         ultrasonic_logic ground_projection detection_logic camera_footprint \
+         arm_logic arm_kinematics arm_safety; do
   git show "$REF:src/trash_vision/trash_vision/$m.py" \
     | sed -E 's/from trash_vision import/from dev_snapshot import/; s/^import trash_vision\./import dev_snapshot./' \
     > "$OUT/$m.py"
