@@ -19,3 +19,4 @@ core.*
 # Secrets
 .env
 *.key
+research/models/
