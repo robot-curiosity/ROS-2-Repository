@@ -1,0 +1,94 @@
+# grasp_bench (version 1, SIM ONLY)
+
+MuJoCo benchmark for grabbing litter off the floor with the SO-101 on
+Curiosity. Nothing here is measured on the robot.
+
+    pip install -r research/requirements.txt
+    bash research/fetch_models.sh                      # official SO-101 model, pinned commit
+    PYTHONPATH=research python3 -m grasp_bench.run --method dev_baseline --seeds tune --out /tmp/x.csv
+    PYTHONPATH=research python3 -m grasp_bench.hold_check --out /tmp/hold.csv
+    PYTHONPATH=research python3 -m grasp_bench.gripper_check --out /tmp/open.csv
+    PYTHONPATH=research python3 -m pytest research/tests/test_grasp_bench.py -q
+
+`--seeds tune` while developing, `--seeds test` once for a reported row. TUNE
+seeds 1000-1019, TEST seeds 2000-2019 (`objects.TUNE_SEEDS`, `TEST_SEEDS`).
+One full run = 7 objects x 4 position-error levels (0, 1, 2, 3 cm) x 20 seeds
+= 560 episodes, about 2 minutes on 2 cores.
+
+## Protocol
+
+* World frame = `base_link` on the floor. The SO-101 base sits at x 0.115,
+  y 0, z 0.2155 m (shelf top, CAD per STATE.md, not measured; x and y are
+  dev's placeholder `ik_mount_x/y`, TODO: Bryan). A 0.30 x 0.30 m shelf plate
+  (agent's assumption) is under it. Chassis, bag hoop and mast are NOT in the
+  scene (R8 adds clearance checks).
+* The object is drawn in the pick zone (x 0.35-0.56 m, |y| <= 0.20 m). The
+  policy only sees an estimate = true position + an error of exactly 0, 1, 2
+  or 3 cm in a random direction. It never sees the true pose or yaw.
+* Randomized per episode (all from the seed, see `objects.sample_episode`):
+  position, yaw, size +-10 %, mass (x0.8-1.5, 20 % of cans part full x3-10),
+  object friction 0.3-1.2, floor friction 0.4-1.0, servo lag 0-0.12 s
+  (first-order filter on every joint command), torque limit 0.7-1.0 of
+  3.35 N m on all joints; the gripper is further limited to 50 % (README of
+  this folder). MuJoCo uses the larger friction of the two geoms in a
+  contact; arm geoms have friction 0, so jaw-object friction = object value.
+* **Success** = after the policy finishes and the last command is held for
+  2 s, the object is at least 10 cm above where it started and within 10 cm
+  of the gripper frame. Also reported: `lifted` (rose 10 cm at any time),
+  `floor_contact` / `floor_force_max_n` (any arm or jaw geom touching the
+  floor), `time_s` (simulated time from start to end of the policy), `moved_m`.
+* Gripper value 0-100 is mapped linearly onto the jaw joint range -10..100
+  degrees (assumption, TODO: Bryan: real calibration). Arm joints use degrees
+  with sign +1 and offset 0; dev's IK points were checked against MuJoCo's
+  forward kinematics (the gripper frame lands on the target within 5 mm).
+* A policy is any object with `name` and `run(sim)`. It moves the arm through
+  `sim.read()`, `sim.write(pose)`, `sim.sleep(s)`, `sim.clock()`: the same
+  interface dev's `arm_safety.run_moves` takes, so dev's motion code runs
+  unchanged on simulated time.
+
+## Objects (all rigid primitives, typical sizes, not measured litter)
+
+| Name | Primitive | Notes |
+|---|---|---|
+| can_upright | cylinder 66 x 121 mm, 13.5 g | standing |
+| can_lying | same cylinder on its side, random yaw | |
+| can_crushed | box 90 x 54 x 35 mm, 12 g | a stomped can approximated by a box |
+| bottle_lying | cylinder 64 x 205 mm, 30 g | 0.5 L PET, no neck taper, no deformation |
+| paper_cup | cylinder 80 x 94 mm, 12 g | real cup is a frustum |
+| paper_ball | sphere 70 mm, 8 g | rigid; real paper deforms |
+| flat_wrapper | plate 120 x 80 x 4 mm, 3 g | real wrappers bend; rigid plate is the pessimistic case |
+
+## Gripper jaws
+
+MuJoCo collides a mesh as one convex hull, which fills the space between the
+SO-101 jaws, so the stock model cannot hold anything. `jaw_hulls.json` holds
+12 convex pieces per jaw made by CoACD (`tools/make_jaw_hulls.py`, needs
+`trimesh coacd fast-simplification`, not in requirements). The moving jaw
+decomposition has a concavity of 0.116 (above the 0.04 target because of the
+12-piece limit), so the hulls are somewhat larger than the real jaw in places.
+One real-mesh check was done by hand for an upright can (see RESULTS.md).
+
+## Baseline and controls
+
+* `dev_baseline`: `plan_pick_poses` waypoints for the estimated position, the
+  `pick` sequence and `arm_safety.run_moves` (hover routing, 30 deg/s speed
+  profile, timeouts, robot.yaml limits), all from `dev_snapshot` (dev commit
+  in `dev_snapshot/DEV_COMMIT`). If dev's IK has no solution the episode is
+  `attempted = 0` and counts as a failure.
+* `control_placed` is NOT a method. The benchmark puts the object between the
+  open jaws at the middle of its pinch window and runs dev's close/lift/stow
+  moves with the gripper command held closed. It only tests whether a
+  floor-level grasp from above can pass.
+* `hold_check`: object floating between the open jaws 0-5 cm above the
+  fingertip, jaws closed, gravity on. Tests the physics of holding alone.
+* `gripper_check`: the pinch window per object (how far along the closing
+  axis the object centre may be so that it fits between the open jaws and
+  the closing jaws squeeze it), for the dev open value (50 = 45 deg) and the
+  full opening (100). Window 0 = the gripper cannot take that object from above.
+
+## Interface for the next items (R4-R13)
+
+Add a class with `name` and `run(sim)` returning a dict with at least
+`attempted` (0/1) and `reason`, register it in `run.make_method`, and run
+`--seeds tune` while tuning. Never change the scoring to help a method; if the
+benchmark is wrong, fix it, bump `VERSION` and rerun every row.

@@ -1,0 +1,8 @@
+object,dev50_lo_m,dev50_hi_m,dev50_window_m,max100_lo_m,max100_hi_m,max100_window_m
+can_upright,,,0.0,,,0.0
+can_lying,0.034,0.044,0.012,0.034,0.044,0.012
+can_crushed,0.03,0.038,0.01,0.03,0.038,0.01
+bottle_lying,0.034,0.042,0.01,0.034,0.042,0.01
+paper_cup,,,0.0,0.044,0.056,0.014
+paper_ball,0.036,0.044,0.01,0.036,0.046,0.012
+flat_wrapper,,,0.0,,,0.0
