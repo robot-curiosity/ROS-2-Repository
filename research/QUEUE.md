@@ -17,7 +17,8 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
   no pinch window from straight above, so try angled and side approaches). If no
   family succeeds, re-examine the jaw hulls (concavity 0.116 on the moving jaw)
   before concluding the gripper cannot do it.
-- [ ] R3. Camera and drive gap study. Using the geometry only: which floor area is visible for each pitch (25-60 degrees), mast height and landscape/portrait mounting, and how it overlaps the pick zone. For the current mounting, how far the robot must drive without seeing the item, and the resulting position error for several odometry error levels. Rank the fixes: blind final drive, more pitch, portrait mount, a second camera, a wrist camera. Give angles and centimetres Bryan can act on.
+- [x] R3. Camera and drive gap study. Using the geometry only: which floor area is visible for each pitch (25-60 degrees), mast height and landscape/portrait mounting, and how it overlaps the pick zone. For the current mounting, how far the robot must drive without seeing the item, and the resulting position error for several odometry error levels. Rank the fixes: blind final drive, more pitch, portrait mount, a second camera, a wrist camera. Give angles and centimetres Bryan can act on.
+  Done in `research/camera_gap/` (geometry only, no randomness except a fixed Monte Carlo seed). Decisions, agent's: the item counts as seen only inside the image by 0.10 at the bottom (dev's `blind_trigger_floor_y` 0.90) and 0.05 on the other sides; the blind drive is straight at the dev approach speed 0.2 m/s to dev's `blind_pick_x` 0.40; odometry error levels are listed in `geometry.ODOM_LEVELS`, the `nav_bench` row measured from the sim; the second and wrist camera mounts are illustrative, not in the CAD. Results in RESULTS.md. For R19: the blind stretch is 0.36 m (1.8 s) with the current mount; R4 should be judged against the 0-3 cm error levels.
 
 ## Grasping, without learning
 
