@@ -1,0 +1,45 @@
+# Research queue (do the first unchecked item)
+
+Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
+
+## Benchmarks first
+
+- [ ] R1. `nav_bench`. A fast 2D sim (numba or C if Python is too slow) with: skid-steer slip and odometry drift, the 8 real sonar positions with one-at-a-time timing, noise and dropouts, the real camera ground footprint INCLUDING its near limit, detector misses and false positives, and pick time per item. Scenario sets: open yard, yard with benches/poles/planters, walls and corners, corridor; sparse, dense and clustered litter. Fixed TUNE and TEST seeds. Metrics: items per minute, fraction collected in 10 min, coverage, distance, total turning, collisions, near misses, final position error. Add the current `dev` behavior as the baseline row. Define the method interface in one file.
+- [ ] R2. `grasp_bench` in MuJoCo with the official SO-101 model at the real shelf height (0.2155 m). Objects: can upright, can lying, crushed can, 0.5 L bottle lying, paper cup, paper ball, flat wrapper (state how it is approximated). Randomize pose, yaw, size, mass, friction, floor friction, servo lag and torque limit, and the position error the gripper sees (0, 1, 2, 3 cm). Success: lifted 10 cm and still held after 2 s. Report collisions with the floor and time per grasp. Baseline row: `dev` waypoints from `plan_pick_poses`. First check whether the gripper physically opens wide enough for each object, and report the ones it cannot take.
+- [ ] R3. Camera and drive gap study. Using the geometry only: which floor area is visible for each pitch (25-60 degrees), mast height and landscape/portrait mounting, and how it overlaps the pick zone. For the current mounting, how far the robot must drive without seeing the item, and the resulting position error for several odometry error levels. Rank the fixes: blind final drive, more pitch, portrait mount, a second camera, a wrist camera. Give angles and centimetres Bryan can act on.
+
+## Grasping, without learning
+
+- [ ] R4. Scripted grasp families: top-down, angled, side, gripper yaw aligned to the object, sweep/scoop, push against the ground then close. Per object and per position-error level.
+- [ ] R5. Optimized grasps: tune the parameters of the best families with CMA-ES and with Bayesian optimization, per object type and one shared setting.
+- [ ] R6. Feedback without vision: use servo position and load to detect contact, a missed grasp and a slip; regrasp, small search pattern, retry policies. Measure what each retry adds and costs in time.
+- [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
+- [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
+
+## Grasping, with learning
+
+- [ ] R9. RL environment on `grasp_bench` (state-based: joint positions, load, estimated object position with error; 25 Hz). Small position steps as actions. Check random and scripted policies score the same as in R2/R4.
+- [ ] R10. Residual RL: PPO and SAC learning a small correction on top of the best scripted grasp from R4/R5. Three seeds, learning curves.
+- [ ] R11. RL from scratch: SAC (with a success-shaped reward and a curriculum) and PPO at the same step budget as R10. Three seeds.
+- [ ] R12. Imitation: behavior cloning and a small action-chunking policy trained on scripted demonstrations in sim with state inputs. Then a one-page real-robot recipe for LeRobot ACT/diffusion/SmolVLA from current LeRobot docs: demos needed, GPU, whether a leader arm and wrist camera are needed, Pi 5 speed. Cite sources; do not claim results.
+- [ ] R13. Grasp face-off: the best method of each kind (scripted, optimized, feedback, residual RL, RL, imitation) on TEST seeds, then stress each with friction, mass, servo lag and position error outside the training range. State plainly whether RL beat the scripted grasp and by how much.
+
+## Moving around
+
+- [ ] R14. Coverage patterns: lawnmower (current), spiral, expanding square, perimeter then rows, random bounce, frontier-based, boustrophedon with obstacle cells. Include odometry drift, since patterns that turn a lot suffer from it.
+- [ ] R15. Search by probability: a belief map of where litter is likely (walls, benches, near previous finds), information-gain next viewpoint, stop-and-scan versus drive-and-look.
+- [ ] R16. Order of pickup: nearest first, 2-opt tour over remembered items, orienteering with a time limit, finish-the-row-then-collect.
+- [ ] R17. Local control and avoidance with only 8 slow sonars: current reactive rules, potential field, VFH+, dynamic window, pure pursuit, MPPI. Include sonar delay.
+- [ ] R18. Global planning on a sonar-built occupancy grid versus a map drawn beforehand: A*, Theta*, hybrid A*, D* Lite, RRT*. Also say when no global planner is needed.
+- [ ] R19. Final approach into the pick zone: turn then drive, visual PID, polar controller, pure pursuit to a stand-off point, blind last segment, stop-and-relook. Metric: final position error at the arm, which feeds the grasp success curves from R4.
+- [ ] R20. Position tracking: wheel odometry, + gyro, + GPS, + AprilTags at the yard corners, + visual odometry (cost on the Pi 5). Effect on coverage and return-to-item error. Mark which parts Bryan does not have.
+- [ ] R21. RL navigation: a small PPO policy for avoidance and for search in `nav_bench`, against the best classical rows. Three seeds.
+
+## Put together
+
+- [ ] R22. End to end: combine the best grasp, approach, coverage and avoidance; compare with the `dev` baseline and with each part swapped alone, so the gain of each is visible.
+- [ ] R23. Design-parameter sensitivity (this is Bryan's research question: which design parameters most affect pickup accuracy and efficiency). Morris screening then Sobol indices over camera pitch, height and view, detector accuracy and rate, drive speed, wheel slip, odometry error, sonar count and delay, pick-zone size, grasp position error, gripper torque. Plots plus a plain-language table.
+- [ ] R24. `research/pi_bench.py`: one command Bryan runs on the Pi 5 to time every finalist (planner, policy inference). No extra packages beyond numpy and onnxruntime.
+- [ ] R25. `research/SUMMARY.md`: two pages. For each area: what to use now, what to try after the January submission, what to drop, the evidence, and the shortest real-robot test that would confirm it. List the methods considered but not run, with the reason (no lidar for SLAM Toolbox, no depth camera for 6-DoF grasp networks, no GPU for image-based RL, and so on). List any proposed changes for `dev` for Bryan to approve.
+
+When every item is done, stop. Do not invent new ones.
