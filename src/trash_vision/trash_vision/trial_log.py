@@ -19,6 +19,7 @@ PICK = 'PICK'
 DEPOSIT = 'DEPOSIT'
 STOW = 'STOW'
 RECOVER = 'RECOVER'
+BLIND = 'BLIND'
 
 UNKNOWN = 'unknown'
 
@@ -65,7 +66,7 @@ class TrialRecorder:
         self._prev = new
         if new == old:
             return
-        if new == APPROACH and old == SEARCH:
+        if new in (APPROACH, BLIND) and old == SEARCH:
             conf = target.get('confidence') if isinstance(target, dict) \
                 else None
             self._attempt = {
@@ -76,9 +77,11 @@ class TrialRecorder:
                 'surface': self._surface, 'lighting': self._lighting}
         elif self._attempt is None:
             return
-        elif old == APPROACH and new == PICK:
+        elif old == APPROACH and new == BLIND:
+            pass                       # blind stretch is part of the approach
+        elif old in (APPROACH, BLIND) and new == PICK:
             self._attempt['approached'] = True
-        elif old == APPROACH:
+        elif old in (APPROACH, BLIND):
             self._finish(now, False, m.reason or 'target_lost')
         elif old == PICK and new == DEPOSIT:
             self._attempt['picked'] = True

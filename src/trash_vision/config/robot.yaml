@@ -168,6 +168,18 @@ behavior:
     sonar_stale_timeout: 2.0  # seconds before a sonar that reported earlier counts as blocked (front_priority: other sensors revisit every ~1.5 s worst case)
     boxed_in_reverse_after: 2.0  # seconds SEARCH may be unable to spin (front and sides blocked) before RECOVER backs out; 0 = wait forever
     recover_requires_rear: true  # true: a rear sonar that never reported blocks reversing; false: treated as not installed
+    # Blind approach (item 54): the camera cannot see the floor inside the pick zone
+    # (hardware_check camera prints the visible range). Needs odometry (drive node running).
+    blind_approach_enabled: true  # true: last stretch is driven blind from the stored target position; pick_floor_y and pick_center_tolerance are then unused. false: old behavior (only valid if the camera sees the pick zone)
+    blind_trigger_floor_y: 0.90   # normalized image y of the target at which the blind stretch starts (1.0 = bottom edge)
+    blind_lost_floor_y: 0.75      # a target that vanished after being seen at least this low also starts it
+    blind_lost_after: 0.5         # s a target must be missing before the lost rule applies
+    blind_pick_x: 0.40            # m ahead of base_link where the target is put before the pick; inside the pick zone 0.35-0.56 (STATE.md). TODO: Bryan to calibrate with the arm
+    blind_tolerance: 0.03         # m, forward error that counts as arrived
+    blind_lateral_tolerance: 0.05  # m, sideways error allowed to start the pick
+    blind_speed: 0.12             # m/s during the blind stretch (working value)
+    blind_max_distance: 0.60      # m, give up (SEARCH, reason blind_too_far) after driving this far
+    blind_timeout: 10.0           # s, give up (SEARCH, reason blind_timeout) after this long
     # Search pattern (lawnmower rows driven by odometry; origin = robot start pose)
     search_pattern: "lawnmower"   # "lawnmower" or "spin" (old behavior, no odometry)
     search_area_length: 4.0   # metres along the start heading; TODO: Bryan, measure the test field

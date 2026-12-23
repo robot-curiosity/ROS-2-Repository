@@ -5,6 +5,7 @@ import threading
 import time
 
 # ROS:
+from geometry_msgs.msg import PointStamped
 import rclpy
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
@@ -155,6 +156,11 @@ class ArmNode(Node):
         self._target_time = 0.0
         self.create_subscription(
             String, '/vision/target', self._on_target, 10)
+        # Stored target position from the behavior node's blind approach:
+        self._stored = None
+        self._stored_time = 0.0
+        self.create_subscription(
+            PointStamped, 'arm/pick_target', self._on_pick_target, 10)
 
         group = ReentrantCallbackGroup()
         self._state_pub = self.create_publisher(
@@ -176,14 +182,27 @@ class ArmNode(Node):
             self._target = xy
             self._target_time = time.monotonic()
 
+    # Target position the behavior node stored (base_link metres):
+    def _on_pick_target(self, msg) -> None:
+        x, y = float(msg.point.x), float(msg.point.y)
+        if x == x and y == y and abs(x) < 1e6 and abs(y) < 1e6:
+            self._stored = (x, y)
+            self._stored_time = time.monotonic()
+
     # Build the pose table for one pick (IK if enabled and target fresh):
     def _pick_poses(self):
         """Return (poses, error). error is None when poses can be used."""
         g = self.get_parameter
         ik = bool(g('ik_enabled').value)
         if ik or bool(g('pick_requires_target').value):
+            now = time.monotonic()
+            xy, age, source = al.choose_pick_target(
+                self._target, now - self._target_time,
+                self._stored, now - self._stored_time,
+                float(g('target_max_age_s').value))
+            self.get_logger().info('pick target source: %s' % source)
             why = asf.target_problem(
-                self._target, time.monotonic() - self._target_time,
+                xy, age,
                 float(g('target_max_age_s').value),
                 float(g('ik_zone_min_x').value),
                 float(g('ik_zone_max_x').value),
@@ -206,8 +225,7 @@ class ArmNode(Node):
             joint_sign=tuple(g('ik_joint_sign').value),
             joint_offset=tuple(g('ik_joint_offset').value),
             gripper_open=float(g('gripper_open').value))
-        poses, why = al.plan_pick_poses(
-            self._target[0], self._target[1], cfg)
+        poses, why = al.plan_pick_poses(xy[0], xy[1], cfg)
         if poses is None:
             return None, why
         merged = dict(self._poses)
@@ -301,6 +319,8 @@ class ArmNode(Node):
         finally:
             with self._lock:
                 self._busy = False
+            if name in al.TARGET_SEQUENCES:
+                self._stored = None      # a stored position is used once
         return res
 
     # Execute targets with limits, hover, speed profile and stow-on-error:

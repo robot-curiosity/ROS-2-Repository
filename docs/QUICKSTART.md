@@ -40,7 +40,7 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | check driven distance and turn | `ros2 run trash_vision calibrate_drive` | wheel driver running |
 | tune wheel speed gains | `ros2 run trash_vision tune_wheels` | wheels off, driver running, no other `/cmd_vel` |
 | fit camera pitch | `ros2 run trash_vision calibrate_camera --distance 1.0` | detector running |
-| set the pick zone | `ros2 run trash_vision calibrate_pick_zone` | detector running |
+| set the pick zone | `ros2 run trash_vision calibrate_pick_zone` (only if the camera sees the pick zone; with the CAD pose it does not, see BRINGUP.md: blind approach, `blind_pick_x`) | detector running |
 | start everything (behavior off) | `ros2 launch trash_vision bringup.launch.py` | filled values |
 | let it move | `ros2 launch trash_vision bringup.launch.py enable_behavior:=true` | BRINGUP steps 0-8 pass |
 | leave a part out | add `use_arm:=false` (also `use_drive`, `use_ultrasonic`, `use_detector`, `use_gps_imu`) | |
@@ -111,7 +111,7 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 | no detections | stream down or wrong `model_path` | `ros2 run trash_vision bench camera` |
 | serial port permission denied | user not in `dialout` | `sudo usermod -aG dialout $USER`, log in again |
 | robot will not move | behavior off, or safety stop (no sonars, obstacle) | `ros2 topic echo /behavior/state`, `ros2 topic echo /behavior/safety` |
-| never reaches PICK | pick zone not calibrated | `ros2 run trash_vision calibrate_pick_zone` |
+| never reaches PICK | camera cannot see the pick zone and the blind approach is off or has no odometry | `hardware_check camera`; `behavior.blind_approach_enabled: true`; drive node running (see BRINGUP.md) |
 
 ## 6. Start the robot on boot
 

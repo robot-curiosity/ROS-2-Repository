@@ -74,6 +74,11 @@ def config_reasons(config, target):
             reasons.append('config rig: camera_pose_measured is not true')
     else:
         behavior = cl.node_params(config, 'behavior')
+        overlap, text = hl.camera_blind_gap(config)
+        if not overlap and behavior.get('blind_approach_enabled') is not True:
+            reasons.append('config camera: %s; the robot can never pick '
+                           '(set behavior.blind_approach_enabled: true)'
+                           % text)
         required = [n for n in behavior.get('safety_required_sonars') or []
                     if str(n).strip()]
         if not required:
