@@ -16,6 +16,10 @@ Operator keys, any time, each followed by Enter:
   ok            allow the next 10 minutes, or resume after a stop
   quit          stop, hold, end the session. Torque stays ON: support the arm before release.
 
+The arm may stand on a book: heights are measured from its base, and it may reach below it. Low
+moves are slow, and it stops by itself when a motor lags (stall) or draws more current than it
+does in free air. Touching the table that way is how it learns where the table is.
+
 The fastest stop is always the 12 V switch.
 """
 import argparse
@@ -34,10 +38,14 @@ PHRASE = 'I AM NEXT TO THE ARM'
 GRANT_S = 600.0            # each "ok" lasts this long
 MAX_VEL_DEG_S = 25.0       # never faster, whatever the settings say
 LOW_VEL_DEG_S = 12.0       # when either end of the move is low
-LOW_Z_M = 0.05
+LOW_Z_M = 0.05             # heights are above the arm BASE
 TRAVEL_Z_M = 0.06          # sideways moves need both ends at least this high
 SIDEWAYS_M = 0.015
-LOW_TRACK_DEG = 6.0        # near the table: stop on a smaller tracking error (contact)
+DEEPEST_Z_M = -0.25        # lowest reach below the base; contact stops it long before
+CONTACT_LAG_DEG = 3.0      # slow moves: extra lag over the lag at the start = touching something
+FREE_CURRENT_FACTOR = 1.6  # current above this times the free-air peak = touching something
+SETTLE_IN_S = 0.4          # after a touch the first moment of the next move still shows pressure
+CURRENT_FLOOR = 60         # raw units (about 6.5 mA each); never stop below this
 MAX_TEMP_C = 55
 MAX_SQUEEZE_DEG = 6.0
 READY = (0.20, 0.0, 0.15)
@@ -51,6 +59,10 @@ class Fault(Exception):
     """A health limit was hit while moving."""
 
 
+class Contact(Exception):
+    """A motor stalled or drew unexpected current."""
+
+
 class GuardedIO:
     """ServoIO/SimIO plus a health check of one servo on every position read."""
 
@@ -59,6 +71,10 @@ class GuardedIO:
         self.names = list(io.ids)
         self.k = 0
         self.health = {}
+        self.learning = False                             # True during free-air moves
+        self.free_peak = {}
+        self.over = {}
+        self.judge_from = math.inf                        # current is judged only once a move is under way
 
     def __getattr__(self, name):
         return getattr(self.io, name)
@@ -66,16 +82,24 @@ class GuardedIO:
     def check_one(self, name):
         if self.bus is None:
             return
-        b = self.bus.read(self.io.ids[name], 60, 6)      # load, voltage, temperature, -, status
+        b = self.bus.read(self.io.ids[name], 60, 11)     # load, voltage, temperature, status, current
         raw = b[0] | (b[1] << 8)
         load = (raw & 0x3FF) * (-1 if raw & 0x400 else 1)
-        self.health[name] = {'load': load, 'volt': b[2] / 10.0, 'temp_c': b[3], 'status': b[5]}
+        amps = (b[9] | (b[10] << 8)) & 0x7FFF
+        self.health[name] = {'load': load, 'volt': b[2] / 10.0, 'temp_c': b[3], 'status': b[5], 'current': amps}
         if b[3] >= MAX_TEMP_C:
             raise Fault('%s is %d C (limit %d)' % (name, b[3], MAX_TEMP_C))
         if b[5] & ~0x20:                                  # overload (0x20) is normal for a gripping jaw
             raise Fault('%s reports status 0x%02x' % (name, b[5]))
         if b[5] and name != 'gripper':
             raise Fault('%s reports overload' % name)
+        if self.learning:
+            self.free_peak[name] = max(self.free_peak.get(name, 0), amps)
+        elif name != 'gripper' and name in self.free_peak and time.monotonic() >= self.judge_from:
+            limit = max(CURRENT_FLOOR, FREE_CURRENT_FACTOR * self.free_peak[name])
+            self.over[name] = self.over.get(name, 0) + 1 if amps > limit else 0
+            if self.over[name] >= 2:
+                raise Contact('%s draws %d, more than %d' % (name, amps, limit))
 
     def check_all(self):
         for n in self.names:
@@ -96,6 +120,7 @@ class Session:
         self.cfg = json.loads(json.dumps(cfg))            # private copy
         m = self.cfg['motion']
         m['max_vel_deg_s'] = min(m['max_vel_deg_s'], MAX_VEL_DEG_S)
+        self.cfg['workspace']['z_min_m'] = DEEPEST_Z_M    # the arm stands on a book: contact finds the table
         self.io = GuardedIO(io, bus)
         self.clock = clock
         self.cancel = threading.Event()
@@ -159,7 +184,6 @@ class Session:
         p, cfg = self.pkg, json.loads(json.dumps(self.cfg))
         if slow:
             cfg['motion']['max_vel_deg_s'] = min(cfg['motion']['max_vel_deg_s'], LOW_VEL_DEG_S)
-            cfg['motion']['max_tracking_error_deg'] = min(cfg['motion']['max_tracking_error_deg'], LOW_TRACK_DEG)
         plan = p.PickupPlan(np.zeros(3), np.zeros(3), legs, [])
         try:
             for leg in legs:
@@ -168,19 +192,70 @@ class Session:
         except p.PlanError as exc:
             raise Refused(str(exc)) from exc
         self.io.check_all()
-        ex = p.Executor(self.io, self.cal, cfg, cancel=self.cancel, log=lambda *_: None)
-        res = p.ExecResult()
+        worst = 0.0
+        self.io.over = {}
+        self.io.judge_from = time.monotonic() + SETTLE_IN_S
+        self.io.learning = not slow and legs[0].kind == 'joint'
         try:
             for leg in legs:
                 if self.why_not():
                     raise Fault(self.why_not())
-                ex._stream(leg, res)
+                worst = max(worst, self._stream(leg, cfg, slow))
                 self.last_cmd_q = np.array(leg.q_to, float)
                 self.grip_cmd = float(leg.grip_to)
+        except Contact as exc:
+            self._hold('contact: %s' % exc)
+            if slow:
+                return {'contact': str(exc)}               # expected near the table: held, no operator needed
+            raise Fault('unexpected contact, holding: %s' % exc) from exc
         except BaseException as exc:
             self._hold('%s: %s' % (type(exc).__name__, exc))
             raise Fault('stopped and holding: %s' % exc) from exc
-        return res
+        finally:
+            self.io.learning = False
+            self.io.judge_from = math.inf
+        return {'max_lag_deg': round(worst, 2)}
+
+    def _stream(self, leg, cfg, slow):
+        """Send one leg and watch how far each joint lags behind. Returns the worst lag, deg."""
+        deg = math.degrees(self.pkg.RAD_PER_TICK)
+        period = 1.0 / cfg['motion']['command_rate_hz']
+        hard = cfg['motion']['max_tracking_error_deg']
+
+        def lags(cmd):
+            got = self.io.read_ticks()
+            return {n: abs(got[n] - c) * deg for n, c in cmd.items() if n != 'gripper'}
+
+        start = lags(leg.waypoints_ticks[0])
+        worst, over = 0.0, 0
+
+        def check(cmd):
+            nonlocal worst, over
+            now = lags(cmd)
+            name = max(now, key=now.get)
+            worst = max(worst, now[name])
+            if now[name] > hard:
+                raise Contact('%s is stalled, %.1f deg behind' % (name, now[name]))
+            extra = max(now, key=lambda n: now[n] - start[n])
+            over = over + 1 if slow and now[extra] - start[extra] > CONTACT_LAG_DEG else 0
+            if over >= 3:
+                raise Contact('%s lags %.1f deg more than at the start' % (extra, now[extra] - start[extra]))
+            return now[name]
+
+        t_next = time.monotonic()
+        for cmd in leg.waypoints_ticks:
+            if self.cancel.is_set():
+                raise Fault('cancelled')
+            self.io.write_goals(cmd)
+            check(cmd)
+            t_next += period
+            time.sleep(max(0.0, t_next - time.monotonic()))
+        end = time.monotonic() + cfg['motion']['settle_timeout_s']
+        while check(cmd) > cfg['motion']['settle_tolerance_deg'] and time.monotonic() < end:
+            if self.cancel.is_set():
+                raise Fault('cancelled')
+            time.sleep(period)
+        return worst
 
     def _hold(self, why):
         self.last_cmd_q = None
@@ -208,7 +283,8 @@ class Session:
         side = float(np.hypot(*(p1[:2] - p0[:2])))
         low = min(p0[2], p1[2]) < TRAVEL_Z_M
         if side > SIDEWAYS_M and low:
-            raise Refused('sideways move of %.0f mm below %.0f mm: go up first' % (side * 1e3, TRAVEL_Z_M * 1e3))
+            raise Refused('sideways move of %.0f mm lower than %.0f mm above the base: go up first'
+                          % (side * 1e3, TRAVEL_Z_M * 1e3))
         roll = float(q0[4]) if roll_deg is None else math.radians(roll_deg)
         kw = {'wrist_roll': roll, 'seed': np.append(q0[:4], roll)}
         r = (self.kin.solve_with_tilt_fallback(p1, **kw) if tilt_deg is None
@@ -217,7 +293,7 @@ class Session:
             raise Refused('cannot reach %s: %s' % (np.round(p1, 3).tolist(), r.message))
         turning = abs(roll - q0[4]) > math.radians(1.0)
         if turning and low:
-            raise Refused('wrist turn below %.0f mm: go up first' % (TRAVEL_Z_M * 1e3))
+            raise Refused('wrist turn lower than %.0f mm above the base: go up first' % (TRAVEL_Z_M * 1e3))
         kind = 'joint' if turning or not straight else 'linear'
         res = self._run([self.pkg.Leg('move', kind, q0, r.q, g, g, False)], slow=min(p0[2], p1[2]) < LOW_Z_M)
         return self._done(res, tilt_deg=round(math.degrees(r.tilt_rad), 1))
@@ -241,7 +317,7 @@ class Session:
         closing = opening < g
         res = self._run([self.pkg.Leg('grip', 'gripper', q0, q0, g, opening, False)], slow=False)
         info = {}
-        if closing:
+        if closing and 'contact' not in res:
             try:
                 info = self._settle_jaw(opening, squeeze_deg)
             except BaseException as exc:
@@ -276,7 +352,7 @@ class Session:
         return {'stalled_on_something': held, 'gap_deg': round(gap_deg, 1)}
 
     def _done(self, res, **extra):
-        return {'ok': True, 'max_tracking_err_deg': round(res.max_tracking_err_deg, 2), **extra, 'state': self.state()}
+        return {'ok': True, **res, **extra, 'state': self.state()}
 
     COMMANDS = {'move': ('x', 'y', 'z', 'tilt_deg', 'roll_deg', 'straight'), 'ready': (),
                 'grip': ('opening', 'squeeze_deg')}
@@ -357,12 +433,12 @@ def load_package(path):
     """Import Christopher's package and collect the few names used here."""
     sys.path.insert(0, str(path))
     from types import SimpleNamespace
-    from so101_pickup import arm_io, config, executor, joints, kinematics, planner
+    from so101_pickup import arm_io, config, joints, kinematics, planner
     return SimpleNamespace(
         config=config, arm_io=arm_io, joints=joints, kinematics=kinematics,
         PlanError=planner.PlanError, Leg=planner.Leg, PickupPlan=planner.PickupPlan,
         interpolate_leg=planner.interpolate_leg, preflight=planner.preflight, inside_box=planner.inside_box,
-        Executor=executor.Executor, ExecResult=executor.ExecResult, RAD_PER_TICK=joints.RAD_PER_TICK)
+        RAD_PER_TICK=joints.RAD_PER_TICK)
 
 
 def live_problems(root, cal):

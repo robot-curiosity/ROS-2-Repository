@@ -77,8 +77,8 @@ behind a one-time code. The person can stop it with Enter, and it needs a fresh 
 
 **Setup, by the operator (Christopher):**
 
-1. Base clamped **on the same table surface as the litter**, not on a book. Area clear for 45 cm in front and to both sides.
-   Camera propped up the right way, fixed, seeing the jaws and the table in front of the arm.
+1. Base clamped to its book and the table, solid. Litter goes on the table in front of the book. Area clear for 45 cm in front
+   and to both sides. Camera propped up the right way, fixed, seeing the jaws and the table in front of the arm.
 2. Get the program: `git fetch origin dev && git show origin/dev:tools/arm_session.py > ~/arm_session.py`
 3. Practice without the arm: `~/robot-arm/.venv/bin/python ~/arm_session.py --so101 PATH/so101_pickup`, type `ok`, then
    `quit`. The arm does not move in this mode.
@@ -90,9 +90,12 @@ behind a one-time code. The person can stop it with Enter, and it needs a fresh 
 **During:** Enter stops and holds. `ok` resumes. `quit` ends. The 12 V switch beats all of them; the arm then drops.
 **After:** support the arm, release it, set the settings back to `false` and delete the unlock file.
 
-**Limits inside the program:** workspace box from `settings.toml`; at most 25 deg/s and 12 deg/s near the table; no sideways
-moves or wrist turns below 6 cm; stop at 55 C, any servo fault, or 6 degrees of lag near the table (contact); jaw torque
-limit from `settings.toml`. After any fault it waits for the operator.
+**How it stops by itself:** a motor that lags (stall) or draws much more current than it did in free air. In a slow move near
+or below the base that is normal: it holds, stops pushing and carries on, which is how it finds the table. Anywhere else
+it waits for the operator. It also stops at 55 C or on any servo fault. Speed is at most 25 deg/s, 12 deg/s when low, and
+sideways moves happen only 6 cm or more above the base. It may reach below the base, so it ignores `z_min_m` in
+`settings.toml`; the rest of that box and the torque limits still apply. The contact limits have not been tried on the real
+arm yet, so the first touch is with a person watching closely.
 
 **What it is used for:** touch known table points with the jaws to link camera pixels to table positions, then grab, look at the photo,
 correct and repeat. First a paper ball, then a crushed bottle, then a whole bottle, 20 tries at most before a review.

@@ -77,7 +77,7 @@ def test_empty_jaw_is_reported(make):
 
 @pytest.mark.parametrize('args,why', [
     ({'x': 0.5, 'y': 0, 'z': 0.1}, 'workspace'),
-    ({'x': 0.2, 'y': 0, 'z': -0.05}, 'workspace'),
+    ({'x': 0.2, 'y': 0, 'z': -0.3}, 'workspace'),
     ({'x': float('nan'), 'y': 0, 'z': 0.1}, 'workspace'),
     ({'x': 0.27, 'y': 0.1, 'z': 0.02}, 'go up first'),
     ({'x': 'a', 'y': 0, 'z': 0.1}, 'bad argument'),
@@ -114,10 +114,64 @@ def test_operator_stop_halts_a_running_move_and_blocks_until_ok(make):
     assert s.call('ready', {})['ok']
 
 
-def test_contact_or_stuck_joint_stops_and_holds(make):
-    s = make(stuck='shoulder_lift')
-    out = s.call('move', {'x': 0.2, 'y': 0, 'z': 0.02})
-    assert 'lags' in out['fault'] and s.why_not()
+class Table:
+    """Simulated arm that cannot push its tip below a surface."""
+
+    def __init__(self, io, cal, kin, z):
+        self.io, self.cal, self.kin, self.z = io, cal, kin, z
+
+    def __getattr__(self, name):
+        return getattr(self.io, name)
+
+    def _blocked(self, action):
+        before = dict(self.io.pos)
+        out = action()
+        if self.kin.tcp_position(self.cal.ticks_to_q(self.io.pos))[2] < self.z:
+            self.io.pos = before
+        return out
+
+    def write_goals(self, goals):
+        self._blocked(lambda: self.io.write_goals(goals))
+
+    def read_ticks(self):
+        self._blocked(self.io.read_ticks)
+        return {n: int(round(v)) for n, v in self.io.pos.items()}
+
+    def hold(self):
+        t = self.read_ticks()
+        self.write_goals(t)
+        return t
+
+
+def test_it_finds_a_table_below_the_book_by_touch_and_carries_on(make):
+    s = make()
+    s.io.io = Table(s.io.io, s.cal, s.kin, -0.055)
+    assert s.call('move', {'x': 0.24, 'y': 0.0, 'z': 0.07})['ok']
+    down = s.call('move', {'x': 0.24, 'y': 0.0, 'z': -0.12})
+    assert down['ok'] and 'lags' in down['contact']
+    assert abs(down['state']['tcp'][2] + 0.055) < 0.004
+    goal = s.kin.tcp_position(s.cal.ticks_to_q({n: s.io.io.goal[n] for n in s.io.names}))
+    assert goal[2] > -0.06                                  # it does not keep pushing
+    assert s.why_not() is None
+    assert s.call('move', {'x': 0.24, 'y': 0.0, 'z': 0.07})['ok']
+
+
+def test_stall_away_from_the_table_waits_for_the_operator(make):
+    s = make(stuck='shoulder_pan')
+    out = s.call('move', {'x': 0.2, 'y': 0.11, 'z': 0.12})
+    assert 'stalled' in out['fault'] and s.why_not()
+
+
+def test_unexpected_current_stops_a_low_move(make):
+    bus = Bus()
+    s = make(bus=bus)
+    bus.amps = 80
+    assert s.call('ready', {})['ok']
+    assert s.call('move', {'x': 0.2, 'y': 0, 'z': 0.03})['ok']
+    bus.amps = 200
+    assert 'draws 200' in s.call('move', {'x': 0.2, 'y': 0, 'z': -0.02})['contact']
+    out = s.call('move', {'x': 0.2, 'y': 0, 'z': 0.03})      # still pressed: may start, is judged a moment later
+    assert out['ok'] and s.why_not() is None
 
 
 def test_grant_and_session_run_out(make):
@@ -131,10 +185,10 @@ def test_grant_and_session_run_out(make):
 
 class Bus:
     def __init__(self, temp=30, status=0):
-        self.temp, self.status = temp, status
+        self.temp, self.status, self.amps = temp, status, 20
 
     def read(self, _id, _addr, _n):
-        return bytes([10, 0, 120, self.temp, 0, self.status])
+        return bytes([10, 0, 120, self.temp, 0, self.status, 0, 0, 0, self.amps, 0])
 
 
 @pytest.mark.parametrize('bus', [Bus(temp=60), Bus(status=0x04), Bus(status=0x20)])
