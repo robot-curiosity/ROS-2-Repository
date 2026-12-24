@@ -5,13 +5,15 @@ Same budget for every family: every grid point of the family (see
 levels 0 and 2 cm. The best point (most successes, then most lifts, then most
 attempted) is written to ``scripted_tuned.json`` and every point to a CSV.
 
-    PYTHONPATH=research python3 -m grasp_bench.tune_scripted --out research/results/grasp_bench_v1_scripted_tuning.csv
+    PYTHONPATH=research python3 -m grasp_bench.tune_scripted --out research/results/grasp_bench_v2_scripted_tuning.csv
 """
 import argparse
 import csv
 import json
 import multiprocessing as mp
 import sys
+
+from dataclasses import replace
 
 from dev_snapshot import arm_logic as al
 from grasp_bench import objects as ob
@@ -20,11 +22,12 @@ from grasp_bench import sim as gs
 
 N_SEEDS = 3
 ERRORS = (0, 2)
+TUNE_MU = 0.8      # jaw friction while tuning (v2: fixed, not drawn at random)
 
 
 def _episode(job):
     family, params, name, err, seed = job
-    ep = ob.sample_episode(seed, name, err)
+    ep = replace(ob.sample_episode(seed, name, err), obj_friction=TUNE_MU)
     sim = gs.GraspSim(ep, al.DEFAULT_POSES['stow'])
     info = sc.Scripted(family, params).run(sim)
     if not info.get('attempted'):

@@ -148,8 +148,14 @@ class Scripted:
     # --- motion ----------------------------------------------------------
     @staticmethod
     def _move(sim, pose, grip=None):
-        """Joint-space move at MOVE_DEG_S; gripper follows at GRIP_UNITS_S."""
-        cur = np.array(sim.read(), float)
+        """Joint-space move at MOVE_DEG_S; gripper follows at GRIP_UNITS_S.
+
+        Every move starts from the last COMMANDED pose, not the measured one:
+        a gripper stalled on an object measures more open than it is
+        commanded, and restarting from the measurement drops the squeeze at
+        the start of each move (v1 flaw, same as TODO item 56).
+        """
+        cur = np.array(sim.last_command(), float)
         goal = np.array(pose, float)
         if grip is not None:
             goal[5] = grip

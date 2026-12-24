@@ -9,7 +9,7 @@ floor cannot reach the holding position" (the floor grasps are scored by
 the benchmark proper). Needs the SO-101 model (research/fetch_models.sh).
 
     PYTHONPATH=research python3 -m grasp_bench.hold_check \
-        --out research/results/grasp_bench_v1_hold_check.csv
+        --out research/results/grasp_bench_v2_hold_check.csv
 """
 import argparse
 import csv

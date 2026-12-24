@@ -38,7 +38,7 @@ Setup: `pip install -r research/requirements.txt`, `bash research/fetch_models.s
 
 From `docs/STATE.md` on `docs/consolidated-state` (CAD or estimates, not measured):
 skid steer, track 0.481 m, wheelbase 0.335 m, plan for 0.40 m/s, about 6.1-6.4 kg;
-Camera Module 3 fixed on a mast (x 0.248, y -0.1575, 0.642 m above ground, 35
+Camera Module 3 fixed on a mast (x 0.248, y -0.1575, 0.627 m above ground, 35
 degrees down, 66 x 41 degree view); arm pick zone 0.35-0.56 m ahead of base_link;
 8 HC-SR04 sonars, 2 per side, read one at a time (1 to 1.4 s before a new obstacle
 shows, per the review); SO-101 with 6 STS3215 servos that report position and

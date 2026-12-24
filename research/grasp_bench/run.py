@@ -1,7 +1,7 @@
 """Run a method on grasp_bench and write per-episode CSV rows.
 
     PYTHONPATH=research python3 -m grasp_bench.run --method dev_baseline \
-        --seeds test --out research/results/grasp_bench_v1_dev_baseline_test.csv
+        --seeds test --out research/results/grasp_bench_v2_dev_baseline_test.csv
 
 ``--seeds tune`` is for development; ``--seeds test`` once for a reported
 row (research/README.md rule 3). Needs research/fetch_models.sh first.
@@ -11,6 +11,7 @@ import csv
 import multiprocessing as mp
 import sys
 import time
+from dataclasses import replace
 
 from dev_snapshot import arm_logic as al
 from grasp_bench import VERSION
@@ -39,10 +40,12 @@ def make_method(name):
 
 def run_one(job):
     """One episode (module level so multiprocessing can pickle it)."""
-    method, name, err, seed = job
+    method, name, err, seed, mu, scale = job
     policy, _, _ = make_method(method)
     ep = ob.sample_episode(seed, name, err)
-    sim = gs.GraspSim(ep, al.DEFAULT_POSES['stow'])
+    if mu is not None:     # jaw-object friction as its own variable
+        ep = replace(ep, obj_friction=mu)
+    sim = gs.GraspSim(ep, al.DEFAULT_POSES['stow'], contact_scale=scale)
     info = policy.run(sim)
     result = sim.judge() if info.get('attempted') else {
         'success': 0, 'lifted': 0, 'rise_final_m': 0.0, 'max_rise_m': 0.0,
@@ -53,6 +56,7 @@ def run_one(job):
            'y': round(ep.y, 3), 'yaw': round(ep.yaw, 3),
            'mass_kg': round(ep.spec.mass, 4),
            'obj_mu': round(ep.obj_friction, 3),
+           'contact_scale': scale,
            'floor_mu': round(ep.floor_friction, 3),
            'servo_lag_s': round(ep.servo_lag_s, 3),
            'torque_scale': round(ep.torque_scale, 3),
@@ -70,6 +74,12 @@ def main(argv=None):
     ap.add_argument('--seeds', choices=('tune', 'test'), default='tune')
     ap.add_argument('--out', required=True)
     ap.add_argument('--workers', type=int, default=2)
+    ap.add_argument('--friction', default='',
+                    help='comma list of jaw-object friction values; every '
+                         'value is run for every case (default: the random '
+                         'draw 0.3-1.2 of objects.sample_episode)')
+    ap.add_argument('--contact-scale', type=float, default=1.0,
+                    help='2 = twice the contact stiffness (robustness check)')
     ap.add_argument('--n-seeds', type=int, default=0,
                     help='use only the first N seeds (development only)')
     args = ap.parse_args(argv)
@@ -77,8 +87,10 @@ def main(argv=None):
     if args.n_seeds:
         seeds = seeds[:args.n_seeds]
     _, errors, names = make_method(args.method)
-    jobs = [(args.method, n, e, s) for n in names for e in errors
-            for s in seeds]
+    mus = [float(v) for v in args.friction.split(',')] if args.friction \
+        else [None]
+    jobs = [(args.method, n, e, s, mu, args.contact_scale)
+            for n in names for e in errors for s in seeds for mu in mus]
     start = time.time()
     with mp.Pool(args.workers) as pool:
         rows = pool.map(run_one, jobs, chunksize=4)

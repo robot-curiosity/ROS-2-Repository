@@ -1,4 +1,4 @@
-"""The one file a navigation method has to implement (nav_bench v1).
+"""The one file a navigation method has to implement (nav_bench v2).
 
 A method sees only what the real robot sees: wheel odometry, the filtered
 sonar ranges, the detector's JSON target and the arm status. It never sees

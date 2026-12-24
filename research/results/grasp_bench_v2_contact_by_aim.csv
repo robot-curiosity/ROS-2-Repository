@@ -1,0 +1,5 @@
+object,trials,aim_0mm,aim_5mm,aim_10mm,aim_15mm,aim_20mm
+can_lying,20,9,9,10,8,8
+can_crushed,20,15,14,11,10,6
+bottle_lying,20,18,16,13,11,7
+paper_ball,20,17,16,10,6,2

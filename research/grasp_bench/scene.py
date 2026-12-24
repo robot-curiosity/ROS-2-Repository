@@ -20,11 +20,20 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENE_XML = ROOT / 'models/SO-ARM100/Simulation/SO101/scene.xml'
 HULLS = Path(__file__).with_name('jaw_hulls.json')
 
-# Arm base in base_link. Height: arm shelf top, CAD V16-18 per STATE.md, not
-# measured. x, y: dev's placeholder (robot.yaml ik_mount_x/y), TODO: Bryan.
-MOUNT = (0.115, 0.0, 0.2155)
-SHELF_HALF = (0.15, 0.15)      # agent's assumption, not from CAD
+# Arm base in base_link (x, y) and above the floor (z), v2: from
+# docs/ROBOT_GEOMETRY.md (Dec 23, CAD, not measured): 0.267 m ahead of
+# base_link, shelf top 0.2005 m above the floor (90 mm wheels). v1 used
+# 0.115 m / 0.2155 m (a different robot, 120 mm wheels): do not cite v1 rows.
+MOUNT = (0.267, 0.0, 0.2005)
+# Shelf 0.124 m wide (y) x 0.115 m deep (x), docs/ROBOT_GEOMETRY.md. Assumed
+# centred under the arm base (agent's assumption, not in the CAD notes).
+SHELF_HALF = (0.0575, 0.062)
 SHELF_THICK = 0.02
+# v2 contacts (research/notes/2026-12-23-contact-stiffness.md): v1's default
+# solref (0.02 s) was far too soft for light litter. solref time constant
+# 0.004 s needs a step of at most 0.002 s (MuJoCo clamps it to 2 steps).
+CONTACT_SOLREF = (0.004, 1.0)
+CONTACT_SOLIMP = (0.95, 0.99, 0.001, 0.5, 2.0)
 ARM_BODIES = ('base', 'shoulder', 'upper_arm', 'lower_arm', 'wrist',
               'gripper', 'moving_jaw_so101_v1')
 JOINTS = ('shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex',
@@ -74,12 +83,20 @@ def _add_hulls(spec, body_name, key, source_geom_name_hint):
                       meshname=name, pos=pos, quat=quat, group=3)
 
 
-def build(ep, mount=MOUNT):
-    """Compile the model for one Episode (see objects.sample_episode)."""
+def build(ep, mount=None, contact_scale=1.0):
+    """Compile the model for one Episode (see objects.sample_episode).
+
+    ``mount`` defaults to the module's MOUNT read at call time (not frozen as
+    a default argument, which v1 did). ``contact_scale`` 2 gives twice the
+    contact stiffness for the robustness check: the solref time constant is
+    divided by it and the step is shortened to stay at least 2 steps long.
+    """
     if not available():
         raise RuntimeError('run research/fetch_models.sh first')
+    mount = tuple(MOUNT if mount is None else mount)
+    timeconst = CONTACT_SOLREF[0] / contact_scale
     spec = mujoco.MjSpec.from_file(str(SCENE_XML))
-    spec.option.timestep = TIMESTEP
+    spec.option.timestep = min(TIMESTEP, timeconst / 2.0)
     spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
     spec.option.impratio = 10.0
     arm = spec.body('base')
@@ -97,12 +114,11 @@ def build(ep, mount=MOUNT):
     floor = [g for g in spec.worldbody.geoms if g.name == 'floor'][0]
     floor.friction = [ep.floor_friction, 0.004, 0.0002]
     floor.condim = 4
-    # Shelf: fixed on the robot (centred on the default mount), so a variant
-    # with the arm further forward overhangs it.
+    # Shelf: 0.124 x 0.115 m, centred under the arm base.
     spec.worldbody.add_geom(
         name='shelf', type=mujoco.mjtGeom.mjGEOM_BOX,
         size=[SHELF_HALF[0], SHELF_HALF[1], SHELF_THICK / 2],
-        pos=[MOUNT[0], MOUNT[1], mount[2] - SHELF_THICK / 2],
+        pos=[mount[0], mount[1], mount[2] - SHELF_THICK / 2],
         friction=[0.5, 0.004, 0.0002], rgba=[0.5, 0.5, 0.5, 1])
     # Litter object on the floor.
     s = ep.spec
@@ -117,7 +133,15 @@ def build(ep, mount=MOUNT):
                   size=list(s.size) + [0.0] * (3 - len(s.size)),
                   mass=s.mass, friction=[ep.obj_friction, 0.004, 0.0002],
                   condim=4, rgba=[0.9, 0.2, 0.2, 1])
-    return spec.compile()
+    model = spec.compile()
+    set_contacts(model, timeconst)
+    return model
+
+
+def set_contacts(model, timeconst=CONTACT_SOLREF[0]):
+    """Give every geom of a compiled model the v2 contact settings."""
+    model.geom_solref[:] = [timeconst, CONTACT_SOLREF[1]]
+    model.geom_solimp[:] = CONTACT_SOLIMP
 
 
 def object_quat(lying, yaw):
