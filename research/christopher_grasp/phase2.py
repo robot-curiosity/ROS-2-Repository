@@ -11,7 +11,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from face_alignment import FaceEnv, FaceIK
-from goals import Detection, FixedPlacement, CALIBRATION_ID, episode, reachable, sample
+from goals import Detection, CALIBRATION_ID, episode, reachable, sample
 
 POSITION = [0, 1, 2, 5, 10, 15, 20]
 ANGLE = [0, 5, 10, 15, 30, 45]

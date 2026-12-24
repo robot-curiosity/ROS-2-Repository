@@ -1,5 +1,5 @@
 import pytest
-import hashlib,json
+import hashlib
 from so101_rl_v2.evaluation import final_seed_permission,matched
 from so101_rl_v2.evaluation import verify_final_evidence
 

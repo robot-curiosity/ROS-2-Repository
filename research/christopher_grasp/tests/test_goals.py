@@ -52,7 +52,6 @@ def test_policy_tie_and_collision():
 
 def test_face_alignment_and_scoring():
     env = FaceEnv()
-    p = [.2, .08, .012]
     q, error = env.face_ik.solve([.2, .08, .022], env.data.qpos)
     assert abs(q[4]) > .3 and error < .001
     assert abs(env.face_ik.data.site("pinch").xmat.reshape(3, 3)[0, 1]) < .01

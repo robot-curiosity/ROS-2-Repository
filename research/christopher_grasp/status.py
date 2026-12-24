@@ -1,4 +1,4 @@
-import argparse,json,time
+import argparse,json
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 import psutil

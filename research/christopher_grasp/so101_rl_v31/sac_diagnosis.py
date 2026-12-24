@@ -1,5 +1,5 @@
 """Bounded one-factor SAC diagnostics and separately labelled corrective BC work."""
-import argparse,copy,hashlib,json,pickle,random,time
+import argparse,hashlib,json,pickle,random,time
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -12,7 +12,7 @@ from so101_rl.learner import DemonstrationSAC
 from so101_rl.persistence import RunLock,atomic_json,isolated_rng
 from so101_rl_v2.training import digest
 from .env import ControllerEnv,restore,snapshot
-from .repair import check_contract,rollout,compact
+from .repair import check_contract,rollout
 from .rl_compare import development_cases,evaluate,BudgetMonitor,checkpoint
 
 ORIGINAL=Path('runs/v31-rl-comparison-20261209')

@@ -1,5 +1,5 @@
 """Bounded fresh BC plus verified-recovery DAgger. Never starts RL or hardware."""
-import argparse,copy,hashlib,json,pickle,random,subprocess,time
+import argparse,hashlib,json,pickle,random,subprocess,time
 from datetime import datetime
 from pathlib import Path
 import numpy as np

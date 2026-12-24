@@ -5,7 +5,6 @@ from so101_rl.learner import make_model
 
 
 def test_demonstration_regularizer_is_active_during_sac_and_survives_reload(tmp_path):
-    from stable_baselines3 import SAC
     torch.set_num_threads(1)
     env=PickupEnv()
     model=make_model(env,'cpu')

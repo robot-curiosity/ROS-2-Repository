@@ -1,4 +1,3 @@
-import pytest
 from so101_rl.shadow import shadow_observation
 
 

@@ -1,5 +1,5 @@
 """Baseline-only evaluation, fresh development protocol and zero-residual checks."""
-import argparse,hashlib,json,time
+import argparse,json,time
 from pathlib import Path
 import numpy as np
 import torch
@@ -7,7 +7,7 @@ from stable_baselines3 import SAC
 from so101_rl.persistence import RunLock,atomic_json
 from so101_rl_v31.env import ControllerEnv
 from so101_rl_v31.rl_compare import development_cases
-from .controller import Packet,FixedController,FixedPlacement,BoundedResidual,BASELINE_ID,RESIDUAL_ID
+from .controller import Packet,FixedController,FixedPlacement,BASELINE_ID,RESIDUAL_ID
 from .simulation import FKBridge,ResidualEnv,CALIBRATION_ID
 
 
@@ -46,7 +46,6 @@ def run_case(case,deadline,*,mode='baseline',policy=None,disturbance=None):
     other=ResidualEnv();obs,_=other.reset(seed=10000,options=case['options'])
     rows=[];matched=True;max_offset=0.;max_offset_slew=0.;previous_offset=np.zeros(3)
     max_hold=0.;max_lift=0.;guard=None;info={'is_success':False,'termination_reason':'budget'}
-    rng=np.random.default_rng(2026121002)
     try:
         for k in range(300):
             if time.time()>=deadline:break

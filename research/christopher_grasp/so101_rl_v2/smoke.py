@@ -30,7 +30,7 @@ def main():
     loss=behavior_clone(model,observations,actions,5000)
     model._last_obs=model.get_env().reset()
     model._last_episode_starts=np.ones(1,dtype=bool)
-    initial=save_v2(model,env,out,'initialized-v2')
+    save_v2(model,env,out,'initialized-v2')
     before=[p.detach().clone() for p in model.actor.parameters()]
     model.learning_starts=0
     model.learn(1000,reset_num_timesteps=False)

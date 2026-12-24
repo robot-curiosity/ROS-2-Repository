@@ -1,6 +1,5 @@
 """Temporary diagnostic: read-only kinematics and render of official model."""
 import mujoco
-import numpy as np
 from pathlib import Path
 
 path = Path('vendor/SO-ARM100/Simulation/SO101/so101_new_calib.xml')

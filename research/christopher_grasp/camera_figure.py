@@ -1,7 +1,6 @@
 """Verify the independent camera checks and chart the split-to-split variation."""
 from pathlib import Path
 import sys
-import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

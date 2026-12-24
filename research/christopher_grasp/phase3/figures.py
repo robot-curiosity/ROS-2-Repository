@@ -11,7 +11,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from .analysis import lines, summarize, compare, write, screen, recovery
 from .planner import propose, unit
-from .world import KINDS
 from .fusion import LEVELS
 
 BLUE, GREEN, ORANGE, GRAY = "#2657a6", "#007565", "#bd4b1c", "#536374"

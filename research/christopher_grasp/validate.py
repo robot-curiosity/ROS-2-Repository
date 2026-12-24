@@ -1,6 +1,5 @@
 import json,time,hashlib
 from pathlib import Path
-import numpy as np
 from gymnasium.utils.env_checker import check_env
 from stable_baselines3.common.env_checker import check_env as sb3_check
 from so101_rl.env import PickupEnv

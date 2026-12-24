@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from so101_rl.persistence import save_checkpoint,restore_checkpoint,atomic_json
+from so101_rl.persistence import save_checkpoint,restore_checkpoint
 from . import OBJECTIVE_ID
 
 

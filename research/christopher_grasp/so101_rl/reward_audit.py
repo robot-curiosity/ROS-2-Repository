@@ -1,7 +1,5 @@
 """Read-only instrumentation of the unchanged v1 objective and physics."""
 import json,hashlib,subprocess,time
-from pathlib import Path
-from collections import Counter
 import numpy as np
 from .env import PickupEnv
 from .config import ROOT

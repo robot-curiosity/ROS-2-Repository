@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import mujoco
 from so101_rl_v31.env import ControllerEnv, snapshot, restore
-from so101_rl_v31.contract import encode, CONTRACT_ID
+from so101_rl_v31.contract import encode
 
 
 def test_hidden_commands_visible_and_privileged_state_excluded():

@@ -1,6 +1,5 @@
 """Rigid object library, contact scoring and continuous manipulation."""
 
-from collections import Counter
 import math
 import xml.etree.ElementTree as ET
 
@@ -9,7 +8,6 @@ import numpy as np
 from object_study import ObjectEnv, model_xml
 from phase2 import YawIK, FaceIK, scenes
 from goals import (
-    FixedPlacement,
     FixedController,
     FKBridge,
     CALIBRATION_ID,

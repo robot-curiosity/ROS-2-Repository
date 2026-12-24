@@ -1,4 +1,3 @@
-import json
 import imageio.v3 as iio
 from so101_rl.env import PickupEnv
 from so101_rl.procedural import action
