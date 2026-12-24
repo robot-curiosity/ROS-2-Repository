@@ -76,6 +76,7 @@ class GuardedIO:
         self.learning = False                             # True during free-air moves
         self.free_peak = {}
         self.over = {}
+        self.hot = {}
         self.judge_from = math.inf                        # current is judged only once a move is under way
 
     def __getattr__(self, name):
@@ -89,7 +90,9 @@ class GuardedIO:
         load = (raw & 0x3FF) * (-1 if raw & 0x400 else 1)
         amps = (b[9] | (b[10] << 8)) & 0x7FFF
         self.health[name] = {'load': load, 'volt': b[2] / 10.0, 'temp_c': b[3], 'status': b[5], 'current': amps}
-        if b[3] >= MAX_TEMP_C:
+        # One wild reading (30 C, 74 C, 30 C within a second) is not heat: three in a row, about 0.4 s, is.
+        self.hot[name] = self.hot.get(name, 0) + 1 if b[3] >= MAX_TEMP_C else 0
+        if self.hot[name] >= 3:
             raise Fault('%s is %d C (limit %d)' % (name, b[3], MAX_TEMP_C))
         if b[5] & ~0x20:                                  # overload (0x20) is normal for a gripping jaw
             raise Fault('%s reports status 0x%02x' % (name, b[5]))
@@ -106,6 +109,9 @@ class GuardedIO:
     def check_all(self):
         for n in self.names:
             self.check_one(n)
+            while self.hot.get(n):                        # settle a hot reading before anything moves
+                time.sleep(0.05)
+                self.check_one(n)
 
     def read_ticks(self):
         t = self.io.read_ticks()

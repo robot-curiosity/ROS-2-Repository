@@ -238,3 +238,15 @@ def test_unmeasured_joint_zeros_are_allowed_but_slow(pkg, make):
     slow = arm.Session(pkg, s.io.io, cal, s.kin, s.cfg)
     assert slow.cfg['motion']['max_vel_deg_s'] == arm.LOW_VEL_DEG_S
     assert not slow.state()['calibrated'] and not slow.state()['live']
+
+
+def test_a_single_wild_temperature_does_not_stop_the_arm(make):
+    class Wild(Bus):
+        n = 0
+
+        def read(self, *a):
+            self.n += 1
+            self.temp = 74 if self.n % 9 == 0 else 30
+            return super().read(*a)
+    s = make(Wild())
+    assert s.call('move', {'x': 0.2, 'y': 0, 'z': 0.1})['ok']
