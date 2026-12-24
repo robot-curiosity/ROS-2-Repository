@@ -2,8 +2,9 @@
 
 Updated Dec 24, 2026. Short on purpose: who is doing what, and which numbers can be trusted.
 
-**No physical autonomous pickup has been done yet.** The arm stays locked until Bryan and
-Christopher agree on a time.
+**No camera-guided pickup has been done yet.** The arm picked up a paper ball once along a hand-taught path
+(Dec 6). Bryan is fine with moving the arm (Dec 24); every powered move still needs a person at the switch, see
+`PI_SESSION.md`.
 
 ## CAD study (reported by Christopher, Dec 24; code and logs not in the repo yet)
 
@@ -36,6 +37,24 @@ Read these with care:
   both the misses and the strict failures.
 - Not known yet: object sizes used, where the 51 failed routes were, which parts touched.
 
+## Measured on the Pi (dashboard, Dec 23, 10:09 PM)
+
+One screenshot, camera on the desk, no calibration, no litter obviously in view.
+
+| Quantity | Value |
+|---|---|
+| Camera result delay, capture to result | 257 ms (inference 147 ms) |
+| Detections per second | 4 (set limit) |
+| View, picture size | 66 x 41 degrees (approximate), 1280 x 720 |
+| Processor, temperature, memory | 41 percent, 65.5 C, 2.7 of 8.1 GB |
+| Free disk | 3.9 of 30.3 GB |
+| Since start-up | **undervoltage, throttled, soft temperature limit** (none active at that moment) |
+| False detections | 3: arm 27 percent, controller board 32 percent, cord or plastic by the book 54 percent |
+
+At 0.40 m/s the robot moves about 10 cm in 257 ms, so it has to stop before it measures a target. The 54 percent false
+detection is above the 45 percent limit in `settings.toml`, so raising the limit a little is not a full fix: ignore the
+arm area and train on pictures without litter.
+
 ## Who does what
 
 | Task | Who | State |
@@ -45,6 +64,8 @@ Read these with care:
 | Merge PR #87 (planner) and #88 (camera code) | Christopher | both pass CI |
 | Camera calibration, Saturday Dec 26 | Christopher | planned |
 | Detector failure photos, list below | Christopher | started |
+| Pi power: 5 V 5 A supply, active cooler, free disk space | Christopher | open |
+| Bench sessions on the Pi, see `PI_SESSION.md` | Bryan, Christopher, Bryan's Claude over Tailscale | waiting for access |
 | Benchmark with correct contacts, friction sweep, both planners on real litter sizes | Bryan's agent (M0-M4) | queued |
 | Shelf height tolerance, drop into the bag, collisions by part | Bryan's agent (M6, M7) | queued |
 | Reinforcement learning | nobody | paused until the sims match measurements |
