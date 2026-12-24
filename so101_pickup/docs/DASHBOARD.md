@@ -48,6 +48,20 @@ Size and FPS can also be changed on the page. Focus follows `LENS_POSITION`, as 
 - **Approx. view** uses the published standard-lens angles, not a measurement.
 - At 80 °C, or if the temperature cannot be read, detection drops to 2 FPS.
 
+### Filter, raw versus filtered, rejected reasons (added 2026-12-24)
+- **Filter** panel: confidence slider, one switch per rule (confidence, box size, exclusion regions, robot self-mask,
+  workspace, seen in several pictures), counts of accepted vs raw detections and of each rejection reason in the newest picture.
+  Changes apply to this session; **Save filter settings** writes them to `--filter` (default `~/so101-data/config/detection_filter.json`).
+- Rejected boxes are drawn grey and dashed with their reasons (toggle **Rejected boxes**); the target is chosen from accepted boxes only.
+- **Regions** draws exclusion regions (grey) and the robot self-mask (orange). **Workspace** draws the filter's workspace
+  rectangle through the table calibration (only when a usable calibration is loaded).
+- **Perception** shows the capture time of the newest result (ms), inference time, capture-to-result latency and frame age,
+  sensor area (full or cropped) and approximate view angle, and calibration status.
+- **Dataset sample** buttons (false positive, missed, correct, no trash) save the newest picture UNLABELLED to `--dataset`
+  (default `~/so101-data/hard_negatives`), with the detector's boxes and reasons in a separate `meta/` file. Label them blind with
+  `scripts/annotate.py --root ~/so101-data/hard_negatives --port 8093`. Workflow: `docs/HARD_NEGATIVES.md`.
+- The history CSV has `accepted` and `reasons` columns.
+
 ## Saved data
 In `~/so101-data/dashboard/`, readable only by you, outside the repository. Pictures can show the room: do not upload them.
 - **Snapshot:** picture plus details.

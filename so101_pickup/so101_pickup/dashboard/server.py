@@ -119,6 +119,14 @@ def make_handler(app: Dashboard):
                 if app.store.active:
                     app.store.active["until"] = 0
                 return self.reply(200, {"ok": True})
+            if self.path == "/api/filter":
+                return self.reply(200, app.set_filter(c, b))
+            if self.path == "/api/filter/save":
+                return self.reply(200, app.save_filter(c))
+            if self.path == "/api/sample":
+                if not app.dataset_root:
+                    raise ValueError("no dataset folder configured")
+                return self.reply(200, app.store.sample(c, str(b.get("tag", "")), app.dataset_root, str(b.get("note", ""))))
             if self.path == "/api/view":
                 size, fps = b.get("size"), b.get("fps")
                 if size is not None and tuple(size) not in SIZES or fps is not None and fps not in RATES:

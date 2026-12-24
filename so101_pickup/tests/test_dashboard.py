@@ -261,7 +261,8 @@ def test_store_paths_and_limits(tmp_path, monkeypatch):
 def live(tmp_path_factory):
     d = tmp_path_factory.mktemp("dash")
     p = subprocess.Popen(["/usr/bin/python3", "-B", str(ROOT / "scripts/dashboard.py"), "--source", "front=synthetic", "--source",
-                          "close=synthetic", "--size", "640x360", "--port", "0", "--data-dir", str(d)], stdout=subprocess.PIPE, text=True)
+                          "close=synthetic", "--size", "640x360", "--port", "0", "--data-dir", str(d),
+                          "--dataset", str(d / "dataset"), "--filter", str(d / "filter.json")], stdout=subprocess.PIPE, text=True)
     port = int(re.search(r":(\d+)", p.stdout.readline().split("127.0.0.1", 1)[1]).group(1))
     yield port, d
     p.terminate()
@@ -340,3 +341,30 @@ def test_view_settings_apply(live):
     port, _ = live
     assert call(port, "POST", "/api/view", {"cam": "close", "size": [640, 480], "fps": 5})[0] == 200
     assert until(lambda: sources.jpeg_size(call(port, "GET", "/api/frame?cam=close")[2]) == (640, 480))
+
+
+def test_filter_controls_and_dataset_samples(live):
+    port, d = live
+    call(port, "GET", "/api/frame")
+    time.sleep(0.5)
+    s = json.loads(call(port, "GET", "/api/state")[2])
+    r = s["cameras"][0]["result"]
+    assert r["filter"]["raw"] >= 1 and all("accepted" in x and "reasons" in x for x in r["detections"])
+    assert call(port, "POST", "/api/filter", {"min_confidence": 0.99})[0] == 200
+    time.sleep(0.8)
+    r = json.loads(call(port, "GET", "/api/state")[2])["cameras"][0]["result"]
+    assert r["filter"]["accepted"] == 0 and r["target"] is None
+    assert all("confidence" in x["reasons"] for x in r["detections"])           # rejected boxes stay visible, with a reason
+    assert call(port, "POST", "/api/filter", {"min_confidence": 2})[0] == 400
+    assert call(port, "POST", "/api/filter", {"enabled": {"colour": False}})[0] == 400
+    assert call(port, "POST", "/api/filter", {"min_confidence": 0.45, "enabled": {"temporal": False}})[0] == 200
+    assert call(port, "POST", "/api/filter/save")[0] == 200 and json.loads((d / "filter.json").read_text())["min_confidence"] == 0.45
+    code, _, b = call(port, "POST", "/api/sample", {"tag": "false_positive", "note": "arm cable"})
+    out = json.loads(b)
+    stem = out["name"]
+    assert code == 200 and (d / "dataset" / "images" / f"{stem}.jpg").exists()
+    meta = json.loads((d / "dataset" / "meta" / f"{stem}.json").read_text())
+    assert meta["tag"] == "false_positive" and meta["note"] == "arm cable" and "filter" in meta
+    assert not (d / "dataset" / "labels").exists()             # never pre-labelled from model output
+    assert call(port, "POST", "/api/sample", {"tag": "trash_maybe"})[0] == 400
+    assert "accepted" in call(port, "GET", "/api/history.csv")[2].decode().splitlines()[0]

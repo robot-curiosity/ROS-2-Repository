@@ -1,0 +1,17 @@
+{
+ "min_confidence": 0.45,
+ "min_box_px": 8,
+ "max_box_fraction": 0.8,
+ "regions": [
+  {"name": "arm when parked (redraw after any camera or arm-park change)", "kind": "robot", "min_overlap": 0.6,
+   "polygon": [[0.00, 0.55], [0.22, 0.55], [0.30, 1.00], [0.00, 1.00]], "enabled": true},
+  {"name": "cable bundle", "kind": "exclude", "min_overlap": 0.7,
+   "polygon": [[0.80, 0.70], [1.00, 0.70], [1.00, 1.00], [0.80, 1.00]], "enabled": false}
+ ],
+ "workspace": {"x_mm": [100, 400], "y_mm": [-200, 200], "require_calibration": false, "enabled": true},
+ "temporal": true,
+ "min_hits": 3,
+ "window": 5,
+ "match_iou": 0.3,
+ "enabled": {"confidence": true, "size": true, "region": true, "robot": true, "workspace": true, "temporal": true}
+}

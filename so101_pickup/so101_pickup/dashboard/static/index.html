@@ -13,6 +13,9 @@
       <label><input type="checkbox" id="o-masks" checked>Masks</label>
       <label><input type="checkbox" id="o-cross" checked>Crosshair</label>
       <label><input type="checkbox" id="o-calib">Calibration points</label>
+      <label><input type="checkbox" id="o-rejected" checked>Rejected boxes</label>
+      <label><input type="checkbox" id="o-regions" checked>Regions</label>
+      <label><input type="checkbox" id="o-work">Workspace</label>
       <button id="raw" type="button">Raw view</button>
       <button id="full" type="button">Full screen</button></span>
   </div>
@@ -20,6 +23,11 @@
 <aside>
   <section><h2>Perception</h2><dl id="perception"></dl></section>
   <section><h2>Target</h2><dl id="target"></dl></section>
+  <section><h2>Filter</h2>
+    <label class="wide">Confidence <input type="range" id="conf" min="0.05" max="0.95" step="0.05" aria-describedby="conf-v"><span id="conf-v" class="mono"></span></label>
+    <div id="rules" class="rules"></div>
+    <p id="fcount" class="muted" role="status"></p><dl id="reasons"></dl>
+    <div class="row"><button id="fsave" type="button">Save filter settings</button></div></section>
   <section><h2>System</h2><dl id="system"></dl></section>
   <section><h2>Picture</h2>
     <div class="row"><label>Size <select id="size"></select></label><label>FPS <select id="fps"></select></label></div>
@@ -29,6 +37,9 @@
     <div class="row"><button id="snap" type="button">Save snapshot</button>
     <button id="rec" type="button">Record</button>
     <label><input type="number" id="seconds" value="10" min="1" max="120"> s</label></div>
+    <h2 class="sub">Dataset sample</h2>
+    <div class="row" id="tags"></div>
+    <p class="muted small">Saved unlabelled; label later in scripts/annotate.py without looking at the boxes.</p>
     <p id="saved" role="status"></p></section>
 </aside>
 <section id="history"><h2>Detection history</h2>

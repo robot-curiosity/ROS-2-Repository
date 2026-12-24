@@ -16,6 +16,7 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from so101_pickup import detection_filter as dfl  # noqa: E402
 from so101_pickup.config import load_config  # noqa: E402
 from so101_pickup.dashboard import core, inference, server, sources, system  # noqa: E402
 
@@ -32,12 +33,22 @@ def main():
     ap.add_argument("--calibration", type=Path, help="table calibration file (default: newest in the calibration folder)")
     ap.add_argument("--allow-synthetic-calibration", action="store_true", help="for tests only")
     ap.add_argument("--data-dir", type=Path, default=Path(cfg["paths"]["log_dir"]).parent / "dashboard")
+    ap.add_argument("--dataset", type=Path, default=Path(cfg["paths"]["log_dir"]).parent / "hard_negatives",
+                    help="where 'Save sample' puts unlabelled images (scripts/annotate.py --root labels them)")
+    ap.add_argument("--filter", type=Path, default=Path(cfg["paths"]["log_dir"]).parent / "config" / "detection_filter.json",
+                    help="detection filter settings (regions, thresholds); missing file = defaults")
     a = ap.parse_args()
     if not 0.5 <= a.fps <= 60 or not 0.1 <= a.detect_fps <= 15:
         ap.error("--fps must be 0.5 to 60 and --detect-fps 0.1 to 15")
     size, sch = tuple(int(v) for v in a.size.split("x")), cfg["scheduler"]
     limits = {"hot_c": sch["hot_c"], "hot_fps": sch["hot_fps"], "min_confidence": cfg["pickup"]["min_confidence"],
               "stable_frames": cfg["pickup"]["min_stable_frames"]}
+    try:
+        fcfg = dfl.load(a.filter)
+    except (ValueError, TypeError) as e:
+        ap.error(f"{a.filter}: {e}")
+    if not a.filter.exists():
+        fcfg.min_confidence = limits["min_confidence"]
     stats = system.SystemStats(Path.home())
     stats.start()
     worker, channels = None, []
@@ -53,10 +64,11 @@ def main():
         first = i == 0
         cal = core.CalibrationView(Path(cfg["paths"]["calibration_dir"]) if first else Path("/nonexistent"),
                                    a.calibration if first else None, a.allow_synthetic_calibration)
-        channels.append(core.Channel(name, src, cal, worker if first else None, a.detect_fps, limits, lambda: stats.latest.get("temp_c")))
+        channels.append(core.Channel(name, src, cal, worker if first else None, a.detect_fps, limits, lambda: stats.latest.get("temp_c"),
+                                     detection_filter=dfl.DetectionFilter(dfl.FilterConfig(**fcfg.to_dict()))))
     if len({c.name for c in channels}) != len(channels):
         ap.error("camera names must differ")
-    app = core.Dashboard(channels, core.Store(a.data_dir), stats)
+    app = core.Dashboard(channels, core.Store(a.data_dir), stats, a.dataset, a.filter)
     srv = server.serve(app, a.port)
     for c in channels:
         c.start()

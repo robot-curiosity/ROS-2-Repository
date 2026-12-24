@@ -24,6 +24,12 @@ is not moved, by hand or by motor. Run from `so101_pickup/`:
 
 `INTEGRATION.md` lists the offsets that are still open. Write down **raw readings**; do not correct them with an open offset.
 
+## Before Saturday: rehearse offline (about 1 minute, no camera, no servos)
+- [ ] `python3 scripts/calibration_rehearsal.py`: runs sections 3-4 below on synthetic pictures with known answers and must print
+      `REHEARSAL PASSED` (2026-12-24: p95 0.14 mm, max 0.15 mm on 60 unseen points; a 6 mm camera bump is blocked).
+      It shows the commands work; it says nothing about real lens, print or measuring-tape error.
+- [ ] Open its result in the dashboard (command printed at the end) to see calibration points, the workspace outline and mm read-outs.
+
 ## 0. Before the mount goes on
 - [ ] `$BOX calib_tools.py sheet > ~/markers.png`; print. Also print a chessboard with 9x6 inner corners. Measure the prints with a ruler.
 - [ ] Choose a plain table surface that contrasts with the cube.
@@ -61,7 +67,9 @@ plate, just above the table: its lowest edge is rounded by up to 2 mm, and the c
 - [ ] Tape 12+ markers flat on the table, across and around the workspace. Measure each centre **from O**: +x forward, +y left, mm.
 - [ ] Check three of them again from the widest rear edge: x = distance - 22.4. More than 1 mm different: re-measure all.
 - [ ] Take one photo, then `DATA=<its folder> $BOX calib_tools.py markers /data/<photo>.jpg > $D/marks.json`
-- [ ] Write `$D/points.csv` (`role,u,v,x_mm,y_mm`): at least 8 `fit` and 4 `check` points, both spread out.
+- [ ] Write `$D/layout.csv` (`id,x_mm,y_mm,role`) from your measurements: at least 8 `fit` and 4 `check` markers, both spread out.
+- [ ] `$PY scripts/table_calibration.py points --marks $D/marks.json --layout $D/layout.csv --out $D/points.csv`
+      (joins pixel centres to measurements by marker id; refuses unknown or duplicate ids and lists markers it did not see)
 - [ ] `$PY scripts/table_calibration.py fit --intrinsics $D/intr.json --points $D/points.csv --out $D/cal.json --source physical`
 - [ ] Compare the printed camera position with your readings from step 2. **An x difference near 39 mm means P was used instead of O.**
 - [ ] Leave 4+ markers in view. After any bump: `table_calibration.py moved --cal $D/cal.json --reference $D/marks.json --seen new.json`
@@ -80,6 +88,8 @@ A good fit does **not** prove O is right: the same mistake in every marker fits 
 - [ ] For masks of anything but the cube, measure the outline's height above T. A wrong height shifts the mask.
 
 ## 6. Detector accuracy images
+- [ ] With the camera in its final place, draw the robot self-mask and exclusion regions (`docs/HARD_NEGATIVES.md`): they are
+      only valid for this camera position and crop. Then save false-positive samples from the dashboard.
 - [ ] `python3 scripts/capture_dataset.py --session <name> --notes "<light, background>"`: vary objects, light and background;
       include shots without trash. Aim for 100+ objects over several sessions. (640x480, like the live detector.)
 - [ ] `$PY scripts/annotate.py`, open http://127.0.0.1:8092 (over SSH: `ssh -L 8092:127.0.0.1:8092 ...`). Label every image, including empty ones.

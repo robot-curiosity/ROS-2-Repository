@@ -48,15 +48,27 @@ function draw() {
     g.fillStyle = 'rgba(10,12,14,.8)'; g.fillRect(x, y - 18 * k, tw, 18 * k); g.fillStyle = colour; g.fillText(text, x + 4 * k, y - 5 * k);
   };
   const r = c.result;
+  const poly = (pts, colour, text, dash) => {
+    if (!pts || pts.length < 2) return;
+    g.save(); g.setLineDash(dash ? [6 * k, 4 * k] : []); g.strokeStyle = colour; g.beginPath();
+    pts.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.stroke(); g.restore();
+    if (text) label(text, pts[0][0], pts[0][1] + 18 * k, colour);
+  };
+  if (!raw && $('o-regions').checked && c.filter) for (const reg of c.filter.regions) if (reg.enabled)
+    poly(reg.polygon.map(([u, v]) => [u * w, v * h]), reg.kind === 'robot' ? '#f08c4c' : '#c0c4c8', (reg.kind === 'robot' ? 'robot: ' : 'excluded: ') + reg.name, true);
+  if (!raw && $('o-work').checked && c.workspace_px) poly(c.workspace_px, '#58c48a', 'workspace', false);
   if (!raw && r && r.width === w) r.detections.forEach((d, i) => {
-    const colour = i !== r.target ? '#4c9bf0' : r.stable ? '#58c48a' : '#f0b44c';
+    if (!d.accepted && !$('o-rejected').checked) return;
+    const colour = !d.accepted ? '#8a9096' : i !== r.target ? '#4c9bf0' : r.stable ? '#58c48a' : '#f0b44c';
     if ($('o-masks').checked && d.mask) {
       g.beginPath(); d.mask.forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
       g.globalAlpha = .35; g.fillStyle = colour; g.fill(); g.globalAlpha = 1;
     }
     if ($('o-boxes').checked && !(c.meta && c.meta.annotated)) {
-      g.strokeStyle = colour; g.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1);
-      label((i === r.target ? (r.stable ? 'stable ' : 'settling ') : '') + Math.round(d.conf * 100) + '%', d.x1, d.y1, colour);
+      g.save(); if (!d.accepted) g.setLineDash([5 * k, 4 * k]);
+      g.strokeStyle = colour; g.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1); g.restore();
+      label((i === r.target ? (r.stable ? 'stable ' : 'settling ') : '') + Math.round(d.conf * 100) + '%' +
+            (d.accepted ? '' : ' rejected: ' + d.reasons.join(', ')), d.x1, d.y1, colour);
     }
   });
   if (!raw && $('o-calib').checked) for (const p of c.calibration.points) {
@@ -92,6 +104,7 @@ function show() {
     ['Camera', c.camera_fps + ' FPS'], ['In this browser', (view.length / 3).toFixed(1) + ' FPS'],
     ['Inference', d.on ? c.inference_fps + ' FPS' + (d.state === 'running' ? ' (limit ' + d.limit_fps + ')' : '') : 'off'],
     ['Detector', d.state, d.state.startsWith('failed') ? 'bad' : ''],
+    ['Captured at', r ? new Date(r.time * 1000).toLocaleTimeString(undefined, {hour12: false}) + '.' + String(Math.floor(r.time * 1000) % 1000).padStart(3, '0') : '-'],
     ['Inference time', ms(r && r.infer_ms)], ['Capture to result', ms(r && r.result_age_ms)],
     ['Frame age', ms(c.frame_age_ms), level(c.frame_age_ms, 300, 1000)],
     ['Resolution', c.width ? c.width + ' × ' + c.height : '-'],
@@ -101,7 +114,7 @@ function show() {
     ['Calibration', cal.ok ? cal.source + ', ' + cal.holdout_rms_mm + ' mm check error' : cal.problem, cal.ok && cal.source === 'physical' ? 'good' : 'warn']]);
   const tg = r && r.target != null ? r.detections[r.target] : null, p = tg && tg.table;
   list('target', [
-    ['Objects seen', r ? r.detections.length : '-'], ['Confidence', tg ? Math.round(tg.conf * 100) + '%' : '-'],
+    ['Objects seen', r ? (r.filter ? r.filter.accepted + ' accepted of ' + r.filter.raw + ' raw' : r.detections.length) : '-'], ['Confidence', tg ? Math.round(tg.conf * 100) + '%' : '-'],
     ['Status', r ? r.target_status : 'no recent result', r && r.stable ? 'good' : ''],
     ['Centre', tg ? tg.centre.join(', ') + ' px' : '-'],
     ['Table position', !p ? '-' : p.problem ? (cal.ok ? p.problem : 'not calibrated') : p.x_mm + ', ' + p.y_mm + ' mm (±' + p.radius95_mm + ')']]);
@@ -120,6 +133,31 @@ function show() {
   if (document.activeElement !== $('size')) $('size').value = q.size.join('x');
   if (document.activeElement !== $('fps')) $('fps').value = q.fps;
   $('size').disabled = $('fps').disabled = fixed; $('detect').checked = d.on;
+  showFilter(c, r);
+}
+
+const RULES = {confidence: 'Confidence', size: 'Box size', region: 'Exclusion regions', robot: 'Robot self-mask',
+               workspace: 'Workspace', temporal: 'Seen in several pictures'};
+function showFilter(c, r) {
+  const f = c.filter; if (!f) return;
+  if (document.activeElement !== $('conf')) $('conf').value = f.min_confidence;
+  $('conf-v').textContent = Math.round(f.min_confidence * 100) + '%';
+  if ($('rules').children.length !== Object.keys(RULES).length) $('rules').replaceChildren(...Object.entries(RULES).map(([k, text]) => {
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.id = 'rule-' + k; i.onchange = act(() => post('/api/filter', {enabled: {[k]: i.checked}}));
+    l.append(i, text); return l;
+  }));
+  for (const k in RULES) $('rule-' + k).checked = f.enabled[k];
+  const n = r && r.filter;
+  $('fcount').textContent = n ? n.accepted + ' of ' + n.raw + ' detections accepted in the newest picture' : 'No recent result';
+  list('reasons', n ? Object.keys(RULES).filter(k => n[k]).map(k => ['Rejected: ' + RULES[k].toLowerCase(), n[k]]) : []);
+  if ($('tags').children.length === 0 && state.sample_tags) $('tags').replaceChildren(...Object.entries(state.sample_tags).map(([tag, meaning]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = tag.replace('_', ' '); b.title = meaning;
+    b.onclick = act(async () => { $('saved').textContent = 'Saved sample ' + (await post('/api/sample', {tag, note: $('note').value})).file; });
+    return b;
+  }));
+  $('tags').querySelectorAll('button').forEach(b => b.disabled = !state.dataset_root);
+  $('fsave').disabled = !state.filter_file;
 }
 
 async function poll() {
@@ -205,7 +243,7 @@ over.addEventListener('mousemove', async e => {
   } catch (err) { $('pixel').textContent = text; }
 });
 over.addEventListener('mouseleave', () => { mouse = null; draw(); });
-for (const id of ['o-boxes', 'o-masks', 'o-cross', 'o-calib']) $(id).onchange = draw;
+for (const id of ['o-boxes', 'o-masks', 'o-cross', 'o-calib', 'o-rejected', 'o-regions', 'o-work']) $(id).onchange = draw;
 $('raw').onclick = () => { raw = !raw; $('raw').setAttribute('aria-pressed', raw); draw(); };
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen();
 $('cam').onchange = e => { cam = e.target.value; frameId = 0; show(); };
@@ -213,6 +251,8 @@ const act = fn => async () => { try { await fn(); } catch (e) { $('saved').textC
 $('size').onchange = act(() => post('/api/view', {size: $('size').value.split('x').map(Number)}));
 $('fps').onchange = act(() => post('/api/view', {fps: +$('fps').value}));
 $('detect').onchange = act(() => post('/api/view', {detect: $('detect').checked}));
+$('conf').onchange = act(() => post('/api/filter', {min_confidence: +$('conf').value}));
+$('fsave').onclick = act(async () => { $('saved').textContent = 'Filter saved to ' + (await post('/api/filter/save')).file; });
 $('snap').onclick = act(async () => { $('saved').textContent = 'Saved ' + (await post('/api/snapshot', {note: $('note').value})).file; files(); });
 $('rec').onclick = act(async () => {
   if (state.recording) await post('/api/record/stop');
