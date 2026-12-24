@@ -1,0 +1,882 @@
+[
+ {
+  "threads": 1,
+  "fps_limit": 3.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 2.999981894109153,
+  "produced": 135,
+  "processed": 27,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    38.8
+   ],
+   [
+    "claude",
+    2.1
+   ],
+   [
+    "tailscaled",
+    1.0
+   ],
+   [
+    "python",
+    1.0
+   ],
+   [
+    "bash",
+    0.4
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 122.14,
+   "median": 120.72,
+   "p95": 125.13,
+   "p99": 144.53,
+   "max": 150.98
+  },
+  "wait_ms": {
+   "mean": 63.96,
+   "median": 66.4,
+   "p95": 66.41,
+   "p99": 66.41,
+   "max": 66.41
+  },
+  "age_ms": {
+   "mean": 186.1,
+   "median": 187.0,
+   "p95": 191.54,
+   "p99": 210.94,
+   "max": 217.38
+  },
+  "gap_ms": {
+   "mean": 333.24,
+   "median": 333.14,
+   "p95": 338.22,
+   "p99": 357.54,
+   "max": 363.72
+  },
+  "age_last_ms": 186.585278000166,
+  "system_cpu_pct": 11.16694584031267,
+  "other_cpu_pct": 1.4447822945885598,
+  "control_late_ms": {
+   "mean": 0.25,
+   "median": 0.24,
+   "p95": 0.31,
+   "p99": 0.33,
+   "max": 1.23
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 68.1,
+  "temp_max": 68.1,
+  "temp_last_third": 62.4,
+  "temps": [
+   68.1,
+   65.9,
+   64.8,
+   63.7,
+   65.9,
+   64.8,
+   63.7,
+   62.0,
+   61.5
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 1,
+  "fps_limit": 5.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 4.999978496759177,
+  "produced": 135,
+  "processed": 45,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    63.7
+   ],
+   [
+    "claude",
+    2.3
+   ],
+   [
+    "python",
+    1.1
+   ],
+   [
+    "tailscaled",
+    0.4
+   ],
+   [
+    "bun",
+    0.3
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 120.85,
+   "median": 120.62,
+   "p95": 122.29,
+   "p99": 122.64,
+   "max": 122.84
+  },
+  "wait_ms": {
+   "mean": 64.92,
+   "median": 66.39,
+   "p95": 66.39,
+   "p99": 66.39,
+   "max": 66.39
+  },
+  "age_ms": {
+   "mean": 185.77,
+   "median": 187.0,
+   "p95": 188.57,
+   "p99": 188.74,
+   "max": 188.77
+  },
+  "gap_ms": {
+   "mean": 199.92,
+   "median": 199.8,
+   "p95": 201.77,
+   "p99": 201.83,
+   "max": 201.86
+  },
+  "age_last_ms": 186.30221700004768,
+  "system_cpu_pct": 16.263365222284754,
+  "other_cpu_pct": 0.34676700760137,
+  "control_late_ms": {
+   "mean": 0.25,
+   "median": 0.24,
+   "p95": 0.29,
+   "p99": 0.3,
+   "max": 0.31
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 62.0,
+  "temp_max": 62.6,
+  "temp_last_third": 62.03333333333333,
+  "temps": [
+   62.0,
+   62.6,
+   61.5,
+   61.5,
+   60.4,
+   61.5,
+   61.5,
+   62.0,
+   62.6
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 1,
+  "fps_limit": 8.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 7.999952685612709,
+  "produced": 135,
+  "processed": 72,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    101.4
+   ],
+   [
+    "claude",
+    3.0
+   ],
+   [
+    "python",
+    1.1
+   ],
+   [
+    "tailscaled",
+    0.6
+   ],
+   [
+    "python",
+    0.2
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 120.83,
+   "median": 120.68,
+   "p95": 121.72,
+   "p99": 122.69,
+   "max": 123.44
+  },
+  "wait_ms": {
+   "mean": 5.19,
+   "median": 5.35,
+   "p95": 5.84,
+   "p99": 5.93,
+   "max": 5.98
+  },
+  "age_ms": {
+   "mean": 126.02,
+   "median": 126.04,
+   "p95": 127.08,
+   "p99": 128.05,
+   "max": 129.36
+  },
+  "gap_ms": {
+   "mean": 124.97,
+   "median": 125.01,
+   "p95": 126.03,
+   "p99": 127.11,
+   "max": 128.38
+  },
+  "age_last_ms": 125.9822649999478,
+  "system_cpu_pct": 26.593959731543627,
+  "other_cpu_pct": 1.1774433866282479,
+  "control_late_ms": {
+   "mean": 0.26,
+   "median": 0.25,
+   "p95": 0.31,
+   "p99": 0.33,
+   "max": 0.49
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 60.9,
+  "temp_max": 64.2,
+  "temp_last_third": 63.866666666666674,
+  "temps": [
+   60.9,
+   61.5,
+   61.5,
+   62.6,
+   63.1,
+   63.1,
+   63.7,
+   63.7,
+   64.2
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 2,
+  "fps_limit": 3.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 2.999982073773732,
+  "produced": 135,
+  "processed": 27,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    50.4
+   ],
+   [
+    "claude",
+    2.9
+   ],
+   [
+    "python",
+    1.0
+   ],
+   [
+    "tailscaled",
+    0.4
+   ],
+   [
+    "python",
+    0.3
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 84.17,
+   "median": 82.13,
+   "p95": 94.57,
+   "p99": 98.24,
+   "max": 98.46
+  },
+  "wait_ms": {
+   "mean": 63.94,
+   "median": 66.38,
+   "p95": 66.39,
+   "p99": 66.39,
+   "max": 66.39
+  },
+  "age_ms": {
+   "mean": 148.11,
+   "median": 148.22,
+   "p95": 160.91,
+   "p99": 164.63,
+   "max": 164.85
+  },
+  "gap_ms": {
+   "mean": 333.74,
+   "median": 333.4,
+   "p95": 344.28,
+   "p99": 346.29,
+   "max": 346.36
+  },
+  "age_last_ms": 164.84555900024134,
+  "system_cpu_pct": 13.624894869638348,
+  "other_cpu_pct": 0.9027486678941923,
+  "control_late_ms": {
+   "mean": 0.26,
+   "median": 0.23,
+   "p95": 0.34,
+   "p99": 0.42,
+   "max": 2.73
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 64.2,
+  "temp_max": 64.2,
+  "temp_last_third": 63.13333333333333,
+  "temps": [
+   64.2,
+   63.7,
+   63.7,
+   64.2,
+   64.2,
+   63.1,
+   62.6,
+   63.7,
+   63.1
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 2,
+  "fps_limit": 5.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 4.9999699807361955,
+  "produced": 135,
+  "processed": 45,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    82.4
+   ],
+   [
+    "claude",
+    2.2
+   ],
+   [
+    "python",
+    1.1
+   ],
+   [
+    "tailscaled",
+    0.6
+   ],
+   [
+    "python",
+    0.2
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 82.48,
+   "median": 81.95,
+   "p95": 83.73,
+   "p99": 92.26,
+   "max": 92.35
+  },
+  "wait_ms": {
+   "mean": 64.9,
+   "median": 66.37,
+   "p95": 66.38,
+   "p99": 66.38,
+   "max": 66.38
+  },
+  "age_ms": {
+   "mean": 147.38,
+   "median": 148.27,
+   "p95": 149.65,
+   "p99": 158.63,
+   "max": 158.72
+  },
+  "gap_ms": {
+   "mean": 199.94,
+   "median": 200.09,
+   "p95": 201.31,
+   "p99": 206.45,
+   "max": 210.26
+  },
+  "age_last_ms": 148.19622800041543,
+  "system_cpu_pct": 21.612541993281077,
+  "other_cpu_pct": 0.8904441842299526,
+  "control_late_ms": {
+   "mean": 0.26,
+   "median": 0.25,
+   "p95": 0.32,
+   "p99": 0.36,
+   "max": 2.24
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 64.2,
+  "temp_max": 64.8,
+  "temp_last_third": 63.5,
+  "temps": [
+   64.2,
+   62.6,
+   61.5,
+   62.0,
+   61.5,
+   64.8,
+   62.6,
+   63.1,
+   64.8
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 2,
+  "fps_limit": 5.0,
+  "policy": "latest",
+  "blocktime_ms": 20,
+  "achieved_fps": 4.999970063512358,
+  "produced": 135,
+  "processed": 45,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    82.4
+   ],
+   [
+    "claude",
+    2.8
+   ],
+   [
+    "python",
+    1.1
+   ],
+   [
+    "tailscaled",
+    0.4
+   ],
+   [
+    "python",
+    0.3
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 82.55,
+   "median": 81.72,
+   "p95": 83.99,
+   "p99": 94.59,
+   "max": 98.32
+  },
+  "wait_ms": {
+   "mean": 64.91,
+   "median": 66.38,
+   "p95": 66.38,
+   "p99": 66.4,
+   "max": 66.41
+  },
+  "age_ms": {
+   "mean": 147.47,
+   "median": 148.07,
+   "p95": 150.23,
+   "p99": 158.41,
+   "max": 164.7
+  },
+  "gap_ms": {
+   "mean": 199.8,
+   "median": 199.82,
+   "p95": 202.34,
+   "p99": 210.79,
+   "max": 217.0
+  },
+  "age_last_ms": 147.97550200000842,
+  "system_cpu_pct": 21.664798206278025,
+  "other_cpu_pct": 0.9704776656296552,
+  "control_late_ms": {
+   "mean": 0.27,
+   "median": 0.24,
+   "p95": 0.4,
+   "p99": 0.44,
+   "max": 1.4
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 63.7,
+  "temp_max": 64.2,
+  "temp_last_third": 62.93333333333334,
+  "temps": [
+   63.7,
+   64.2,
+   63.7,
+   62.6,
+   62.6,
+   63.7,
+   62.0,
+   63.1,
+   63.7
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 2,
+  "fps_limit": 8.0,
+  "policy": "latest",
+  "blocktime_ms": 0,
+  "achieved_fps": 7.999951951399728,
+  "produced": 135,
+  "processed": 72,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    130.8
+   ],
+   [
+    "claude",
+    2.6
+   ],
+   [
+    "python",
+    1.2
+   ],
+   [
+    "tailscaled",
+    0.7
+   ],
+   [
+    "wf-panel-pi",
+    0.2
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 81.69,
+   "median": 81.53,
+   "p95": 82.72,
+   "p99": 84.36,
+   "max": 84.88
+  },
+  "wait_ms": {
+   "mean": 31.41,
+   "median": 33.06,
+   "p95": 44.84,
+   "p99": 45.03,
+   "max": 45.11
+  },
+  "age_ms": {
+   "mean": 113.1,
+   "median": 116.65,
+   "p95": 127.04,
+   "p99": 127.7,
+   "max": 127.77
+  },
+  "gap_ms": {
+   "mean": 124.95,
+   "median": 124.85,
+   "p95": 126.43,
+   "p99": 127.29,
+   "max": 128.94
+  },
+  "age_last_ms": 89.15543399962189,
+  "system_cpu_pct": 34.273743016759774,
+  "other_cpu_pct": 1.4961621047747755,
+  "control_late_ms": {
+   "mean": 0.28,
+   "median": 0.26,
+   "p95": 0.37,
+   "p99": 0.4,
+   "max": 0.43
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 64.8,
+  "temp_max": 66.4,
+  "temp_last_third": 66.4,
+  "temps": [
+   64.8,
+   64.2,
+   64.8,
+   65.9,
+   65.9,
+   65.9,
+   66.4,
+   66.4,
+   66.4
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 2,
+  "fps_limit": 8.0,
+  "policy": "latest",
+  "blocktime_ms": 20,
+  "achieved_fps": 7.999952490059923,
+  "produced": 135,
+  "processed": 72,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    131.4
+   ],
+   [
+    "claude",
+    3.7
+   ],
+   [
+    "python",
+    1.3
+   ],
+   [
+    "tailscaled",
+    0.9
+   ],
+   [
+    "python",
+    0.4
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 82.03,
+   "median": 81.77,
+   "p95": 84.56,
+   "p99": 85.32,
+   "max": 85.8
+  },
+  "wait_ms": {
+   "mean": 31.23,
+   "median": 33.08,
+   "p95": 44.82,
+   "p99": 45.16,
+   "max": 45.21
+  },
+  "age_ms": {
+   "mean": 113.26,
+   "median": 115.7,
+   "p95": 129.11,
+   "p99": 129.7,
+   "max": 130.12
+  },
+  "gap_ms": {
+   "mean": 124.94,
+   "median": 124.95,
+   "p95": 127.74,
+   "p99": 128.51,
+   "max": 128.93
+  },
+  "age_last_ms": 89.93512699998973,
+  "system_cpu_pct": 35.99232456140351,
+  "other_cpu_pct": 3.0480757655317348,
+  "control_late_ms": {
+   "mean": 0.3,
+   "median": 0.26,
+   "p95": 0.42,
+   "p99": 0.57,
+   "max": 1.44
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 65.3,
+  "temp_max": 68.6,
+  "temp_last_third": 68.23333333333333,
+  "temps": [
+   65.3,
+   65.9,
+   65.3,
+   68.1,
+   68.1,
+   68.6,
+   67.5,
+   68.6,
+   68.6
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 4,
+  "fps_limit": 5.0,
+  "policy": "latest",
+  "blocktime_ms": 20,
+  "achieved_fps": 4.99996988129223,
+  "produced": 135,
+  "processed": 45,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    130.6
+   ],
+   [
+    "claude",
+    2.3
+   ],
+   [
+    "python",
+    1.2
+   ],
+   [
+    "tailscaled",
+    0.4
+   ],
+   [
+    "python",
+    0.3
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 74.23,
+   "median": 71.8,
+   "p95": 87.57,
+   "p99": 92.04,
+   "max": 93.28
+  },
+  "wait_ms": {
+   "mean": 64.97,
+   "median": 66.44,
+   "p95": 66.44,
+   "p99": 66.44,
+   "max": 66.44
+  },
+  "age_ms": {
+   "mean": 139.2,
+   "median": 138.22,
+   "p95": 150.97,
+   "p99": 158.48,
+   "max": 159.71
+  },
+  "gap_ms": {
+   "mean": 199.59,
+   "median": 199.75,
+   "p95": 210.88,
+   "p99": 218.95,
+   "max": 224.3
+  },
+  "age_last_ms": 137.16450999982044,
+  "system_cpu_pct": 33.993307306190744,
+  "other_cpu_pct": 1.271282194178255,
+  "control_late_ms": {
+   "mean": 0.29,
+   "median": 0.24,
+   "p95": 0.45,
+   "p99": 1.04,
+   "max": 4.77
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 67.0,
+  "temp_max": 67.0,
+  "temp_last_third": 66.06666666666668,
+  "temps": [
+   67.0,
+   65.3,
+   65.9,
+   65.9,
+   66.4,
+   66.4,
+   66.4,
+   65.9,
+   65.9
+  ],
+  "throttled": [],
+  "clean": true
+ },
+ {
+  "threads": 4,
+  "fps_limit": 8.0,
+  "policy": "latest",
+  "blocktime_ms": 20,
+  "achieved_fps": 7.9999516376262205,
+  "produced": 135,
+  "processed": 72,
+  "backlog_end": 1,
+  "top_processes_pct_of_core": [
+   [
+    "python",
+    211.6
+   ],
+   [
+    "claude",
+    4.3
+   ],
+   [
+    "python",
+    1.1
+   ],
+   [
+    "tailscaled",
+    0.6
+   ],
+   [
+    "python",
+    0.2
+   ]
+  ],
+  "seconds": 9.0,
+  "infer_ms": {
+   "mean": 76.3,
+   "median": 71.5,
+   "p95": 99.74,
+   "p99": 115.38,
+   "max": 142.04
+  },
+  "wait_ms": {
+   "mean": 31.57,
+   "median": 33.03,
+   "p95": 54.4,
+   "p99": 56.58,
+   "max": 56.74
+  },
+  "age_ms": {
+   "mean": 107.87,
+   "median": 104.17,
+   "p95": 139.73,
+   "p99": 167.46,
+   "max": 197.66
+  },
+  "gap_ms": {
+   "mean": 124.56,
+   "median": 125.23,
+   "p95": 147.14,
+   "p99": 168.64,
+   "max": 196.4
+  },
+  "age_last_ms": 78.32870299989736,
+  "system_cpu_pct": 54.606741573033716,
+  "other_cpu_pct": 1.7181724131714802,
+  "control_late_ms": {
+   "mean": 0.42,
+   "median": 0.28,
+   "p95": 1.63,
+   "p99": 2.15,
+   "max": 5.59
+  },
+  "control_missed_pct": 0.0,
+  "temp_start": 67.0,
+  "temp_max": 69.2,
+  "temp_last_third": 69.2,
+  "temps": [
+   67.0,
+   65.9,
+   67.5,
+   67.0,
+   68.1,
+   69.2,
+   69.2,
+   69.2,
+   69.2
+  ],
+  "throttled": [],
+  "clean": true
+ }
+]
