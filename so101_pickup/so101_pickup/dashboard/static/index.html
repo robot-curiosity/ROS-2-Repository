@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curiosity perception</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><h1>Curiosity perception</h1><select id="cam" aria-label="Camera" hidden></select>
+<span id="status" role="status">Connecting…</span><span class="ro">Read-only</span></header>
+<main>
+<section id="view">
+  <div id="stage"><canvas id="picture"></canvas><canvas id="overlay"></canvas><p id="message"></p></div>
+  <div class="bar">
+    <span id="pixel" class="mono">Point at the picture for pixel coordinates</span>
+    <span class="toggles">
+      <label><input type="checkbox" id="o-boxes" checked>Boxes</label>
+      <label><input type="checkbox" id="o-masks" checked>Masks</label>
+      <label><input type="checkbox" id="o-cross" checked>Crosshair</label>
+      <label><input type="checkbox" id="o-calib">Calibration points</label>
+      <button id="raw" type="button">Raw view</button>
+      <button id="full" type="button">Full screen</button></span>
+  </div>
+</section>
+<aside>
+  <section><h2>Perception</h2><dl id="perception"></dl></section>
+  <section><h2>Target</h2><dl id="target"></dl></section>
+  <section><h2>System</h2><dl id="system"></dl></section>
+  <section><h2>Picture</h2>
+    <div class="row"><label>Size <select id="size"></select></label><label>FPS <select id="fps"></select></label></div>
+    <label class="check"><input type="checkbox" id="detect" checked>Run the detector</label></section>
+  <section><h2>Record</h2>
+    <input id="note" maxlength="200" placeholder="Note (optional)" aria-label="Note">
+    <div class="row"><button id="snap" type="button">Save snapshot</button>
+    <button id="rec" type="button">Record</button>
+    <label><input type="number" id="seconds" value="10" min="1" max="120"> s</label></div>
+    <p id="saved" role="status"></p></section>
+</aside>
+<section id="history"><h2>Detection history</h2>
+  <div class="row"><span class="muted">Best confidence per picture, last 120</span><a href="/api/history.csv" download>Export CSV</a></div>
+  <canvas id="chart" height="70" role="img" aria-label="Best detection confidence over the last 120 pictures"></canvas>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Frame</th><th>Objects</th><th>Best confidence</th><th>Centre (px)</th><th>Table (mm)</th>
+  <th>Inference</th><th>Capture to result</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="files"><h2>Saved on the Pi</h2><div id="experiments"></div><div id="snapshots"></div></section>
+</main><script src="/app.js"></script></body></html>

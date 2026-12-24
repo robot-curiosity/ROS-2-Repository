@@ -33,3 +33,6 @@ so101-data/
 *.db3
 *.mcap
 *.bag
+
+# Camera feasibility study output (regenerate: python studies/camera_feasibility/study.py --plots)
+studies/camera_feasibility/results.json
