@@ -226,8 +226,18 @@ def plan_waypoints(current, targets, cfg):
     return waypoints, None
 
 
-def _move(backend, waypoint, cfg, clock, sleep):
+def _move(backend, waypoint, cfg, clock, sleep, commanded=None):
+    """Move to waypoint and return it (the last COMMANDED pose).
+
+    The profile starts from the measured joints, but its gripper value is the
+    last commanded one (commanded, when given). A gripper stalled on an
+    object measures more open than it was told to close; starting from the
+    measured value would command it back to the stall position and drop the
+    squeeze at the start of every move (item 56).
+    """
     start = backend.read()
+    if commanded is not None:
+        start[-1] = commanded[-1]
     t0 = clock()
     for pose in trapezoid_steps(start, waypoint, cfg.max_speed,
                                 cfg.max_accel, cfg.period):
@@ -241,19 +251,27 @@ def _move(backend, waypoint, cfg, clock, sleep):
             raise MoveError('arm did not reach %s within %.1f s'
                             % (_fmt(waypoint), cfg.move_timeout_s))
         sleep(cfg.period)
+    return list(waypoint)
 
 
 def _fmt(pose):
     return '[' + ', '.join('%.1f' % v for v in pose) + ']'
 
 
-def stow(backend, cfg, clock=time.monotonic, sleep=time.sleep):
-    """Move to stow (through hover). Raises on failure."""
-    waypoints, err = plan_waypoints(backend.read(), [cfg.stow], cfg)
+def stow(backend, cfg, clock=time.monotonic, sleep=time.sleep,
+         commanded=None):
+    """Move to stow (through hover). Raises on failure.
+
+    commanded is the last commanded pose, if any (see _move).
+    """
+    current = backend.read()
+    if commanded is not None:
+        current[-1] = commanded[-1]
+    waypoints, err = plan_waypoints(current, [cfg.stow], cfg)
     if err:
         raise MoveError(err)
     for wp in waypoints:
-        _move(backend, wp, cfg, clock, sleep)
+        commanded = _move(backend, wp, cfg, clock, sleep, commanded)
 
 
 def run_moves(backend, targets, cfg, dry_run, log,
@@ -278,13 +296,14 @@ def run_moves(backend, targets, cfg, dry_run, log,
                                                 _fmt(wp)))
         return True, ('dry run: %d waypoints planned, nothing sent'
                       % len(waypoints))
+    commanded = None      # last commanded pose; keeps a held grip closed
     try:
         for wp in waypoints:
-            _move(backend, wp, cfg, clock, sleep)
+            commanded = _move(backend, wp, cfg, clock, sleep, commanded)
     except Exception as exc:
         message = 'arm error: %s' % exc
         try:
-            stow(backend, cfg, clock, sleep)
+            stow(backend, cfg, clock, sleep, commanded)
             message += '; stowed'
         except Exception as stow_exc:
             message += '; stow failed: %s' % stow_exc

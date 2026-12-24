@@ -308,3 +308,71 @@ def test_read_failure_is_reported():
 
     ok, msg, _, _ = run(NoRead(), [STOW])
     assert not ok and 'cannot read arm' in msg
+
+
+# --- item 56: a stalled gripper must keep its commanded squeeze ----------------
+
+class HoldingArm(FakeArm):
+    """Backend whose jaws stall on an object at 15 when told to close."""
+
+    STALL = 15.0
+
+    def write(self, pose):
+        self.writes.append(list(pose))
+        measured = list(pose)
+        if pose[-1] < self.STALL:
+            measured[-1] = self.STALL
+        self.pose = measured
+
+
+def _commanded_grips_after_close(arm, closed=0.0):
+    """Commanded gripper values from the first close after the jaws opened."""
+    grips = [w[-1] for w in arm.writes]
+    opened = next(i for i, g in enumerate(grips) if g >= 50.0)
+    first = next(i for i in range(opened, len(grips)) if grips[i] <= closed)
+    return grips[first:]
+
+
+def test_squeeze_stays_closed_through_lift_and_stow():
+    arm = HoldingArm()
+    targets = al.plan_sequence('pick', al.DEFAULT_POSES, 50.0, 0.0)
+    ok, msg, _, _ = run(arm, targets)
+    assert ok and msg == 'done'
+    after = _commanded_grips_after_close(arm)
+    assert len(after) > 20               # lift and stow were driven
+    assert max(after) <= 0.0             # never relaxed to the stall value
+    assert arm.pose[-1] == HoldingArm.STALL   # jaws still on the object
+
+
+def test_squeeze_stays_closed_when_a_move_fails_and_stows():
+    pick = al.plan_sequence('pick', al.DEFAULT_POSES, 50.0, 0.0)
+    clean = HoldingArm()
+    run(clean, pick)
+    fail_at = len(clean.writes) - 40      # during the final move to stow
+
+    class Dies(HoldingArm):
+        died = False
+
+        def write(self, pose):
+            if len(self.writes) == fail_at and not self.died:
+                self.died = True
+                raise IOError('servo bus error')
+            super().write(pose)
+
+    arm = Dies()
+    clock = FakeClock()
+    ok, msg = asf.run_moves(arm, pick, cfg(), False, lambda m: None,
+                            clock=clock, sleep=clock.sleep)
+    assert not ok and 'stowed' in msg
+    assert max(_commanded_grips_after_close(arm)) <= 0.0
+
+
+def test_gripper_still_follows_a_new_command_to_open():
+    arm = HoldingArm()
+    targets = al.plan_sequence('deposit', al.DEFAULT_POSES, 50.0, 0.0)
+    arm.pose = list(al.DEFAULT_POSES['stow'])
+    arm.pose[-1] = HoldingArm.STALL
+    ok, _, _, _ = run(arm, targets)
+    assert ok
+    assert max(w[-1] for w in arm.writes) == 50.0   # opened at the drop
+    assert arm.writes[-1][-1] == 0.0                # closed again at stow
