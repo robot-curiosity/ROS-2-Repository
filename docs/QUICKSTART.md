@@ -65,7 +65,7 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | tune from the repo | `python3 tools/tune_wheels.py` (`--analyze <file.csv>` needs no robot) | as `tune_wheels` |
 | see progress and unset values | `python3 tools/status.py` | nothing |
 | record a hardware test | `python3 tools/record_result.py next`, then `python3 tools/record_result.py pass <n> "note"` or `fail` | |
-| lend the desk arm to a remote helper (operator next to it) | `python3 tools/arm_session.py --so101 PATH/so101_pickup`, simulated unless `--live` | [PI_SESSION.md](PI_SESSION.md) |
+| lend the desk arm to a remote helper (operator next to it) | `python3 tools/arm_session.py`, steps and options in the link; simulated by default | [PI_SESSION.md](PI_SESSION.md) |
 
 Single nodes (the launch files start these for you): `ros2 run trash_vision drive`,
 `ros2 run trash_vision pico_bridge`, `ros2 run trash_vision ultrasonic`,
