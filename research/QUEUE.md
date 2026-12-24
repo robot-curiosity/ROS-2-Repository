@@ -1,4 +1,4 @@
-# Research queue (do the first unchecked item)
+# Research queue (do the first unchecked item; items marked `[paused]` are not open)
 
 Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 
@@ -20,6 +20,18 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 - [x] R3. Camera and drive gap study. Using the geometry only: which floor area is visible for each pitch (25-60 degrees), mast height and landscape/portrait mounting, and how it overlaps the pick zone. For the current mounting, how far the robot must drive without seeing the item, and the resulting position error for several odometry error levels. Rank the fixes: blind final drive, more pitch, portrait mount, a second camera, a wrist camera. Give angles and centimetres Bryan can act on.
   Done in `research/camera_gap/` (geometry only, no randomness except a fixed Monte Carlo seed). Decisions, agent's: the item counts as seen only inside the image by 0.10 at the bottom (dev's `blind_trigger_floor_y` 0.90) and 0.05 on the other sides; the blind drive is straight at the dev approach speed 0.2 m/s to dev's `blind_pick_x` 0.40; odometry error levels are listed in `geometry.ODOM_LEVELS`, the `nav_bench` row measured from the sim; the second and wrist camera mounts are illustrative, not in the CAD. Results in RESULTS.md. For R19: the blind stretch is 0.36 m (1.8 s) with the current mount; R4 should be judged against the 0-3 cm error levels.
 
+## Match the sims first (Dec 23: do these before anything below)
+
+Bryan and Christopher agreed to match simulators, reach and physical measurements before more
+learning work. Use `docs/GRASP_LOG_FORMAT.md` and `docs/SIM_MATCHING.md`. Do not tune the sim to
+raise a score: change an assumption only because of a measurement, a datasheet or a proven error.
+
+- [ ] M1. Export. Make `grasp_bench` write shared-format records (convert to the arm base frame; unreachable targets are logged too), check them with `grasp_log.py`, and regenerate the R2 and R4 rows from them. The totals must stay the same.
+- [ ] M2. Audit our own sim. On reachable lying cans and bottles with no position error the best scripted grasp won only 3 of 9, so look for what is wrong or too harsh in `grasp_bench`: jaw collision pieces against the real STL, contact and friction settings, time step and solver, gripper force against the STS3215 datasheet at 12 V, object friction range, rigid objects, the assumed 0-100 to jaw angle mapping, arm mount. Vary one at a time on TUNE seeds and rank by effect. Fix proven errors, bump to v2, rerun existing rows.
+- [ ] M3. Common test set. Add a 5 mm error level in both forms (`per_trial`, `per_frame` with 5-frame averaging) and a fixed set of 150 reachable cases (object, pose, size, mass, friction, seed) saved as one JSON file that any simulator can load, plus the full set including unreachable targets. Report both, and first-try apart from with-retries.
+- [ ] M4. Compare with Christopher's planner. SKIP THIS ITEM, leaving it unchecked, until a branch of this repo contains his grasp planner or simulator (`git ls-remote --heads origin`). Then read it without pushing to his branch, fill in his column of `docs/SIM_MATCHING.md` from his code, and run all four combinations: each planner in each sim, on the M3 cases. Explain the largest differences.
+- [ ] M5. Fit to real data. SKIP, leaving it unchecked, until `research/real_logs/` or `docs/SIM_MATCHING.md` holds real measurements. Then set reach, jaw opening, friction and grip force from them, and report how well each sim predicts trials it was not fitted on.
+
 ## Grasping, without learning
 
 - [x] R4. Scripted grasp families: top-down, angled, side, gripper yaw aligned to the object, sweep/scoop, push against the ground then close. Per object and per position-error level.
@@ -29,13 +41,13 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 - [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
 - [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
 
-## Grasping, with learning
+## Grasping, with learning (PAUSED: do not start until M4 and M5 are ticked)
 
-- [ ] R9. RL environment on `grasp_bench` (state-based: joint positions, load, estimated object position with error; 25 Hz). Small position steps as actions. Check random and scripted policies score the same as in R2/R4.
-- [ ] R10. Residual RL: PPO and SAC learning a small correction on top of the best scripted grasp from R4/R5. Three seeds, learning curves.
-- [ ] R11. RL from scratch: SAC (with a success-shaped reward and a curriculum) and PPO at the same step budget as R10. Three seeds.
-- [ ] R12. Imitation: behavior cloning and a small action-chunking policy trained on scripted demonstrations in sim with state inputs. Then a one-page real-robot recipe for LeRobot ACT/diffusion/SmolVLA from current LeRobot docs: demos needed, GPU, whether a leader arm and wrist camera are needed, Pi 5 speed. Cite sources; do not claim results.
-- [ ] R13. Grasp face-off: the best method of each kind (scripted, optimized, feedback, residual RL, RL, imitation) on TEST seeds, then stress each with friction, mass, servo lag and position error outside the training range. State plainly whether RL beat the scripted grasp and by how much.
+- [paused] R9. RL environment on `grasp_bench` (state-based: joint positions, load, estimated object position with error; 25 Hz). Small position steps as actions. Check random and scripted policies score the same as in R2/R4.
+- [paused] R10. Residual RL: PPO and SAC learning a small correction on top of the best scripted grasp from R4/R5. Three seeds, learning curves.
+- [paused] R11. RL from scratch: SAC (with a success-shaped reward and a curriculum) and PPO at the same step budget as R10. Three seeds.
+- [paused] R12. Imitation: behavior cloning and a small action-chunking policy trained on scripted demonstrations in sim with state inputs. Then a one-page real-robot recipe for LeRobot ACT/diffusion/SmolVLA from current LeRobot docs: demos needed, GPU, whether a leader arm and wrist camera are needed, Pi 5 speed. Cite sources; do not claim results.
+- [paused] R13. Grasp face-off: the best method of each kind (scripted, optimized, feedback, residual RL, RL, imitation) on TEST seeds, then stress each with friction, mass, servo lag and position error outside the training range. State plainly whether RL beat the scripted grasp and by how much.
 
 ## Moving around
 
@@ -46,7 +58,7 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 - [ ] R18. Global planning on a sonar-built occupancy grid versus a map drawn beforehand: A*, Theta*, hybrid A*, D* Lite, RRT*. Also say when no global planner is needed.
 - [ ] R19. Final approach into the pick zone: turn then drive, visual PID, polar controller, pure pursuit to a stand-off point, blind last segment, stop-and-relook. Metric: final position error at the arm, which feeds the grasp success curves from R4.
 - [ ] R20. Position tracking: wheel odometry, + gyro, + GPS, + AprilTags at the yard corners, + visual odometry (cost on the Pi 5). Effect on coverage and return-to-item error. Mark which parts Bryan does not have.
-- [ ] R21. RL navigation: a small PPO policy for avoidance and for search in `nav_bench`, against the best classical rows. Three seeds.
+- [paused] R21. RL navigation: a small PPO policy for avoidance and for search in `nav_bench`, against the best classical rows. Three seeds.
 
 ## Put together
 
@@ -55,4 +67,4 @@ Read `README.md` first. Tick the item, and update `RESULTS.md`, in the same PR.
 - [ ] R24. `research/pi_bench.py`: one command Bryan runs on the Pi 5 to time every finalist (planner, policy inference). No extra packages beyond numpy and onnxruntime.
 - [ ] R25. `research/SUMMARY.md`: two pages. For each area: what to use now, what to try after the January submission, what to drop, the evidence, and the shortest real-robot test that would confirm it. List the methods considered but not run, with the reason (no lidar for SLAM Toolbox, no depth camera for 6-DoF grasp networks, no GPU for image-based RL, and so on). List any proposed changes for `dev` for Bryan to approve.
 
-When every item is done, stop. Do not invent new ones.
+When only skipped or paused items are left, stop. Do not invent new ones.
