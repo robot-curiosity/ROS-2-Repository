@@ -14,7 +14,7 @@ LAYOUTS = ('open_yard', 'yard_obstacles', 'walls_corners', 'corridor')
 LITTER = ('sparse', 'dense', 'clustered')
 
 # Robot body, from CAD V16-18 per STATE.md (wheelbase 0.335, track 0.481,
-# wheel radius 0.060) plus a tyre margin. Approximate, not measured.
+# wheel radius 0.045 per docs/ROBOT_GEOMETRY.md) plus a tyre margin. Approximate, not measured.
 HALF_LENGTH = 0.25
 HALF_WIDTH = 0.28
 

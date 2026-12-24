@@ -60,7 +60,7 @@ DEFAULTS = {
     'recover_requires_rear': True,
     # Item 54, camera blind gap. With the CAD camera the nearest visible
     # floor point is ~0.69 m ahead of base_link but the arm picks at
-    # 0.35-0.56 m, so a can is never visible in the pick zone. True: when a
+    # 0.36-0.56 m, so a can is never visible in the pick zone. True: when a
     # confirmed target nears the bottom of the image, remember its position
     # in the odometry frame, drive a last blind stretch to blind_pick_x, stop
     # and give that stored position (not /vision/target) to the arm. PICK is
@@ -76,7 +76,7 @@ DEFAULTS = {
     'blind_lost_floor_y': 0.75,
     'blind_lost_after': 0.5,
     # Stand-off: metres ahead of base_link where the target ends up. Inside
-    # the pick zone 0.35-0.56 m (STATE.md) and inside the reach band of the
+    # the pick zone 0.36-0.56 m (ROBOT_GEOMETRY.md) and inside the reach band of the
     # placeholder arm. TODO: Bryan to calibrate with the real arm.
     'blind_pick_x': 0.40,
     'blind_tolerance': 0.03,        # m, forward error that counts as arrived

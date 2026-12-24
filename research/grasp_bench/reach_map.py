@@ -1,8 +1,8 @@
 """Farthest reachable gripper-frame x per height and approach pitch (SIM ONLY).
 
-    PYTHONPATH=research python3 -m grasp_bench.reach_map --out research/results/grasp_bench_v1_reach.csv
+    PYTHONPATH=research python3 -m grasp_bench.reach_map --out research/results/grasp_bench_v2_reach.csv
 
-Uses ``ik.solve`` at y = 0 with the placeholder mount x 0.115 m, roll 0 and
+Uses ``ik.solve`` at y = 0 with the mount x 0.267 m (ROBOT_GEOMETRY.md), roll 0 and
 robot.yaml joint limits. Empty = no x in 0.30-0.60 m is reachable.
 """
 import argparse

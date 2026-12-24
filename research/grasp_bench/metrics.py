@@ -42,13 +42,18 @@ def _cell(rows):
 
 def summarize(rows):
     """Overall, per object and per position-error cells (dicts)."""
-    return {
+    out = {
         'overall': _cell(rows),
         'by_object': {k: _cell(v) for k, v in _group(rows, 'object').items()},
         'by_err_cm': {k: _cell(v) for k, v in
                       sorted(_group(rows, 'err_cm').items(),
                              key=lambda kv: float(kv[0]))},
     }
+    mus = _group(rows, 'obj_mu') if rows and 'obj_mu' in rows[0] else {}
+    if 1 < len(mus) <= 10:      # fixed jaw friction levels were requested
+        out['by_mu'] = {k: _cell(v) for k, v in
+                        sorted(mus.items(), key=lambda kv: float(kv[0]))}
+    return out
 
 
 def format_table(summary):
@@ -67,4 +72,6 @@ def format_table(summary):
         line(str(k), c)
     for k, c in summary['by_err_cm'].items():
         line('err %s cm' % k, c)
+    for k, c in summary.get('by_mu', {}).items():
+        line('jaw mu %s' % k, c)
     return '\n'.join(lines)

@@ -18,11 +18,17 @@ from grasp_bench import scene
 from grasp_bench.baseline_dev import JOINT_MAX, JOINT_MIN
 
 
-@functools.lru_cache(maxsize=1)
-def _model():
+@functools.lru_cache(maxsize=4)
+def _model_for(mount):
     ep = ob.sample_episode(1000, 'can_lying', 0)
-    model = scene.build(ep)
+    model = scene.build(ep, mount)
     return model, model.site('gripperframe').id
+
+
+def _model():
+    """Model for the CURRENT scene.MOUNT (cached per mount, so changing
+    scene.MOUNT is picked up; v1 cached one model and kept the old mount)."""
+    return _model_for(tuple(scene.MOUNT))
 
 
 def frame(q_deg):

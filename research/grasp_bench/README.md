@@ -13,15 +13,22 @@ Curiosity. Nothing here is measured on the robot.
 `--seeds tune` while developing, `--seeds test` once for a reported row. TUNE
 seeds 1000-1019, TEST seeds 2000-2019 (`objects.TUNE_SEEDS`, `TEST_SEEDS`).
 One full run = 7 objects x 4 position-error levels (0, 1, 2, 3 cm) x 20 seeds
-= 560 episodes, about 2 minutes on 2 cores.
+= 560 episodes, about 2 minutes on 2 cores (x3 with three friction levels).
 
 ## Protocol
 
-* World frame = `base_link` on the floor. The SO-101 base sits at x 0.115,
-  y 0, z 0.2155 m (shelf top, CAD per STATE.md, not measured; x and y are
-  dev's placeholder `ik_mount_x/y`, TODO: Bryan). A 0.30 x 0.30 m shelf plate
-  (agent's assumption) is under it. Chassis, bag hoop and mast are NOT in the
-  scene (R8 adds clearance checks).
+* **v2 (Dec 24).** Geometry from `docs/ROBOT_GEOMETRY.md`: the SO-101 base
+  sits at x 0.267, y 0, z 0.2005 m (CAD, not measured), on a 0.124 x 0.115 m
+  shelf (assumed centred under the base). Contacts: `solref` 0.004 1,
+  `solimp` 0.95 0.99 0.001 0.5 2 on every geom, 2 ms step
+  (`research/notes/2026-12-23-contact-stiffness.md`; `--contact-scale 2` gives
+  twice the stiffness). Scripted moves start from the last commanded pose, so a
+  stalled gripper keeps its squeeze. `--friction 0.3,0.6,1.0` makes jaw-object
+  friction its own variable for every case. v1 rows had the mount at 0.115 m,
+  height 0.2155 m, soft contacts and the gripper flaw: do not cite them.
+* World frame = `base_link` on the floor (x, y from base_link, z from the
+  floor). Chassis, bag hoop and mast are NOT in the scene (R8 adds clearance
+  checks).
 * The object is drawn in the pick zone (x 0.35-0.56 m, |y| <= 0.20 m). The
   policy only sees an estimate = true position + an error of exactly 0, 1, 2
   or 3 cm in a random direction. It never sees the true pose or yaw.

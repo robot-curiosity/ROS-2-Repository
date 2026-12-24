@@ -11,7 +11,7 @@ drive:
     enc_a_pins: [-1, -1]      # BCM pins [left, right], encoder channel A
     enc_b_pins: [-1, -1]      # BCM pins [left, right], encoder channel B
     ticks_per_rev: 0.0        # encoder counts per WHEEL rev (after gearbox, x4); spin a wheel 10 turns by hand, divide
-    wheel_radius_m: 0.0       # metres; measure wheel diameter / 2 (CAD: 0.060, not measured)
+    wheel_radius_m: 0.0       # metres; measure wheel diameter / 2 (CAD: 0.045 for the 90 mm wheels, not measured)
     track_width_m: 0.0        # metres between left and right wheel contact patches (CAD: 0.481, not measured)
     max_wheel_speed_mps: 0.5  # m/s top wheel speed the controller will command
     max_accel_mps2: 1.0       # m/s^2 acceleration limit
@@ -35,7 +35,7 @@ pico_bridge:
     serial_baud: 115200       # baud rate (USB serial ignores it)
     pico_pins: [-1, -1, -1, -1, -1, -1, -1, -1]  # Pico GPIO numbers: pwm_left, pwm_right, dir_left, dir_right, enc_a_left, enc_b_left, enc_a_right, enc_b_right. TODO: Bryan to fill in
     ticks_per_rev: 0.0        # encoder counts per WHEEL rev (after gearbox, x4); same measurement as drive.ticks_per_rev
-    wheel_radius_m: 0.0       # metres; wheel diameter / 2 (CAD: 0.060, not measured)
+    wheel_radius_m: 0.0       # metres; wheel diameter / 2 (CAD: 0.045 for the 90 mm wheels, not measured)
     track_width_m: 0.0        # metres between left and right wheel contact patches (CAD: 0.481, not measured)
     max_wheel_speed_mps: 0.5  # m/s top wheel speed
     max_accel_mps2: 1.0       # m/s^2 acceleration limit
@@ -83,12 +83,12 @@ arm:
     pick_requires_target: true  # true = arm/pick is refused without a fresh /vision/target inside the ik_zone_* pick zone (set false only for bench tests without the detector)
     state_rate_hz: 10.0       # joint state publish rate
     ik_enabled: false         # true = compute pick waypoints from /vision/target base_x/base_y with arm_kinematics (enable only after the ik_* values below are calibrated)
-    ik_mount_x: 0.115         # m, arm base ahead of base_link. TODO: Bryan to measure (0.115 is the experimental branch's drivebase, not this CAD)
+    ik_mount_x: 0.267         # m, arm base ahead of base_link (CAD per docs/ROBOT_GEOMETRY.md, not measured). TODO: Bryan to measure
     ik_mount_y: 0.0           # m, arm base left of base_link. TODO: Bryan to measure
-    ik_mount_height: 0.2155   # m, arm base above ground (arm shelf top 215.5 mm from CAD per STATE.md, not measured)
+    ik_mount_height: 0.2005   # m, arm base above floor (shelf top, CAD 215.5 mm minus 15 mm for the 90 mm wheels, per docs/ROBOT_GEOMETRY.md, not measured)
     ik_grasp_height: 0.03     # m, gripper tip height above ground when grasping a can. TODO: Bryan to tune
     ik_clearance: 0.06        # m, pre-grasp/lift height above the grasp point
-    ik_zone_min_x: 0.35       # m, nearest accepted target ahead of base_link (pick zone from STATE.md)
+    ik_zone_min_x: 0.36       # m, nearest accepted target ahead of base_link (STATE.md 0.35 raised: shelf front edge 0.3245 + 33 mm can radius; not measured)
     ik_zone_max_x: 0.56       # m, farthest accepted target ahead of base_link (pick zone from STATE.md)
     ik_zone_max_abs_y: 0.30   # m, max sideways offset accepted. TODO: Bryan to confirm
     ik_approach_deg: [-90.0, -75.0, -60.0]  # last-link angles to try, steepest first (-90 = straight down)
@@ -130,7 +130,7 @@ detector:
     # measured. TODO: Bryan to verify on the real robot.
     camera_x_m: 0.248         # metres forward of base_link
     camera_y_m: -0.1575       # metres left of base_link
-    camera_height_m: 0.642    # metres above floor (0.582 above base_link + 0.060 wheel radius)
+    camera_height_m: 0.627    # metres above floor (0.582 above base_link at axle height + 0.045 wheel radius; CAD, not measured)
     camera_pitch_deg: 35.0    # degrees the camera looks down
     camera_hfov_deg: 66.0     # horizontal field of view in degrees
     camera_vfov_deg: 41.0     # vertical FOV, Camera Module 3 guess, check stream crop
@@ -174,7 +174,7 @@ behavior:
     blind_trigger_floor_y: 0.90   # normalized image y of the target at which the blind stretch starts (1.0 = bottom edge)
     blind_lost_floor_y: 0.75      # a target that vanished after being seen at least this low also starts it
     blind_lost_after: 0.5         # s a target must be missing before the lost rule applies
-    blind_pick_x: 0.40            # m ahead of base_link where the target is put before the pick; inside the pick zone 0.35-0.56 (STATE.md). TODO: Bryan to calibrate with the arm
+    blind_pick_x: 0.40            # m ahead of base_link where the target is put before the pick; inside the pick zone 0.36-0.56 (ROBOT_GEOMETRY.md). TODO: Bryan to calibrate with the arm
     blind_tolerance: 0.03         # m, forward error that counts as arrived
     blind_lateral_tolerance: 0.05  # m, sideways error allowed to start the pick
     blind_speed: 0.12             # m/s during the blind stretch (working value)
@@ -213,8 +213,32 @@ rig:
     camera_pitch_deg: 0.0     # degrees the camera looks down. TODO: Bryan to measure
     camera_pose_measured: false  # set true once the four camera values above are measured; rig_pick refuses to move the arm until then
     arm_base_height_m: 0.0    # m, arm base above the surface the cans stand on (0 = same table)
-    zone_min_x_m: 0.235       # m, nearest accepted can ahead of the ARM BASE (STATE.md pick zone 0.35 minus ik_mount_x placeholder 0.115, not measured)
-    zone_max_x_m: 0.445       # m, farthest accepted can ahead of the arm base (STATE.md 0.56 minus 0.115, not measured)
+    zone_min_x_m: 0.093       # m, nearest accepted can ahead of the ARM BASE (pick zone 0.36 minus ik_mount_x 0.267, CAD, not measured)
+    zone_max_x_m: 0.293       # m, farthest accepted can ahead of the arm base (0.56 minus 0.267, CAD, not measured)
     zone_max_abs_y_m: 0.30    # m, max sideways offset from the arm base. TODO: Bryan to confirm
     target_max_age_s: 1.5     # s, a detection older than this is not used for a pick
     trial_log_dir: "~/curiosity_trials"  # folder for rig attempt logs (rig_*.jsonl); empty string turns logging off
+# Grasp test runner (bench tooling, item 55). Read by `grasp_runner`, not a node
+# of its own. DRY RUN unless live_unlocked is true AND --backend lerobot --live
+# AND the phrase is typed at a terminal. Agents and scripts never set live_unlocked.
+# A value of 0 / "" below means "not measured": a dry run uses a placeholder, live refuses.
+grasp_runner:
+  ros__parameters:
+    live_unlocked: false      # only Bryan or Christopher set this to true, for a supervised physical session
+    output_dir: "~/curiosity_trials/grasp"  # trials.jsonl, samples_*.csv and photos/ go here
+    stop_file: ""             # create this file for a safe stop; empty = <output_dir>/STOP
+    camera_source: ""         # camera for photos (device number or URL). TODO: Bryan to fill in (the detector stream takes one client: stop the detector first)
+    arm_base_height_m: 0.0    # m, arm base origin above the table surface. TODO: Bryan to measure (dry run uses 0.2005 from CAD, not measured)
+    workspace_x_min_m: 0.0    # m ahead of the arm base, nearest allowed gripper tip. TODO: Bryan to measure (dry run uses 0.093, not measured)
+    workspace_x_max_m: 0.0    # m ahead of the arm base, farthest allowed. TODO: Bryan to measure (dry run uses 0.293, not measured)
+    workspace_y_abs_max_m: 0.0  # m, sideways limit left and right. TODO: Bryan to measure (dry run uses 0.30, not measured)
+    workspace_z_max_m: 0.0    # m above the table, highest allowed gripper tip. TODO: Bryan to measure (dry run uses 0.25)
+    table_margin_m: 0.01      # m, the gripper tip never goes lower than this above the table surface
+    load_stop: 0.0            # raw servo load (0-1000) that stops the run. TODO: Bryan to measure what a normal grip reads (dry run uses 700)
+    temp_stop_c: 0.0          # servo temperature in C that stops the run. TODO: Bryan to set from the servo datasheet (dry run uses 55)
+    max_speed: 20.0           # deg/s, the lower of this and arm.max_speed is used; plans cannot raise it
+    gripper_torque_fraction: 0.5  # never above 0.5 (50 percent); a larger value is cut to 0.5
+    clearance_m: 0.06         # m above the object for the approach
+    lift_m: 0.12              # m lifted for the 10 cm success rule (agent default)
+    close_settle_s: 0.8       # s to wait after closing before reading the grip
+    sample_period_s: 0.1      # s between rows of the per-sample CSV

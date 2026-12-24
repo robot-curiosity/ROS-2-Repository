@@ -12,7 +12,7 @@ from camera_gap import geometry as g
 
 APPROACH_SPEED = 0.2      # m/s, dev behavior approach_speed
 X_TARGET = 0.40           # m, dev blind_pick_x
-HEIGHTS = (0.45, 0.55, 0.642, 0.75, 0.85)
+HEIGHTS = (0.45, 0.55, 0.627, 0.75, 0.85)
 PITCHES = (25, 30, 35, 40, 45, 50, 55, 60)
 
 
@@ -144,10 +144,10 @@ def main():
     ap.add_argument('--out', default='research/results')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    write(os.path.join(a.out, 'camera_gap_v1_footprint.csv'), footprint_rows())
-    write(os.path.join(a.out, 'camera_gap_v1_pitch_windows.csv'), window_rows())
-    write(os.path.join(a.out, 'camera_gap_v1_fixes.csv'), fix_rows())
-    write(os.path.join(a.out, 'camera_gap_v1_wrist.csv'), wrist_rows())
+    write(os.path.join(a.out, 'camera_gap_v2_footprint.csv'), footprint_rows())
+    write(os.path.join(a.out, 'camera_gap_v2_pitch_windows.csv'), window_rows())
+    write(os.path.join(a.out, 'camera_gap_v2_fixes.csv'), fix_rows())
+    write(os.path.join(a.out, 'camera_gap_v2_wrist.csv'), wrist_rows())
 
 
 if __name__ == '__main__':

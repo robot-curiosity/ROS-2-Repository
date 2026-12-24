@@ -25,7 +25,7 @@ class Mount:
     name: str
     x: float = 0.248            # from CAD V16-18 per STATE.md, not measured
     y: float = -0.1575
-    height: float = 0.642
+    height: float = 0.627         # docs/ROBOT_GEOMETRY.md (v1 used 0.642)
     pitch_deg: float = 35.0
     hfov_deg: float = 66.0      # Camera Module 3 standard, landscape
     vfov_deg: float = 41.0

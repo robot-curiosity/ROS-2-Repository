@@ -43,7 +43,7 @@ def test_ik_reaches_a_point_and_refuses_a_far_one():
     pos, approach, _ = ik.frame(q)
     assert abs(pos[0] - 0.38) < 0.01 and abs(pos[2] - 0.03) < 0.01
     assert approach[2] < -0.95
-    assert ik.solve([0.56, 0.0, 0.03], 90, 0) is None
+    assert ik.solve([0.65, 0.0, 0.03], 90, 0) is None   # reach ends near 0.57 m
 
 
 @needs_model

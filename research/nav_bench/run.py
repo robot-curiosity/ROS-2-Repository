@@ -1,7 +1,7 @@
 """Run a method on nav_bench and write per-episode CSV rows.
 
     python -m nav_bench.run --method dev_baseline --seeds test \
-        --out research/results/nav_bench_v1_dev_baseline_test.csv
+        --out research/results/nav_bench_v2_dev_baseline_test.csv
 
 Use ``--seeds tune`` while developing a method, ``--seeds test`` once for the
 reported row (research/README.md rule 3). Needs PYTHONPATH=research.

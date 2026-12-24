@@ -23,10 +23,11 @@ SETTLE_S = 0.5
 class GraspSim:
     """MuJoCo scene plus bookkeeping for one episode."""
 
-    def __init__(self, ep, stow, mount=scene.MOUNT):
+    def __init__(self, ep, stow, mount=None, contact_scale=1.0):
         self.ep = ep
-        self.mount = tuple(mount)
-        self.model = scene.build(ep, mount)
+        self.mount = tuple(scene.MOUNT if mount is None else mount)
+        self.model = scene.build(ep, self.mount, contact_scale)
+        self.dt = float(self.model.opt.timestep)
         self.data = mujoco.MjData(self.model)
         m = self.model
         self.jadr = [m.joint(n).qposadr[0] for n in scene.JOINTS]
@@ -53,7 +54,7 @@ class GraspSim:
         d.ctrl[:6] = self.cmd
         mujoco.mj_forward(m, d)
         self.rest_z = float(d.qpos[self.obj_adr + 2])
-        self._steps(int(SETTLE_S / scene.TIMESTEP))
+        self._steps(int(SETTLE_S / self.dt))
         self.rest_z = float(d.qpos[self.obj_adr + 2])
         self.rest_xy = d.qpos[self.obj_adr:self.obj_adr + 2].copy()
         self.floor_contacts = 0
@@ -92,6 +93,14 @@ class GraspSim:
         """Command a pose (degrees); the servo lag filter follows it."""
         self.target = self._to_rad(pose)
 
+    def last_command(self):
+        """The last pose written (degrees, gripper 0-100), NOT the measured
+        one. A move must start from this, or a stalled gripper's command
+        jumps back to its measured value and the squeeze drops (TODO item 56)."""
+        out = list(np.degrees(self.target))
+        out[-1] = scene.gripper_units(out[-1])
+        return out
+
     @staticmethod
     def _to_rad(pose):
         pose = np.asarray(pose, float).copy()
@@ -104,13 +113,13 @@ class GraspSim:
 
     def sleep(self, seconds):
         """Advance the physics by `seconds` of simulated time."""
-        self._steps(max(1, int(round(seconds / scene.TIMESTEP))))
+        self._steps(max(1, int(round(seconds / self.dt))))
 
     # physics --------------------------------------------------------------
     def _steps(self, n):
         m, d = self.model, self.data
         tau = self.ep.servo_lag_s
-        alpha = 1.0 if tau <= 0 else scene.TIMESTEP / (tau + scene.TIMESTEP)
+        alpha = 1.0 if tau <= 0 else self.dt / (tau + self.dt)
         for _ in range(n):
             self.cmd += alpha * (self.target - self.cmd)
             d.ctrl[:6] = self.cmd
