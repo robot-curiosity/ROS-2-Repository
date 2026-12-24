@@ -58,6 +58,7 @@ setup(
             'eval_detector = trash_vision.eval_detector:run',
             'preflight = trash_vision.preflight:main',
             'analyze_trials = trash_vision.analyze_trials:run',
+            'grasp_runner = trash_vision.grasp_runner:run',
         ],
     },
 )

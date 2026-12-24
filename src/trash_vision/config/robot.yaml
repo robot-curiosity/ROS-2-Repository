@@ -218,3 +218,27 @@ rig:
     zone_max_abs_y_m: 0.30    # m, max sideways offset from the arm base. TODO: Bryan to confirm
     target_max_age_s: 1.5     # s, a detection older than this is not used for a pick
     trial_log_dir: "~/curiosity_trials"  # folder for rig attempt logs (rig_*.jsonl); empty string turns logging off
+# Grasp test runner (bench tooling, item 55). Read by `grasp_runner`, not a node
+# of its own. DRY RUN unless live_unlocked is true AND --backend lerobot --live
+# AND the phrase is typed at a terminal. Agents and scripts never set live_unlocked.
+# A value of 0 / "" below means "not measured": a dry run uses a placeholder, live refuses.
+grasp_runner:
+  ros__parameters:
+    live_unlocked: false      # only Bryan or Christopher set this to true, for a supervised physical session
+    output_dir: "~/curiosity_trials/grasp"  # trials.jsonl, samples_*.csv and photos/ go here
+    stop_file: ""             # create this file for a safe stop; empty = <output_dir>/STOP
+    camera_source: ""         # camera for photos (device number or URL). TODO: Bryan to fill in (the detector stream takes one client: stop the detector first)
+    arm_base_height_m: 0.0    # m, arm base origin above the table surface. TODO: Bryan to measure (dry run uses 0.2155 from CAD, not measured)
+    workspace_x_min_m: 0.0    # m ahead of the arm base, nearest allowed gripper tip. TODO: Bryan to measure (dry run uses 0.235, not measured)
+    workspace_x_max_m: 0.0    # m ahead of the arm base, farthest allowed. TODO: Bryan to measure (dry run uses 0.445, not measured)
+    workspace_y_abs_max_m: 0.0  # m, sideways limit left and right. TODO: Bryan to measure (dry run uses 0.30, not measured)
+    workspace_z_max_m: 0.0    # m above the table, highest allowed gripper tip. TODO: Bryan to measure (dry run uses 0.25)
+    table_margin_m: 0.01      # m, the gripper tip never goes lower than this above the table surface
+    load_stop: 0.0            # raw servo load (0-1000) that stops the run. TODO: Bryan to measure what a normal grip reads (dry run uses 700)
+    temp_stop_c: 0.0          # servo temperature in C that stops the run. TODO: Bryan to set from the servo datasheet (dry run uses 55)
+    max_speed: 20.0           # deg/s, the lower of this and arm.max_speed is used; plans cannot raise it
+    gripper_torque_fraction: 0.5  # never above 0.5 (50 percent); a larger value is cut to 0.5
+    clearance_m: 0.06         # m above the object for the approach
+    lift_m: 0.12              # m lifted for the 10 cm success rule (agent default)
+    close_settle_s: 0.8       # s to wait after closing before reading the grip
+    sample_period_s: 0.1      # s between rows of the per-sample CSV
