@@ -2,6 +2,28 @@
 
 _Last updated 2026-12-24. Branch `christopher/pi-perception`, based on `dev` (local commits, not pushed)._
 
+## 2026-12-24 (later): live validation on the IMX708 + existing detector (no servo access, locks closed)
+**Start:** Pi `cd ~/robot-curiosity/pi-perception-wt/so101_pickup && python3 scripts/dashboard.py`;
+Windows PowerShell `ssh -N -L 8092:127.0.0.1:8092 <user>@<pi-address>`, then http://localhost:8092. Ctrl-C on the Pi stops it.
+| Check | Result |
+|---|---|
+| Camera, sensor mode | 1280x720 full sensor (100 %, 66x41 deg); 640x480 reports a 75 % crop (52x41 deg). 1536x864 is not a dashboard size |
+| Latency | frame age median 89 ms; capture to result 139/157/255 ms (min/median/max); inference 82-118 ms; detector 4 FPS (its limit) |
+| CPU, temperature | CPU 34 % median (38 % max), 57-67 deg C over 60 s, throttled 0x0 |
+| Raw vs filtered, reasons | every box carries accepted + reasons; rejected ones stay visible |
+| Confidence slider | 0.90 -> 0 accepted and no target; 0.25 -> all accepted; 1.5 refused (400) |
+| Temporal | after a reset, objects need 3 sightings, then pass; only 7 of 691 boxes were flicker |
+| Sample capture, CSV | image + separate meta written, bad tag refused; CSV has accepted and reasons columns |
+| Shutdown, camera release | exits 3 s after SIGTERM, detector container gone, rpicam-hello opens the camera afterwards |
+**Bug found and fixed:** repeated stop signals deadlocked the dashboard (11 of 12 trials hung, camera stays held); the handler
+used threading.Event. Now a plain flag; 0 of 12; regression test added.
+**False positives (camera unmounted, room dark: exposure 66 ms, gain 16):** black cable loop 0.86-0.89, electronics
+cluster 0.64-0.70, red book label 0.52-0.63, overexposed yellow gripper jaw 0.67 (2026-12-23 photo). They are stable, so
+temporal filtering does not remove them, and a threshold high enough (0.90) would also drop most real trash. Regions and
+the self-mask wait for the mount. Real fix: hard negatives; today's procedure in `docs/HARD_NEGATIVES.md`.
+**Disk:** pip, npm, uv and Bun caches cleaned with their own commands: 1110 MiB recovered, 5.0 GB free.
+Tests: 320 of 320.
+
 ## 2026-12-24: reliability, false positives, Saturday rehearsal (no servo access, no movement)
 **Where:** this branch is checked out in its own worktree, `~/robot-curiosity/pi-perception-wt`; the main checkout
 `~/robot-curiosity/ROS-2-Repository` stays on `so101-pickup-demo` (its copies of yesterday's uncommitted files are untouched).

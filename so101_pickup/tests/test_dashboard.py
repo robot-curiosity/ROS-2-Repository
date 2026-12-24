@@ -368,3 +368,16 @@ def test_filter_controls_and_dataset_samples(live):
     assert not (d / "dataset" / "labels").exists()             # never pre-labelled from model output
     assert call(port, "POST", "/api/sample", {"tag": "trash_maybe"})[0] == 400
     assert "accepted" in call(port, "GET", "/api/history.csv")[2].decode().splitlines()[0]
+
+
+def test_repeated_stop_signals_still_shut_down(tmp_path):
+    """Regression 2026-12-24: two quick SIGTERMs (e.g. `kill %1` on a `timeout` job) deadlocked a threading.Event."""
+    import signal
+    for _ in range(3):
+        p = subprocess.Popen(["/usr/bin/python3", "-B", str(ROOT / "scripts/dashboard.py"), "--source", "synthetic", "--no-detector",
+                              "--port", "0", "--data-dir", str(tmp_path), "--dataset", str(tmp_path / "ds"),
+                              "--filter", str(tmp_path / "f.json")], stdout=subprocess.PIPE, text=True)
+        assert "dashboard on" in p.stdout.readline()
+        for _ in range(5):
+            p.send_signal(signal.SIGTERM)
+        assert p.wait(10) == 0

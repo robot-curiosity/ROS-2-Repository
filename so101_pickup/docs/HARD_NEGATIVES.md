@@ -27,6 +27,23 @@ Regions are normalized (0..1) picture coordinates. They survive a change of pict
 sensor crop or arm park pose: redraw after any of those. To get coordinates, point at the picture in the dashboard: the
 pixel read-out divided by the picture size. Missing file = confidence, size and temporal rules only.
 
+## Today's procedure (about 30 minutes; camera may still be unmounted)
+Regions are NOT drawn yet: wait for the mount. Arm stays unpowered and still; nothing here talks to it.
+1. Pi: `cd ~/robot-curiosity/pi-perception-wt/so101_pickup && python3 scripts/dashboard.py`. Windows: the SSH tunnel
+   (see HANDOFF.md), then http://localhost:8092. Turn on room lights (live test: exposure 66 ms, gain 16 = too dark).
+2. Point the camera at a scene for about 10 s and watch the boxes. For each scene press one button, then change the scene:
+   | Scene | Button |
+   |---|---|
+   | arm (yellow parts, servos, cables) with NO trash | **false positive** if any green or grey box, else **no trash** |
+   | Pi, breadboard, USB and power cables, chargers | same |
+   | real trash (paper ball, wrapper, bottle cap) alone | **correct** if boxed, **missed** if not |
+   | real trash right next to or touching the arm and cables; yellow trash too | **correct** or **missed** |
+   Move or turn the camera a little between presses (several angles, not the same picture 10 times). Add a note
+   naming the false object ("cable loop", "gripper jaw"). Aim today: 40+ samples, half of them with real trash.
+3. Stop the dashboard (Ctrl-C). Label blind: `python3 scripts/annotate.py --root ~/so101-data/hard_negatives --port 8093`
+   with a second tunnel (`-L 8093:127.0.0.1:8093`), http://localhost:8093. Box only real trash; "No trash" otherwise.
+4. `python3 scripts/hard_negatives.py status`: every image labelled, both tags present.
+
 ## Collecting and labelling false positives
 1. Start the dashboard with the camera in its final position and the arm parked: `python3 scripts/dashboard.py`.
 2. Make scenes: arm parked in view, cables, tools, the table edge; then the same scenes WITH real trash, including yellow

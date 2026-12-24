@@ -13,6 +13,7 @@ import argparse
 import signal
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -72,12 +73,13 @@ def main():
     srv = server.serve(app, a.port)
     for c in channels:
         c.start()
-    stop = threading.Event()
-    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-        signal.signal(s, lambda *_: stop.set())
+    stop = []          # a plain list, not threading.Event: Event.set() takes a lock, and a second signal arriving
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):   # while the main thread holds it deadlocked shutdown
+        signal.signal(s, lambda *_: stop.append(1))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print(f"dashboard on http://127.0.0.1:{srv.server_port}  (this Pi only; use SSH port forwarding)\nCtrl-C stops it", flush=True)
-    stop.wait()
+    while not stop:
+        time.sleep(0.2)
     srv.shutdown()
     if app.store.active:
         app.store.active["until"] = 0
