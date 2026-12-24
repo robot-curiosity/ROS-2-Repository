@@ -96,6 +96,8 @@ After editing `robot.yaml`, run `colcon build --packages-select trash_vision` an
 - Auto-start on the Pi: `sudo deploy/install.sh` / `sudo deploy/uninstall.sh` (see `docs/QUICKSTART.md`).
 - `docs/TEST_LOG.md`: one line per agent run of what was tested.
 - `docs/PIN_BUDGET.md`, `docs/BOM.md`, `docs/PICO_PROTOCOL.md`, `docs/DECISIONS.md`, `docs/TODO.md`.
+- [`docs/GRASP_LOG_FORMAT.md`](docs/GRASP_LOG_FORMAT.md): grasp trial log format shared by both sims and the real arm
+- [`docs/SIM_MATCHING.md`](docs/SIM_MATCHING.md): assumptions of both grasp sims next to real measurements
 
 ## Tests on a PC
 
