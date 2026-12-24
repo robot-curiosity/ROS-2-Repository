@@ -86,6 +86,8 @@ After editing `robot.yaml`, run `colcon build --packages-select trash_vision` an
 - Arm and camera on the bench: `rig.launch.py`, then `rig_pick` (detect, plan, pick),
   `calibrate_handeye` (fits the camera pose from cans at known spots) and `arm_touch_test`
   (hover over each can and type the miss). Steps in `docs/BRINGUP.md`.
+- Grasp trials on the bench: `grasp_runner` (dry run by default; going live needs Bryan's or Christopher's
+  unlock in `robot.yaml`). Example plans in `docs/grasp_plans/`, format in `docs/GRASP_LOG_FORMAT.md`.
 - Detector data: `capture_dataset` saves labelled-later frames with metadata (no upload);
   `eval_detector` scores a model on a labelled folder. Retraining: `docs/train_detector.md`.
 - `ros2 run trash_vision preflight [rig|robot]`: go/no-go check before a pick or a drive
