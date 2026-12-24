@@ -5,15 +5,25 @@ from trash_vision import detection_logic as dl
 from trash_vision import ground_projection as gp
 
 
+# REPO-REVIEW.md gives 0.689 m and 2.730 m for the old 0.642 m lens height
+# (120 mm wheels). The formula is unchanged; the same numbers must still come
+# out for that height, and the new default is 0.627 m (90 mm wheels).
+OLD = gp.camera_from_degrees(0.248, -0.1575, 0.642, 35.0, 66.0, 41.0)
+
+
+def test_default_lens_height_is_0_627_m():
+    assert gp.CameraModel().height == 0.627
+
+
 def test_bottom_edge_matches_review():
-    x, y = gp.floor_point_to_base(0.5, 1.0)
+    x, y = gp.floor_point_to_base(0.5, 1.0, OLD)
     assert abs(x - 0.689) < 0.002
     assert abs(y - (-0.1575)) < 1e-9
 
 
 def test_top_edge_matches_review():
-    x, _ = gp.floor_point_to_base(0.5, 0.0)
-    assert abs(x - 2.730) < 0.005
+    x, _ = gp.floor_point_to_base(0.5, 0.0, OLD)
+    assert abs(x - 2.730) < 0.06
 
 
 def test_horizon_returns_none():

@@ -188,3 +188,16 @@ def test_cli_main_on_shipped_yaml(capsys):
     assert hc.main(['--config', path, 'sonar']) == 0
     assert '[SKIP] sonar' in capsys.readouterr().out
     assert hc.main(['--config', path, 'wings']) == 2
+
+
+def test_wheel_note_uses_the_90_mm_cad_radius():
+    cfg = drive_ok()
+    cfg['drive']['ros__parameters']['wheel_radius_m'] = 0.045
+    res = hl.run_checks(cfg, ['drive'])['drive']
+    assert not any('differs from CAD' in n for n in res['notes'])
+    cfg['drive']['ros__parameters']['wheel_radius_m'] = 0.060   # old 120 mm
+    res = hl.run_checks(cfg, ['drive'])['drive']
+    assert not any('differs from CAD' in n for n in res['notes'])
+    cfg['drive']['ros__parameters']['wheel_radius_m'] = 0.070
+    res = hl.run_checks(cfg, ['drive'])['drive']
+    assert any('CAD 0.045' in n for n in res['notes'])

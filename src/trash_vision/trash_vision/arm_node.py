@@ -118,12 +118,12 @@ class ArmNode(Node):
         # IK pick waypoints (arm_kinematics.py). Off until Bryan has
         # calibrated joint_sign/offset and the mount position.
         self.declare_parameter('ik_enabled', False)
-        self.declare_parameter('ik_mount_x', 0.115)
+        self.declare_parameter('ik_mount_x', 0.267)
         self.declare_parameter('ik_mount_y', 0.0)
-        self.declare_parameter('ik_mount_height', 0.2155)
+        self.declare_parameter('ik_mount_height', 0.2005)
         self.declare_parameter('ik_grasp_height', 0.03)
         self.declare_parameter('ik_clearance', 0.06)
-        self.declare_parameter('ik_zone_min_x', 0.35)
+        self.declare_parameter('ik_zone_min_x', 0.36)
         self.declare_parameter('ik_zone_max_x', 0.56)
         self.declare_parameter('ik_zone_max_abs_y', 0.30)
         self.declare_parameter('ik_approach_deg', [-90.0, -75.0, -60.0])

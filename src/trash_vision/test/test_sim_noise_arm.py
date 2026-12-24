@@ -62,8 +62,9 @@ def test_pick_outside_pick_zone_fails_with_arm_model():
 
 
 def test_pick_unreachable_by_arm_fails():
-    # Inside the zone (0.50 m) but beyond the placeholder arm's reach.
-    w = sl.SimWorld(litter=[(2.5, 2.0)], x=2.0, y=2.0, arm=al.PickConfig())
+    # Inside the zone (x 0.50 m) but 0.25 m to the side: beyond the reach of
+    # the arm mounted as in docs/ROBOT_GEOMETRY.md.
+    w = sl.SimWorld(litter=[(2.5, 2.25)], x=2.0, y=2.0, arm=al.PickConfig())
     ok, msg = w.pick()
     assert not ok and 'reachable' in msg
 

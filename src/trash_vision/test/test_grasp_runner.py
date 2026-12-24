@@ -148,7 +148,7 @@ def test_move_outside_box_writes_nothing(tmp_path):
 def test_unreachable_point_is_refused(tmp_path):
     ctx = make_ctx(tmp_path)
     with pytest.raises(gr.RunnerError, match='not reachable'):
-        gr.move_to_xyz(ctx, [0.44, 0.0, Z])
+        gr.move_to_xyz(ctx, [0.29, 0.25, Z])
     assert ctx.backend.writes == []
 
 

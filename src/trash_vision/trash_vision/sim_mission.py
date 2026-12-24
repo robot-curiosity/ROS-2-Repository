@@ -52,8 +52,9 @@ def run_search_only(duration=300.0, **kwargs):
 
 
 # With the arm model on, the robot must stop where IK can reach. With the
-# placeholder arm mount the reachable band is about 0.35-0.43 m straight
-# ahead (narrower off-centre), so aim for 0.38 m. This is what
+# arm mount from docs/ROBOT_GEOMETRY.md the reachable band is about
+# 0.34-0.61 m straight ahead of base_link (narrower off-centre), but the
+# pick zone starts at 0.36 m, so the sim keeps aiming for 0.38 m. This is what
 # calibrate_pick_zone does on the real robot; sim only, not measured.
 ARM_PICK_DISTANCE = 0.38
 ARM_PICK_PARAMS = {

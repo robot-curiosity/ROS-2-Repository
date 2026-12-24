@@ -1,51 +1,51 @@
 {
-  "_comment": "EXAMPLE. Coordinates are metres in the arm base frame (docs/GRASP_LOG_FORMAT.md); z -0.1825 is a lying can on a table 0.2155 m below the arm base (CAD value, not measured: TODO: Bryan to measure).",
+  "_comment": "EXAMPLE. Coordinates are metres in the arm base frame (docs/GRASP_LOG_FORMAT.md); z -0.1675 is a lying can on a table 0.2005 m below the arm base (CAD value per docs/ROBOT_GEOMETRY.md, not measured: TODO: Bryan to measure).",
   "type": "reach_map",
   "points": [
     [
-      0.24,
+      0.12,
       -0.1,
-      -0.1825
+      -0.1675
     ],
     [
-      0.24,
+      0.12,
       0.0,
-      -0.1825
+      -0.1675
     ],
     [
-      0.24,
+      0.12,
       0.1,
-      -0.1825
+      -0.1675
     ],
     [
-      0.27,
+      0.2,
       -0.1,
-      -0.1825
+      -0.1675
     ],
     [
-      0.27,
+      0.2,
       0.0,
-      -0.1825
+      -0.1675
     ],
     [
-      0.27,
+      0.2,
       0.1,
-      -0.1825
+      -0.1675
     ],
     [
-      0.3,
+      0.28,
       -0.1,
-      -0.1825
+      -0.1675
     ],
     [
-      0.3,
+      0.28,
       0.0,
-      -0.1825
+      -0.1675
     ],
     [
-      0.3,
+      0.28,
       0.1,
-      -0.1825
+      -0.1675
     ]
   ]
 }

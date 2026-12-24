@@ -17,10 +17,10 @@ def load_yaml():
 
 
 def measured_rig(**kw):
-    """Rig 0.10 m behind the arm, 0.40 m up, 45 deg down: image centre is
-    0.30 m ahead of the arm base."""
+    """Rig 0.20 m behind the arm, 0.40 m up, 45 deg down: image centre is
+    0.20 m ahead of the arm base (inside the 0.093-0.293 m rig zone)."""
     rig = dict(rl.RIG_DEFAULTS)
-    rig.update(camera_x_m=-0.10, camera_y_m=0.0, camera_height_m=0.40,
+    rig.update(camera_x_m=-0.20, camera_y_m=0.0, camera_height_m=0.40,
                camera_pitch_deg=45.0, camera_pose_measured=True)
     rig.update(kw)
     return rig
@@ -85,7 +85,7 @@ def test_overrides_put_the_arm_at_the_frame_origin():
     assert (arm['ik_mount_x'], arm['ik_mount_y']) == (0.0, 0.0)
     assert arm['ik_mount_height'] == 0.02
     det = rl.detector_overrides(rig)
-    assert det['camera_x_m'] == -0.10 and det['camera_height_m'] == 0.40
+    assert det['camera_x_m'] == -0.20 and det['camera_height_m'] == 0.40
 
 
 def test_pick_config_keeps_the_arm_calibration_values():
@@ -95,7 +95,7 @@ def test_pick_config_keeps_the_arm_calibration_values():
     assert cfg.joint_sign == (-1.0, 1.0, 1.0, -1.0)
     assert cfg.gripper_open == 42.0
     assert cfg.grasp_height == 0.025
-    assert cfg.mount_x == 0.0 and cfg.zone_min_x == 0.235
+    assert cfg.mount_x == 0.0 and cfg.zone_min_x == 0.093
 
 
 # --- planning with scripted detections ------------------------------------
@@ -103,17 +103,17 @@ def test_pick_config_keeps_the_arm_calibration_values():
 def test_plan_for_a_can_in_front_of_the_arm():
     target, plan = setup_plan()
     assert plan['ok'], plan['reason']
-    assert plan['arm_xy'] == pytest.approx((0.30, 0.0))
+    assert plan['arm_xy'] == pytest.approx((0.20, 0.0))
     assert set(plan['poses']) == {'pre_grasp', 'grasp', 'lift'}
     for pose in plan['poses'].values():
         assert len(pose) == 6
     text = rl.format_plan(plan, target)
-    assert 'x 0.300 m' in text
+    assert 'x 0.200 m' in text
     assert 'grasp' in text and 'can' in text
 
 
 def test_detector_in_rig_mode_agrees():
-    _, plan = setup_plan(target=detection(base=(0.30, 0.0)))
+    _, plan = setup_plan(target=detection(base=(0.20, 0.0)))
     assert plan['ok']
     assert plan['mismatch_m'] == pytest.approx(0.0, abs=1e-6)
 
@@ -190,7 +190,7 @@ def test_successful_attempt_picks_deposits_and_stows():
     assert rec['failure_reason'] is None
     assert (rec['t_start'], rec['t_end']) == (10.0, 25.5)
     assert rec['mode'] == 'rig' and rec['run'] == 'rig_test'
-    assert rec['litter_type'] == 'can' and rec['arm_x'] == 0.3
+    assert rec['litter_type'] == 'can' and rec['arm_x'] == 0.2
 
 
 def test_failed_pick_stows_and_skips_deposit():

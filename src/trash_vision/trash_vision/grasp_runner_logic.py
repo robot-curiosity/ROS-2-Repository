@@ -39,9 +39,9 @@ SCHEMA_ENGINE = 'grasp_runner 1'
 # Used ONLY in dry runs when robot.yaml has no value yet. Live mode refuses
 # to start while any of the real values is unset. Not measured.
 DRY_FALLBACK = {
-    'arm_base_height_m': 0.2155,    # CAD, docs/STATE.md, not measured
-    'workspace_x_min_m': 0.235,     # rig zone (STATE.md 0.35 - 0.115), not measured
-    'workspace_x_max_m': 0.445,
+    'arm_base_height_m': 0.2005,    # CAD, docs/ROBOT_GEOMETRY.md, not measured
+    'workspace_x_min_m': 0.093,     # rig zone (0.36 - 0.267, ROBOT_GEOMETRY), not measured
+    'workspace_x_max_m': 0.293,
     'workspace_y_abs_max_m': 0.30,
     'workspace_z_max_m': 0.25,      # agent placeholder for dry runs
     'load_stop': 700.0,             # agent placeholder for dry runs

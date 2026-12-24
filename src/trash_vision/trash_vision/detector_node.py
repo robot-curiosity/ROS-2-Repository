@@ -79,7 +79,7 @@ class TrashDetector(Node):
                 # STATE.md, not measured; TODO: Bryan to verify):
                 ('camera_x_m', 0.248),
                 ('camera_y_m', -0.1575),
-                ('camera_height_m', 0.642),
+                ('camera_height_m', 0.627),
                 ('camera_pitch_deg', 35.0),
                 ('camera_hfov_deg', 66.0),
                 ('camera_vfov_deg', 41.0),

@@ -39,9 +39,10 @@ def _target(base_x, base_y=0.0, floor_y=0.95, err=0.0):
 
 # --- footprint -------------------------------------------------------------
 
-def test_cad_camera_nearest_visible_floor_point_is_0_69_m():
+def test_cad_camera_nearest_visible_floor_point_is_0_68_m():
+    # 0.627 m lens height (90 mm wheels, docs/ROBOT_GEOMETRY.md)
     near, far = cf.visible_floor_range(CAD)
-    assert abs(near - 0.69) < 0.005
+    assert abs(near - 0.68) < 0.005
     assert 2.5 < far < 3.0
 
 
@@ -53,10 +54,10 @@ def test_footprint_inverse_round_trip():
 
 
 def test_pick_zone_is_blind_with_cad_pose_but_visible_when_pitched_down():
-    overlap, text = cf.blind_gap(CAD, 0.35, 0.56)
-    assert not overlap and 'blind gap' in text and '0.69' in text
-    steep = gp.camera_from_degrees(0.248, -0.1575, 0.642, 60.0, 66.0, 41.0)
-    assert cf.blind_gap(steep, 0.35, 0.56)[0]
+    overlap, text = cf.blind_gap(CAD, 0.36, 0.56)
+    assert not overlap and 'blind gap' in text and '0.68' in text
+    steep = gp.camera_from_degrees(0.248, -0.1575, 0.627, 60.0, 66.0, 41.0)
+    assert cf.blind_gap(steep, 0.36, 0.56)[0]
 
 
 # --- sim shows the bug, then the fix --------------------------------------
@@ -257,7 +258,7 @@ def test_hardware_check_camera_prints_visible_range_and_blind_gap():
     config = _config()
     res = hl.run_checks(config, ['camera'])['camera']
     text = ' '.join(res['notes'])
-    assert '0.69 m' in text and 'blind gap' in text
+    assert '0.68 m' in text and 'blind gap' in text
     assert 'WARNING' not in text           # blind approach is on in robot.yaml
     config['behavior']['ros__parameters']['blind_approach_enabled'] = False
     text = ' '.join(hl.run_checks(config, ['camera'])['camera']['notes'])

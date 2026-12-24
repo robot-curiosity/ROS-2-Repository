@@ -116,8 +116,8 @@ def check_drive(config):
     if isinstance(wheel, (int, float)) and wheel > 0.2:
         errors.append('drive.wheel_radius_m = %s is over 0.2 m; '
                       'is it in metres?' % wheel)
-    if wheel and wheel > 0 and abs(wheel - 0.060) > 0.02:
-        notes.append('wheel_radius_m differs from CAD 0.060 by > 2 cm')
+    if wheel and wheel > 0 and abs(wheel - 0.045) > 0.02:
+        notes.append('wheel_radius_m differs from CAD 0.045 (90 mm wheels) by > 2 cm')
     return _result(FAIL if errors else PASS, errors, notes)
 
 
@@ -192,7 +192,7 @@ def pick_zone_x(config):
     if all(isinstance(v, (int, float)) and not isinstance(v, bool)
            for v in (low, high)) and low < high:
         return float(low), float(high)
-    return 0.35, 0.56     # STATE.md pick zone
+    return 0.36, 0.56     # STATE.md pick zone, near edge raised (ROBOT_GEOMETRY)
 
 
 def camera_blind_gap(config):

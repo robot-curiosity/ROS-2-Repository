@@ -261,7 +261,7 @@ def camera(argv=None):
     det = _params(_config(a.config), 'detector')
     cam = gp.camera_from_degrees(
         det.get('camera_x_m', 0.248), det.get('camera_y_m', -0.1575),
-        det.get('camera_height_m', 0.642), det.get('camera_pitch_deg', 35.0),
+        det.get('camera_height_m', 0.627), det.get('camera_pitch_deg', 35.0),
         det.get('camera_hfov_deg', 66.0), det.get('camera_vfov_deg', 41.0))
     input('Put a can/marker %.2f m ahead of base_link on the centreline, '
           'press Enter. ' % a.distance)

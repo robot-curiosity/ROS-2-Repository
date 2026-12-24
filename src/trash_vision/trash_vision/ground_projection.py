@@ -6,7 +6,8 @@ REPO-REVIEW.md on branch docs/consolidated-state.
 Frame: base_link, x forward, y left. Normalized image (u, v) runs 0..1 from
 the top-left. The camera is pitched down by ``pitch_rad`` and has no yaw/roll.
 Defaults are from CAD V16-18 per STATE.md, not measured (camera height is
-0.582 m above base_link + 0.060 m wheel radius). The vertical field of view
+0.582 m above base_link, which is at axle height, + 0.045 m wheel
+radius for the 90 mm wheels, per docs/ROBOT_GEOMETRY.md). The vertical field of view
 (41 deg) is the standard Camera Module 3 lens guess: check against the stream.
 """
 from dataclasses import dataclass
@@ -19,7 +20,7 @@ class CameraModel:
 
     x: float = 0.248            # m ahead of base_link
     y: float = -0.1575          # m left of base_link (negative = right)
-    height: float = 0.642       # m above the ground
+    height: float = 0.627       # m above the ground
     pitch_rad: float = radians(35.0)   # down from horizontal
     hfov_rad: float = radians(66.0)
     vfov_rad: float = radians(41.0)
