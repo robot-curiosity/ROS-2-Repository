@@ -13,6 +13,19 @@ Commands are run from `so101_pickup/` with `PY=~/robot-arm/.venv/bin/python`.
 - Do not stop the dashboard or change files on the Pi without Christopher's OK. Work in a separate folder.
 - Stop on any fault, a servo above 55 C, undervoltage, or a tracking error. Do not retry on its own.
 
+## Two Claudes, one Pi
+
+Christopher's Claude works on the Pi and is in charge of it. Bryan's Claude only sends commands over SSH: nothing of
+it is installed or left running there.
+
+- **One at a time on the arm and on heavy jobs.** Before using the servo port, stopping the camera or timing the
+  detector, check `~/PI_IN_USE.txt`. If it names someone else, stop and ask. Otherwise write who, what and until when, and
+  delete it afterwards. An entry past its end time is void only after a person confirms it.
+- Bryan's Claude works only in `~/bryan-bench/`, on its own copy of the code. It reads Christopher's files but does not
+  change them, and does not restart his services.
+- Christopher's Claude does not change `~/bryan-bench/` while the file names Bryan.
+- Results go to the repo, so both sides see the same numbers.
+
 ## Level 0: no arm (12 V off). Can run remotely
 
 1. Health: `vcgencmd get_throttled`, `vcgencmd measure_temp`, `df -h`, `uptime`.
