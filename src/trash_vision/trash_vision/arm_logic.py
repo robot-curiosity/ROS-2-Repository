@@ -163,18 +163,20 @@ def grasp_held(gripper_pos, gripper_closed, min_gap):
 class PickConfig:
     """Geometry and joint mapping for IK pick waypoints.
 
-    Defaults are placeholders: TODO: Bryan to fill in / measure. The mount
-    height is the arm shelf top per STATE.md (215.5 mm, from CAD, not
-    measured). The mount x/y default is the experimental branch's drivebase
-    value, NOT this robot's CAD. Zone limits are the pick zone from STATE.md.
+    Defaults are placeholders: TODO: Bryan to fill in / measure. Values are
+    from docs/ROBOT_GEOMETRY.md (from CAD, not measured): arm base 0.267 m
+    ahead of base_link (base_link is at axle height), shelf top 0.2005 m
+    above the floor (90 mm wheels). The far zone limit is the STATE.md pick
+    zone; the near limit is raised to 0.36 m (shelf front edge 0.3245 m, if
+    the shelf is centred on the arm base, plus a 33 mm can radius).
     """
 
-    mount_x: float = 0.115     # arm base ahead of base_link (m) TODO: Bryan
+    mount_x: float = 0.267     # arm base ahead of base_link (m), CAD, not measured
     mount_y: float = 0.0       # arm base left of base_link (m) TODO: Bryan
-    mount_height: float = 0.2155   # arm base above ground (m), CAD
+    mount_height: float = 0.2005   # arm base above floor (m), CAD, not measured
     grasp_height: float = 0.03     # gripper tip height at grasp (m) TODO
     clearance: float = 0.06    # lift above the grasp point for pre-grasp (m)
-    zone_min_x: float = 0.35   # pick zone ahead of base_link (m), STATE.md
+    zone_min_x: float = 0.36   # pick zone ahead of base_link (m), see docstring
     zone_max_x: float = 0.56
     zone_max_abs_y: float = 0.30   # sideways limit (m) TODO: Bryan
     approach_deg: tuple = (-90.0, -75.0, -60.0)  # steepest first

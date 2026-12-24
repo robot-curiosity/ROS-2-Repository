@@ -13,9 +13,9 @@ Fill in the empty columns before comparing. "Measured" beats both sims.
 |---|---|---|---|
 | Physics engine, time step | MuJoCo, 2 ms, elliptic cone, impratio 10 | | n/a |
 | Arm model | official SO-101 MJCF, pinned commit, jaws split into convex pieces | | n/a |
-| Arm base height above floor | 0.2155 m (CAD) | | |
-| Arm base ahead of base_link | 0.115 m (placeholder) | | |
-| Target area from arm base | x 0.235-0.445 m, y +-0.20 m, everything drawn at random | | |
+| Arm base height above floor | 0.2005 m (CAD, 90 mm wheels) | | |
+| Arm base ahead of base_link | 0.267 m (CAD, per ROBOT_GEOMETRY.md) | | |
+| Target area from arm base | x 0.093-0.293 m (pick zone 0.36-0.56 m ahead of base_link), y +-0.20 m, everything drawn at random | | |
 | Farthest floor grasp, straight down, tip 3 cm up | 0.285 m from arm base | | |
 | Objects | upright, lying and crushed can, lying bottle, cup, paper ball, flat wrapper, 80 each | | |
 | Can mass | 13.5 g empty; 20 percent of cans part full (3-10x) | | |
@@ -30,7 +30,7 @@ Fill in the empty columns before comparing. "Measured" beats both sims.
 
 ## Measure first (in this order)
 
-1. Farthest and nearest point the gripper can reach on the floor with the arm base at 21.5 cm.
+1. Farthest and nearest point the gripper can reach on the floor with the arm base at the height in the sheet (0.2005 m by default).
 2. Widest jaw opening in mm, and which litter types fit, in which orientation.
 3. Slip: heaviest object held for 10 s at 50 percent torque.
 4. Repeatability: 20 returns to the same point.

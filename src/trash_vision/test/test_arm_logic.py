@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 from trash_vision import arm_logic as al
 
@@ -111,3 +113,40 @@ def test_poses_usable_by_plan_sequence():
     merged.update(poses)
     targets = al.plan_sequence('pick', merged, 50.0, 0.0)
     assert targets[1] == poses['grasp']
+
+
+# --- geometry from docs/ROBOT_GEOMETRY.md (item 57) -------------------------
+
+def test_default_mount_matches_the_geometry_sheet():
+    cfg = al.PickConfig()
+    assert cfg.mount_x == 0.267
+    assert cfg.mount_height == 0.2005
+    assert cfg.zone_min_x == 0.36 and cfg.zone_max_x == 0.56
+
+
+def test_target_045_m_ahead_gets_a_plan():
+    poses, reason = al.plan_pick_poses(0.45, 0.0)
+    assert reason == 'ok', reason
+    assert set(poses) == {'pre_grasp', 'grasp', 'lift'}
+
+
+def test_whole_zone_centre_line_gets_a_plan():
+    for x in (0.36, 0.40, 0.45, 0.50, 0.56):
+        assert al.plan_pick_poses(x, 0.0)[0] is not None, x
+
+
+def test_targets_outside_the_zone_or_reach_get_no_plan():
+    # Closer than the near edge (shelf front rail), past the far edge, too far
+    # to the side, and inside the zone but beyond the arm's reach off-centre.
+    for x, y in ((0.30, 0.0), (0.62, 0.0), (0.45, 0.35), (0.56, 0.25)):
+        poses, reason = al.plan_pick_poses(x, y)
+        assert poses is None and reason, (x, y)
+    assert 'not reachable' in al.plan_pick_poses(0.56, 0.25)[1]
+
+
+def test_old_mount_would_have_missed_the_far_zone():
+    # The wrong 0.115 m mount (a different robot) reaches only to 0.43 m.
+    old = dataclasses.replace(al.PickConfig(), mount_x=0.115,
+                              mount_height=0.2155)
+    assert al.plan_pick_poses(0.50, 0.0, old)[0] is None
+    assert al.plan_pick_poses(0.50, 0.0)[0] is not None

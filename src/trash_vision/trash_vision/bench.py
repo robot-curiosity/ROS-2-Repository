@@ -275,7 +275,7 @@ def bench_camera(config, args, keys):
     p = cl.node_params(config, 'detector')
     cam = gp.camera_from_degrees(
         p.get('camera_x_m', 0.248), p.get('camera_y_m', -0.1575),
-        p.get('camera_height_m', 0.642), p.get('camera_pitch_deg', 35.0),
+        p.get('camera_height_m', 0.627), p.get('camera_pitch_deg', 35.0),
         p.get('camera_hfov_deg', 66.0), p.get('camera_vfov_deg', 41.0))
     model = YOLO(p['model_path'])
     capture = cv2.VideoCapture(p['camera_source'])

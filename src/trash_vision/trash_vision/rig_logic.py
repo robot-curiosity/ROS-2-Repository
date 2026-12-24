@@ -15,8 +15,9 @@ from trash_vision import frame_transform as ft
 from trash_vision import trial_log as tl
 
 # Defaults for the rig: group. 0.0 camera height/pitch = not measured yet.
-# Zone defaults: STATE.md pick zone 0.35-0.56 m ahead of base_link minus the
-# ik_mount_x placeholder 0.115 m (not measured). TODO: Bryan to confirm.
+# Zone defaults: pick zone 0.36-0.56 m ahead of base_link minus the arm base
+# 0.267 m ahead of base_link (docs/ROBOT_GEOMETRY.md, from CAD, not
+# measured). TODO: Bryan to confirm.
 RIG_DEFAULTS = {
     'camera_x_m': 0.0,
     'camera_y_m': 0.0,
@@ -24,8 +25,8 @@ RIG_DEFAULTS = {
     'camera_pitch_deg': 0.0,
     'camera_pose_measured': False,
     'arm_base_height_m': 0.0,
-    'zone_min_x_m': 0.235,
-    'zone_max_x_m': 0.445,
+    'zone_min_x_m': 0.093,
+    'zone_max_x_m': 0.293,
     'zone_max_abs_y_m': 0.30,
     'target_max_age_s': 1.5,
     'trial_log_dir': '~/curiosity_trials',
