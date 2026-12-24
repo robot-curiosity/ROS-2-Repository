@@ -250,3 +250,14 @@ def test_a_single_wild_temperature_does_not_stop_the_arm(make):
             return super().read(*a)
     s = make(Wild())
     assert s.call('move', {'x': 0.2, 'y': 0, 'z': 0.1})['ok']
+
+
+def test_carry_over_its_head_keeps_the_squeeze_and_comes_back(make):
+    s = make()
+    s.grip_cmd = 0.1
+    assert s.call('grip', {'opening': 0.1})['ok']
+    assert s.call('behind', {})['ok']
+    assert s.state()['tcp'][0] < -0.2 and abs(s.state()['grip'] - 0.1) < 0.02
+    assert s.call('grip', {'opening': 0.7})['ok'] and s.call('ready', {})['ok']
+    low = s.call('move', {'x': 0.2, 'y': 0.0, 'z': 0.03})
+    assert low['ok'] and 'first' in s.call('behind', {})['refused']

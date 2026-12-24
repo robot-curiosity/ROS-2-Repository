@@ -105,6 +105,14 @@ arm yet, so the first touch is with a person watching closely.
 **What it is used for:** touch known table points with the jaws to link camera pixels to table positions, then grab, look at the photo,
 correct and repeat. First a paper ball, then a crushed bottle, then a whole bottle, 20 tries at most before a review.
 
+**First grab, Dec 24, 3:20 PM:** paper ball on top of the book, aimed by reading photos, no calibration. Held 7 cm up for more than
+10 s. The jaws had caught a fold, not the whole ball, and it was one try. Learned: the photos showed the joint zeros about 1.5, 5.5 and
+4.5 deg off (shoulder, elbow, wrist); with that corrected the tips landed within about 5 mm. The shoulder lags when it is folded
+fully back, so start a lift with the elbow, and keep litter about 20 cm or more from the pan axis.
+
+**Dropping behind:** `/behind` carries the item over the arm's own head, about 27 cm behind the base. It leaves the usual box in front, so
+the person must not stand behind the arm.
+
 For Christopher's own code: `executor.py` sets `_grip_hold` to the MEASURED jaw position after closing, so the squeeze is
 mostly lost for the lift. `arm_session.py` keeps commanding a few degrees tighter instead.
 
