@@ -87,6 +87,11 @@ behind a one-time code. The person can stop it with Enter, and it needs a fresh 
 5. 12 V on, hand near the switch: the same command with `--live`. Type the phrase, then `ok`.
 6. Send Bryan the session code that it prints. It works only for this run.
 
+A validated calibration is not needed for this (Bryan, Dec 24). Without it every move is limited to 12 deg/s and positions can
+be centimetres off, so the arm first stops low over the table and the ball is put right under the jaws. In simulation, with
+joint zeros about 6 deg off, the jaws then drift 7 mm (median) to 15 mm (90th percentile) over the last 7.5 cm. Aiming with the
+camera still needs the calibration.
+
 **During:** Enter stops and holds. `ok` resumes. `quit` ends. The 12 V switch beats all of them; the arm then drops.
 **After:** support the arm, release it, set the settings back to `false` and delete the unlock file.
 

@@ -8,8 +8,10 @@ bounded commands on 127.0.0.1 for a limited time. The helper never holds the loc
   python3 arm_session.py --so101 PATH/so101_pickup            simulated arm, nothing is opened
   python3 arm_session.py --so101 PATH/so101_pickup --live     the real arm
 
-Live needs ALL of: the two servo lock keys, all four [physical] gates, a validated joint
-calibration, and the phrase typed at the keyboard. This program checks them, never sets them.
+Live needs ALL of: the two servo lock keys, all four [physical] gates, a joint calibration
+file, and the phrase typed at the keyboard. This program checks them, never sets them. If the
+calibration is not validated, every move is slow and positions may be centimetres off: put the
+object under the jaws when they are already low, and correct from photos.
 
 Operator keys, any time, each followed by Enter:
   (just Enter)  STOP and hold. The helper is refused until you type ok.
@@ -119,7 +121,8 @@ class Session:
         self.pkg, self.cal, self.kin = pkg, cal, kin
         self.cfg = json.loads(json.dumps(cfg))            # private copy
         m = self.cfg['motion']
-        m['max_vel_deg_s'] = min(m['max_vel_deg_s'], MAX_VEL_DEG_S)
+        # Joint zeros that nobody measured can be several degrees off: go slowly everywhere.
+        m['max_vel_deg_s'] = min(m['max_vel_deg_s'], MAX_VEL_DEG_S if cal.fully_validated else LOW_VEL_DEG_S)
         self.cfg['workspace']['z_min_m'] = DEEPEST_Z_M    # the arm stands on a book: contact finds the table
         self.io = GuardedIO(io, bus)
         self.clock = clock
@@ -266,7 +269,8 @@ class Session:
 
     # -- commands ---------------------------------------------------------------------
     def state(self):
-        out = {'why_not': self.why_not(), 'seconds_left': round(max(0.0, self.ok_until - self.clock())),
+        out = {'live': self.io.bus is not None, 'calibrated': self.cal.fully_validated,
+               'why_not': self.why_not(), 'seconds_left': round(max(0.0, self.ok_until - self.clock())),
                'health': self.io.health, 'grip_cmd': self.grip_cmd}
         ticks, q, g = self.measured()
         out.update(ticks=ticks, q_deg=[round(math.degrees(v), 2) for v in q], grip=round(g, 3),
@@ -449,9 +453,6 @@ def live_problems(root, cal):
         out.append('[physical] gates are missing')
     if cal is None:
         out.append('no joint calibration file')
-    elif not cal.fully_validated:
-        bad = [n for n, j in cal.joints.items() if not j.validated] + ([] if cal.gripper.validated else ['gripper'])
-        out.append('calibration not validated for: ' + ', '.join(bad))
     return out
 
 
@@ -530,7 +531,7 @@ def main():
                 if bus:
                     bus.close()
         print('\nSession ended. The arm is HOLDING with torque on. Support it, then release it with\n'
-              '  scripts/arm_tool.py release --execute')
+              '  scripts/arm_tool.py release --execute' if bus else '\nPractice session ended. The arm was not used.')
 
 
 if __name__ == '__main__':
