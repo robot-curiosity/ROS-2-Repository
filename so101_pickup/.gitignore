@@ -36,3 +36,6 @@ so101-data/
 
 # Camera feasibility study output (regenerate: python studies/camera_feasibility/study.py --plots)
 studies/camera_feasibility/results.json
+
+# The repo root ignores core.* (core dumps); keep Python modules named core.py
+!core.py
