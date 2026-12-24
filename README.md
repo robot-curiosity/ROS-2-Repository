@@ -99,6 +99,7 @@ After editing `robot.yaml`, run `colcon build --packages-select trash_vision` an
 - `docs/TEST_LOG.md`: one line per agent run of what was tested.
 - `docs/PIN_BUDGET.md`, `docs/BOM.md`, `docs/PICO_PROTOCOL.md`, `docs/DECISIONS.md`, `docs/TODO.md`.
 - [`docs/TEAM_STATUS.md`](docs/TEAM_STATUS.md): who does what, and the latest results with how far to trust them
+- [`docs/PI_SESSION.md`](docs/PI_SESSION.md): what to test on the Pi with the camera and arm on the desk, and the safety rules
 - [`docs/ROBOT_GEOMETRY.md`](docs/ROBOT_GEOMETRY.md): frames, wheel size, arm and camera positions; wins over older documents
 - [`docs/GRASP_LOG_FORMAT.md`](docs/GRASP_LOG_FORMAT.md): grasp trial log format shared by both sims and the real arm
 - [`docs/SIM_MATCHING.md`](docs/SIM_MATCHING.md): assumptions of both grasp sims next to real measurements
