@@ -1,0 +1,175 @@
+"""Tests for tools/arm_session.py on the simulated arm. Skipped without so101_pickup."""
+import importlib.util
+import json
+from pathlib import Path
+import threading
+import time
+import urllib.error
+import urllib.request
+
+import pytest
+
+HERE = Path(__file__).resolve()
+REPO = HERE.parents[3]
+ROOTS = [p for p in (REPO / 'so101_pickup',) if (p / 'config/settings.toml').exists()]
+TOOL = REPO / 'tools/arm_session.py'
+if not ROOTS:
+    pytest.skip('so101_pickup (PR 88) is not in this checkout', allow_module_level=True)
+
+spec = importlib.util.spec_from_file_location('arm_session', TOOL)
+arm = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(arm)
+
+
+@pytest.fixture(scope='module')
+def pkg():
+    return arm.load_package(ROOTS[0])
+
+
+@pytest.fixture
+def make(pkg, tmp_path):
+    import tomllib
+    cfg = tomllib.loads((ROOTS[0] / 'config/settings.toml').read_text())
+    kin = pkg.kinematics.SO101Kinematics(ROOTS[0] / 'upstream/SO101/so101_new_calib.urdf')
+
+    def build(bus=None, grant=True, block=None, stuck=None):
+        cal = arm.sim_calibration(pkg)
+        start = cal.q_to_ticks(kin.solve_with_tilt_fallback(arm.READY, wrist_roll=0.0).q)
+        start['gripper'] = cal.gripper.to_ticks(0.2)
+        ids = {n: i + 1 for i, n in enumerate(pkg.config.JOINT_ORDER)}
+        io = pkg.arm_io.SimIO(ids, start, gripper_block_ticks=block, stuck_joint=stuck)
+        io.engage()
+        s = arm.Session(pkg, io, cal, kin, cfg, bus, tmp_path / 'log.jsonl')
+        s.end_at = s.clock() + 600
+        if grant:
+            s.grant()
+        return s
+    return build
+
+
+def test_nothing_moves_before_the_operator_says_ok(make):
+    s = make(grant=False)
+    out = s.call('move', {'x': 0.2, 'y': 0, 'z': 0.1})
+    assert not out['ok'] and 'operator' in out['refused']
+    assert s.io.io.log == []
+
+
+def test_pick_sequence_keeps_squeezing_through_the_lift(make):
+    s = make()
+    s.io.io.gripper_block = s.cal.gripper.to_ticks(0.35)
+    assert s.call('grip', {'opening': 0.9})['ok']
+    assert s.call('move', {'x': 0.22, 'y': 0.03, 'z': 0.08})['ok']
+    assert s.call('move', {'x': 0.22, 'y': 0.03, 'z': 0.02})['ok']
+    g = s.call('grip', {'opening': 0.0})
+    assert g['ok'] and g['stalled_on_something']
+    n = len(s.io.io.log)
+    up = s.call('move', {'x': 0.22, 'y': 0.03, 'z': 0.12})
+    assert up['ok'] and abs(up['state']['tcp'][2] - 0.12) < 0.004
+    jaw = {c['gripper'] for c in s.io.io.log[n:]}
+    assert max(jaw) < s.io.io.gripper_block - 20      # commanded tighter than the object, all the way
+
+
+def test_empty_jaw_is_reported(make):
+    s = make()
+    s.call('grip', {'opening': 0.9})
+    assert s.call('grip', {'opening': 0.0})['stalled_on_something'] is False
+
+
+@pytest.mark.parametrize('args,why', [
+    ({'x': 0.5, 'y': 0, 'z': 0.1}, 'workspace'),
+    ({'x': 0.2, 'y': 0, 'z': -0.05}, 'workspace'),
+    ({'x': float('nan'), 'y': 0, 'z': 0.1}, 'workspace'),
+    ({'x': 0.27, 'y': 0.1, 'z': 0.02}, 'go up first'),
+    ({'x': 'a', 'y': 0, 'z': 0.1}, 'bad argument'),
+    ({'x': 0.2, 'y': 0, 'z': 0.1, 'speed': 99}, 'unknown'),
+])
+def test_bad_moves_are_refused_without_motion(make, args, why):
+    s = make()
+    out = s.call('move', args)
+    assert not out['ok'] and why in out['refused']
+    assert s.io.io.log == [] and s.why_not() is None
+
+
+def test_low_sideways_and_wrist_turns_are_refused(make):
+    s = make()
+    assert s.call('move', {'x': 0.2, 'y': 0, 'z': 0.03})['ok']
+    assert 'go up' in s.call('move', {'x': 0.24, 'y': 0, 'z': 0.03})['refused']
+    assert 'go up' in s.call('move', {'x': 0.2, 'y': 0, 'z': 0.03, 'roll_deg': 40})['refused']
+
+
+def test_operator_stop_halts_a_running_move_and_blocks_until_ok(make):
+    s = make()
+    out = {}
+    t = threading.Thread(target=lambda: out.update(s.call('move', {'x': 0.2, 'y': -0.11, 'z': 0.12})))
+    t.start()
+    time.sleep(0.6)
+    s.stop('operator')
+    t.join(2)
+    assert 'fault' in out
+    where = s.io.io.goal['shoulder_pan']
+    time.sleep(0.3)
+    assert s.io.io.goal['shoulder_pan'] == where
+    assert 'stopped' in s.call('ready', {})['refused']
+    s.grant()
+    assert s.call('ready', {})['ok']
+
+
+def test_contact_or_stuck_joint_stops_and_holds(make):
+    s = make(stuck='shoulder_lift')
+    out = s.call('move', {'x': 0.2, 'y': 0, 'z': 0.02})
+    assert 'lags' in out['fault'] and s.why_not()
+
+
+def test_grant_and_session_run_out(make):
+    s = make()
+    s.ok_until = s.clock() - 1
+    assert 'type ok' in s.call('ready', {})['refused']
+    s.end_at = s.clock() - 1
+    s.grant()
+    assert 'over' in s.call('ready', {})['refused']
+
+
+class Bus:
+    def __init__(self, temp=30, status=0):
+        self.temp, self.status = temp, status
+
+    def read(self, _id, _addr, _n):
+        return bytes([10, 0, 120, self.temp, 0, self.status])
+
+
+@pytest.mark.parametrize('bus', [Bus(temp=60), Bus(status=0x04), Bus(status=0x20)])
+def test_hot_or_faulty_servo_blocks_motion(make, bus):
+    s = make(bus=bus)
+    out = s.call('ready', {})
+    assert 'fault' in out and s.why_not() and s.io.io.log[1:] == []
+
+
+def test_speed_is_capped(make):
+    s = make()
+    s.cfg['motion']['max_vel_deg_s'] = min(999, arm.MAX_VEL_DEG_S)
+    assert s.call('move', {'x': 0.2, 'y': 0.1, 'z': 0.15})['ok']
+    pan = [c['shoulder_pan'] for c in s.io.io.log]
+    fastest = max(abs(b - a) for a, b in zip(pan, pan[1:])) * 360 / 4096 * 50
+    assert fastest < 1.6 * arm.MAX_VEL_DEG_S
+
+
+def test_http_needs_the_code_but_stop_does_not(make):
+    s = make()
+    srv = arm.ThreadingHTTPServer(('127.0.0.1', 0), arm.make_handler(s, '123456'))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d' % srv.server_port
+
+    def post(path, body, code=None):
+        r = urllib.request.Request(base + path, json.dumps(body).encode(), {'X-Session-Code': code or ''})
+        return json.loads(urllib.request.urlopen(r, timeout=20).read())
+    with pytest.raises(urllib.error.HTTPError):
+        post('/ready', {})
+    assert post('/ready', {}, '123456')['ok']
+    assert post('/stop', {})['ok']
+    assert 'stopped' in post('/ready', {}, '123456')['refused']
+    srv.shutdown()
+
+
+def test_live_is_refused_with_the_gates_as_shipped(pkg):
+    assert len(arm.live_problems(ROOTS[0], arm.sim_calibration(pkg))) == 4
+    assert any('calibration' in p for p in arm.live_problems(ROOTS[0], None))

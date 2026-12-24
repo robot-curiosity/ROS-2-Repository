@@ -70,6 +70,36 @@ real shelf height the operator has to change them on purpose, after the reach ch
 
 Log every attempt in `docs/GRASP_LOG_FORMAT.md`, failures too, and check the file with `grasp_log.py`.
 
+## Letting Bryan's Claude work with the arm by itself (`tools/arm_session.py`)
+
+A person next to the arm starts this. It lends the arm for up to an hour: bounded moves and jaw commands on the Pi only,
+behind a one-time code. The person can stop it with Enter, and it needs a fresh `ok` every 10 minutes.
+
+**Setup, by the operator (Christopher):**
+
+1. Base clamped **on the same table surface as the litter**, not on a book. Area clear for 45 cm in front and to both sides.
+   Camera propped up the right way, fixed, seeing the jaws and the table in front of the arm.
+2. Get the program: `git fetch origin dev && git show origin/dev:tools/arm_session.py > ~/arm_session.py`
+3. Practice without the arm: `~/robot-arm/.venv/bin/python ~/arm_session.py --so101 PATH/so101_pickup`, type `ok`, then
+   `quit`. The arm does not move in this mode.
+4. In `config/settings.toml`, after really checking each one: the four `[physical]` lines and `servo_bus_enabled` to `true`.
+   Create the unlock file described in `so101_pickup/hardware_lock.py` with an expiry within the hour or so.
+5. 12 V on, hand near the switch: the same command with `--live`. Type the phrase, then `ok`.
+6. Send Bryan the session code that it prints. It works only for this run.
+
+**During:** Enter stops and holds. `ok` resumes. `quit` ends. The 12 V switch beats all of them; the arm then drops.
+**After:** support the arm, release it, set the settings back to `false` and delete the unlock file.
+
+**Limits inside the program:** workspace box from `settings.toml`; at most 25 deg/s and 12 deg/s near the table; no sideways
+moves or wrist turns below 6 cm; stop at 55 C, any servo fault, or 6 degrees of lag near the table (contact); jaw torque
+limit from `settings.toml`. After any fault it waits for the operator.
+
+**What it is used for:** touch known table points with the jaws to link camera pixels to table positions, then grab, look at the photo,
+correct and repeat. First a paper ball, then a crushed bottle, then a whole bottle, 20 tries at most before a review.
+
+For Christopher's own code: `executor.py` sets `_grip_hold` to the MEASURED jaw position after closing, so the squeeze is
+mostly lost for the lift. `arm_session.py` keeps commanding a few degrees tighter instead.
+
 ## Best use of the first two hours
 
 Level 0 steps 1-4 (30 min), level 1 steps 1-5 (45 min), level 2 steps 1 and 4 (30 min). That gives the numbers both sims
