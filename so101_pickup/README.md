@@ -72,6 +72,6 @@ The preview pages have no login. Use them only on a trusted network.
 - No real accuracy has been measured, for the detector or for localization. Published figures are speed, or rendered images.
 - The cube finder needs a surface that contrasts with the cube. Masks have not been tried on irregular trash.
 - Five-frame averaging is not connected to the live camera, and gave no gain on rendered images.
-- The planner side of both contracts has only been mocked here. There is no transport or clock sync yet.
-- Heights, yaw and the success rule differ from the shared grasp log; see the integration audit.
+- Messages and masks were checked offline against the planner code, on rendered cubes only. There is no transport or clock sync yet.
+- Several offsets between camera, arm and robot frames are still open; see the integration audit.
 - Calibration belongs to one arm and one camera mount, so it is not included.

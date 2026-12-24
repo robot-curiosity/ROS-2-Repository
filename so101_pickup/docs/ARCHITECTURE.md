@@ -24,8 +24,8 @@ OpenCV parts live in `vision/` and run in a throwaway container without network 
 - A burst is dated by its **oldest** frame. Bursts that moved more than 2 mm, or lack a usable newest frame, are dropped.
 - Yaw is sent only from refined corners, never from a YOLO box. A failed refinement never falls back to the box.
 - Masks: newest first, 1 mm cells, X = 107 + column, Y = row - 128 (mm), one object, not cropped. `burst.frames` is what
-  `MaskSession.propose()` takes. We mirror the documented rules; **the real planner is not on this Pi, so neither format
-  has been tried against it.**
+  `MaskSession.propose()` takes. Both formats were tried offline
+  against the published planner code on rendered cubes; see [INTEGRATION.md](INTEGRATION.md).
 - Mask height: the document's camera uses a plane 12 mm above the table. Our cube masks show the top face, so they are
   rectified at 24 mm. For other objects pass their outline's height; a wrong height shifts the mask.
 - Masks come from colour separation (`roi_refine.instance_mask`), not a network. It needs a plain contrasting table and one
@@ -35,4 +35,4 @@ OpenCV parts live in `vision/` and run in a throwaway container without network 
 1. **Live burst capture into refinement.** picamera2 is on the host, OpenCV only in the container. Either install OpenCV on
    the host or pass frames to the container. The live detector still reports presence only.
 2. **A transport and clock sync** to the real arm computer. Neither document defines one; the mock uses loopback HTTP.
-3. **The shared frame and grasp log.** x and y agree; z, yaw and success rules differ. See [INTEGRATION.md](INTEGRATION.md).
+3. **The shared frame and grasp log.** x and y agree; z, the gripper reference point, yaw and success rules do not. See [INTEGRATION.md](INTEGRATION.md).

@@ -12,8 +12,8 @@ false. The older commands below that read or move servos are refused until the o
 | How it fits together, interface rules, what is not connected | `docs/ARCHITECTURE.md` |
 | Speed, heat, threads, burst timing | `docs/BENCHMARKS.md` |
 | Refinement methods, averaging, error analysis | `docs/PRECISION.md` |
-| Shared frame, grasp log, overlap with `dev` | `docs/INTEGRATION.md` |
-| **Next step: fitting the camera** | `docs/SATURDAY_CHECKLIST.md` |
+| Reference points, open offsets, grasp log, duplicate tools | `docs/INTEGRATION.md` |
+| **Next step: fitting and calibrating the camera** | `docs/SATURDAY_CHECKLIST.md` |
 | Contracts from the arm developer (do not edit) | `../VISION_INTERFACE.md`, `../MASK_INTERFACE.md` |
 
 **Commands**
@@ -23,8 +23,8 @@ false. The older commands below that read or move servos are refused until the o
 - `scripts/in_vision_container.sh check_burst.py`: rendered cubes through the whole five-frame chain
 - `~/robot-arm/.venv/bin/python scripts/gesture_service.py`: simulation, needs no arm; `--sim-pose FILE` sets the start pose
 
-**Known so far:** the software chain works on rendered cubes and against our own mocks. Real localization accuracy, real detector
-accuracy and compatibility with the real planner code are all unmeasured.
+**Known so far:** the software chain works on rendered cubes and against our own mocks. Its messages and masks also
+work with the published planner code (PR #87), offline. Real localization and detector accuracy are unmeasured.
 **Blockers:** the mount; labelled images; OpenCV on the host or a frame hand-over to the container for live bursts;
 the open points in `docs/INTEGRATION.md`; transport and clock sync with the arm computer.
 **Backups:** `~/robot-backups/` (taken before and after this work).
