@@ -13,8 +13,8 @@ HERE = Path(__file__).resolve()
 REPO = HERE.parents[3]
 ROOTS = [p for p in (REPO / 'so101_pickup',) if (p / 'config/settings.toml').exists()]
 TOOL = REPO / 'tools/arm_session.py'
-if not ROOTS:
-    pytest.skip('so101_pickup (PR 88) is not in this checkout', allow_module_level=True)
+# A module-level pytest.skip here makes the ROS container's pytest skip EVERY test file.
+pytestmark = pytest.mark.skipif(not ROOTS, reason='so101_pickup (PR 88) is not in this checkout')
 
 spec = importlib.util.spec_from_file_location('arm_session', TOOL)
 arm = importlib.util.module_from_spec(spec)
