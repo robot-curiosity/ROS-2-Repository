@@ -110,6 +110,13 @@ correct and repeat. First a paper ball, then a crushed bottle, then a whole bott
 4.5 deg off (shoulder, elbow, wrist); with that corrected the tips landed within about 5 mm. The shoulder lags when it is folded
 fully back, so start a lift with the elbow, and keep litter about 20 cm or more from the pan axis.
 
+**Second item, 3:35 PM:** crushed water bottle, one try, missed. Its round end hung past the book. The moving jaw comes down from above
+as it closes, pushed that end down, and the bottle tipped off. Next time: the round part fully on the book, tips about 1 cm above it.
+Score so far: paper ball 1 of 1, crushed bottle 0 of 1.
+
+**Also seen:** the shoulder lagged up to 8 deg (limit 12) carrying only the paper ball over the arm's head. A stop or a contact sets the
+jaw goal to where the jaw is, so the squeeze is lost: close again before lifting. Two motors each gave one false temperature reading.
+
 **Dropping behind:** `/behind` carries the item over the arm's own head, about 27 cm behind the base. It leaves the usual box in front, so
 the person must not stand behind the arm.
 
