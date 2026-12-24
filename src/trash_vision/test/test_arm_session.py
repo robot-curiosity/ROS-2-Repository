@@ -227,3 +227,14 @@ def test_http_needs_the_code_but_stop_does_not(make):
 def test_live_is_refused_with_the_gates_as_shipped(pkg):
     assert len(arm.live_problems(ROOTS[0], arm.sim_calibration(pkg))) == 4
     assert any('calibration' in p for p in arm.live_problems(ROOTS[0], None))
+
+
+def test_unmeasured_joint_zeros_are_allowed_but_slow(pkg, make):
+    cal = arm.sim_calibration(pkg)
+    cal.joints['elbow_flex'].validated = False
+    assert len(arm.live_problems(ROOTS[0], cal)) == 4             # only the operator's own four checks
+    s = make()
+    assert s.cfg['motion']['max_vel_deg_s'] > arm.LOW_VEL_DEG_S and s.state()['calibrated']
+    slow = arm.Session(pkg, s.io.io, cal, s.kin, s.cfg)
+    assert slow.cfg['motion']['max_vel_deg_s'] == arm.LOW_VEL_DEG_S
+    assert not slow.state()['calibrated'] and not slow.state()['live']
