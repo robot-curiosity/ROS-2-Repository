@@ -55,6 +55,31 @@ At 0.40 m/s the robot moves about 10 cm in 257 ms, so it has to stop before it m
 detection is above the 45 percent limit in `settings.toml`, so raising the limit a little is not a full fix: ignore the
 arm area and train on pictures without litter.
 
+## Detector on real litter (Dec 24, 10:46 to 11:22 AM)
+
+Christopher held the camera over one wood floor indoors. What was in view was checked by eye on photos taken every 8 s;
+6749 results were scored. His dashboard log and a separate recording gave the same numbers.
+
+| In view | Results | Found at 45 percent or more | Median confidence |
+|---|---|---|---|
+| Can, upright and lying | 955 | 99.8 % | 0.93 |
+| Crushed can | 786 | 98.6 % | 0.93 |
+| Paper ball | 723 | 98.3 % | 0.92 |
+| Water bottle | 757 | 99.2 % | 0.93 |
+| Crushed bottle | 755 | 99.5 % | 0.91 |
+| Wrapper | 721 | 94.9 % | 0.86 |
+| **No litter: light switch** | 560 | **99.5 % false** | 0.92 |
+| **No litter: desk cables, two scenes** | 732 | **98.9 % false** | 0.67 to 0.93 |
+| No litter: same desk, cables moved | 760 | 0 % | |
+
+- Finding litter is good. Telling it apart from other small objects is not: at a limit of 0.80 it still fires on the switch and
+  misses about 9 percent of litter results. No limit separates them, so it needs training pictures WITHOUT litter.
+- In about a third of the bottle results the cap or a part was boxed as a second object. Merge boxes that lie inside a
+  bigger one before choosing a target.
+- Close up, the size filter throws away real litter (all but 4 percent of the close can results in the log).
+- With the camera still, the box centre moves about 0.5 pixel. Capture to result: median 232 ms, 95th percentile 324 ms, 4 per second.
+- One floor, one room, no sun, no grass, one object at a time. Nothing here says how it does outdoors.
+
 ## Who does what
 
 | Task | Who | State |
