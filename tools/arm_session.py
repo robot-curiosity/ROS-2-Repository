@@ -51,6 +51,7 @@ CURRENT_FLOOR = 60         # raw units (about 6.5 mA each); never stop below thi
 MAX_TEMP_C = 55
 MAX_SQUEEZE_DEG = 6.0
 READY = (0.20, 0.0, 0.15)
+BEHIND_DEG = (0.0, -60.0, -75.0, -60.0)   # over its own head: jaws about 27 cm behind the base, pointing back
 
 
 class Refused(Exception):
@@ -317,6 +318,15 @@ class Session:
             raise Refused('ready pose not reachable: %s' % r.message)
         return self._done(self._run([self.pkg.Leg('ready', 'joint', q0, r.q, g, g, False)], slow=False))
 
+    def behind(self):
+        """Carry what is in the jaws over the arm's own head. Opening the jaws there is a separate command."""
+        import numpy as np
+        q0, g = self.start_pose()
+        if self.kin.tcp_position(q0)[2] < TRAVEL_Z_M:
+            raise Refused('lift to %.0f mm above the base first' % (TRAVEL_Z_M * 1e3))
+        q1 = np.append(np.radians(BEHIND_DEG), q0[4])
+        return self._done(self._run([self.pkg.Leg('behind', 'joint', q0, q1, g, g, False)], slow=False))
+
     def grip(self, opening, squeeze_deg=4.0):
         """Open to a fraction, or close (0) until the jaw stalls, then keep a bounded squeeze."""
         opening = float(opening)
@@ -364,7 +374,7 @@ class Session:
     def _done(self, res, **extra):
         return {'ok': True, **res, **extra, 'state': self.state()}
 
-    COMMANDS = {'move': ('x', 'y', 'z', 'tilt_deg', 'roll_deg', 'straight'), 'ready': (),
+    COMMANDS = {'move': ('x', 'y', 'z', 'tilt_deg', 'roll_deg', 'straight'), 'ready': (), 'behind': (),
                 'grip': ('opening', 'squeeze_deg')}
 
     def call(self, name, args):
