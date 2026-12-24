@@ -2,6 +2,14 @@
 
 _Last updated 2026-12-24. Branch `christopher/pi-perception`, based on `dev` (local commits, not pushed)._
 
+## 2026-12-24 (evaluation): offline detector comparison, ready for real labels
+`scripts/compare_detectors.py` + `so101_pickup/detector_eval.py`: trash_dataset vs TACO on the same labelled images
+(details and options: `docs/HARD_NEGATIVES.md`, "Comparing detectors offline"). Held-out split by capture session, frozen in
+`~/so101-data/eval/split.json` (created on first real run). Verified on synthetic fixtures (8 tests) and one real-container
+smoke run on 8 synthetic pictures. **No real-image results yet:** the operator is collecting; nothing trained.
+Run after labelling: `python3 scripts/compare_detectors.py --filter ~/so101-data/config/detection_filter.json` (omit
+`--filter` while that file does not exist). Physical gates still false; servo bus disabled.
+
 ## 2026-12-24 (later): live validation on the IMX708 + existing detector (no servo access, locks closed)
 **Start:** Pi `cd ~/robot-curiosity/pi-perception-wt/so101_pickup && python3 scripts/dashboard.py`;
 Windows PowerShell `ssh -N -L 8092:127.0.0.1:8092 <user>@<pi-address>`, then http://localhost:8092. Ctrl-C on the Pi stops it.

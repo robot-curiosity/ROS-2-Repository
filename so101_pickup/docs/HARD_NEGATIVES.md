@@ -61,4 +61,19 @@ Regions are NOT drawn yet: wait for the mount. Arm stays unpowered and still; no
    split by capture day so near-duplicate pictures do not leak into validation. Mix with the original training data;
    training happens off the Pi. Keep `~/so101-data/validation` separate and never train on it.
 
+## Comparing detectors offline (trash_dataset vs TACO; no training)
+`python3 scripts/compare_detectors.py` (system python3; needs Docker, not the camera; about 1.5 s per image per model).
+Same labelled images for both models (`~/cleaning-robot/models/best_ncnn_model` = trash_dataset, `~/best_ncnn_model` = TACO;
+both one class "trash", 640 px). Reports precision/recall/F1 with 95 % intervals, FP per image, FN, image-level
+confusion matrix, confidence histograms, a 0.05-1.0 threshold sweep with curves, raw vs filtered (`--filter`), results by
+scene (dashboard tag) and by category, and failure pictures. Output: `~/so101-data/eval/reports/<time>/REPORT.md`.
+- **Held-out set:** `~/so101-data/eval/split.json` assigns each capture session once (every 4th new one held out); it never
+  changes. Default is the dev set; `--set heldout --confirm-heldout` is the final check. Dashboard samples are one session
+  per day, so the first held-out session appears on the 4th capture day.
+- **Categories:** optional `~/so101-data/eval/tags.csv` with `stem,scene,category` (e.g. paper, bottle cap, arm, cables).
+- **Sample size:** groups under 30 images or 50 objects are marked INSUFFICIENT; under 100 objects in total, a warning.
+- `--preds NAME=FILE` reuses saved predictions (each report keeps `preds_<model>.json`), so re-scoring needs no Docker.
+- Pipeline verified on synthetic fixtures with exact answers (`tests/test_detector_eval.py`) and once through the real
+  container with both models on 8 synthetic pictures (2026-12-24, 12 s).
+
 Privacy: these pictures can show the room. They stay on this Pi under `~/so101-data` (git-ignored).
