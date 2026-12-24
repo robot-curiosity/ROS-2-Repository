@@ -109,6 +109,9 @@ class GuardedIO:
     def check_all(self):
         for n in self.names:
             self.check_one(n)
+            while self.hot.get(n):                        # settle a hot reading before anything moves
+                time.sleep(0.05)
+                self.check_one(n)
 
     def read_ticks(self):
         t = self.io.read_ticks()
