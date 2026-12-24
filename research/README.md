@@ -45,6 +45,11 @@ shows, per the review); SO-101 with 6 STS3215 servos that report position and
 load, gripper limited to 50 percent torque; IMU and GPS not confirmed; no lidar,
 no depth camera, no wrist camera.
 
+Measured on the Pi 5 (Dec 23, one dashboard reading): 257 ms from capture to detection result, 147 ms of it inference,
+4 detections per second. Use these in `nav_bench` and in any camera-guided grasp instead of guesses, and also test 8 per
+second. The detector gave false hits at 27, 32 and 54 percent on the arm, a circuit board and a cord, so model false
+positives near the arm. For all dimensions `docs/ROBOT_GEOMETRY.md` wins over the list above.
+
 **The camera sees the ground from 0.69 m to 2.73 m ahead, so with these numbers an
 item inside the pick zone is out of view.** Any method that needs to see the item
 while grasping is not usable on the current mounting. Test it only as a
