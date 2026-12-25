@@ -41,6 +41,12 @@ JOINTS = ('shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex',
 GRIPPER_FORCE_FRACTION = 0.5   # README: gripper limited to 50 percent torque
 BASE_FORCE = 3.35              # N m per STS3215 in the model
 TIMESTEP = 0.002
+# Solver settings, module constants so research/grasp_bench/audit.py can vary
+# them one at a time (defaults = v2 values, unchanged).
+IMPRATIO = 10.0
+CONE = mujoco.mjtCone.mjCONE_ELLIPTIC
+CONDIM = 4
+NOSLIP_ITER = 0
 # LeRobot's gripper value runs 0 (jaws closed) to 100 (fully open) over the
 # calibrated range of the jaw; here that range is the model joint range
 # -10..100 degrees. Assumption of the agent (TODO: Bryan, real calibration).
@@ -97,8 +103,9 @@ def build(ep, mount=None, contact_scale=1.0):
     timeconst = CONTACT_SOLREF[0] / contact_scale
     spec = mujoco.MjSpec.from_file(str(SCENE_XML))
     spec.option.timestep = min(TIMESTEP, timeconst / 2.0)
-    spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
-    spec.option.impratio = 10.0
+    spec.option.cone = CONE
+    spec.option.impratio = IMPRATIO
+    spec.option.noslip_iterations = NOSLIP_ITER
     arm = spec.body('base')
     arm.pos = list(mount)
     _add_hulls(spec, 'gripper', 'fixed_jaw', 'wrist_roll_follower_so101_v1')
@@ -110,10 +117,10 @@ def build(ep, mount=None, contact_scale=1.0):
         for g in spec.body(name).geoms:
             if g.group == 3:
                 g.friction = [0.0, 0.004, 0.0002]
-                g.condim = 4
+                g.condim = CONDIM
     floor = [g for g in spec.worldbody.geoms if g.name == 'floor'][0]
     floor.friction = [ep.floor_friction, 0.004, 0.0002]
-    floor.condim = 4
+    floor.condim = CONDIM
     # Shelf: 0.124 x 0.115 m, centred under the arm base.
     spec.worldbody.add_geom(
         name='shelf', type=mujoco.mjtGeom.mjGEOM_BOX,
@@ -132,7 +139,7 @@ def build(ep, mount=None, contact_scale=1.0):
     body.add_geom(name='litter_geom', type=kinds[s.kind],
                   size=list(s.size) + [0.0] * (3 - len(s.size)),
                   mass=s.mass, friction=[ep.obj_friction, 0.004, 0.0002],
-                  condim=4, rgba=[0.9, 0.2, 0.2, 1])
+                  condim=CONDIM, rgba=[0.9, 0.2, 0.2, 1])
     model = spec.compile()
     set_contacts(model, timeconst)
     return model

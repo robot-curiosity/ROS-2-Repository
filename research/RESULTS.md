@@ -78,6 +78,53 @@ gripper to the long axis helps (it needs a yaw from the detector, which today gi
 most of their episodes are not even attempted (30-300 of 1680 reached a grasp), because the IK finds no pose for the tuned approach angle at this mount; this has not been looked into further. Not fixed here (open items M1-M3): shared export format, auditing jaw hulls and gripper force, the common test set. Objects are rigid.
 Aim error matters a lot: `yaw_aligned` holds 161, 113, 53, 34 of 420 at 0, 1, 2, 3 cm.
 
+## M2: audit of grasp_bench's own physics (v2 unchanged, SIM ONLY, TUNE seeds, nothing measured)
+
+Result in two sentences: no proven error was found, so grasp_bench stays at v2 and no row was rerun. What moves the score is the
+friction-cone solver setting (`impratio`, cone type): v2's setting is already on the safe side, since a stiffer cone raises holds (`impratio` 30:
++6, `noslip` 5: +13 of 120) and a softer one wrecks them (`impratio` 1: 0 held), and a gripper limit under about 35 percent of 3.35 N m.
+
+The queue note "best scripted grasp won only 3 of 9" came from v1; on v2 the same family holds 73 of 120 lying cans and bottles at jaw friction
+0.3, 0.6 and 1.0 (111 of 120 reachable, 0.3: lowest). Command:
+`PYTHONPATH=research python3 -m grasp_bench.audit --out research/results/grasp_bench_v2_audit.csv` (variants run in several calls with `--only` and `--append`;
+per-episode rows in `..._audit_episodes.csv`). Setup: `scripted_yaw_aligned` (tuned, oracle yaw), `can_lying` and `bottle_lying`, no aim error, TUNE seeds 1000-1019,
+friction 0.3 / 0.6 / 1.0, 120 episodes per variant, the same episodes each time; ONE change per variant. "Net" = episodes gained minus lost against the baseline on the same episodes.
+Chaos floor: a 1 ms step (same contacts) gave +1 / -1, and most small changes show 1-4 flips each way, so read |net| of 5 or less as noise.
+The tuned parameters are TUNE-seed tuned, so absolute numbers are a little optimistic; the TEST rows are in the M0 section.
+
+| Rank | Variant (one change) | Held of 120 | Net |
+|---|---|---|---|
+| 1 | `impratio` 1 (MuJoCo default) | 0 | -73 |
+| 2 | pyramidal friction cone | 14 | -59 |
+| 3 | `impratio` 3 | 29 | -44 |
+| 4 | gripper torque limit 25 percent (0.84 N m) | 44 | -29 |
+| 5 | arm base 2 cm farther forward (parameters tuned at 0.267 m, so partly retuning) | 62 | -11 |
+| 6 | `noslip` 5 iterations | 86 | +13 |
+| 7 | `impratio` 30 | 79 | +6 |
+| 8 | gripper 100 = jaw 60 degrees (not 100) | 67 | -6 |
+| 9 | MuJoCo default `solimp` | 68 | -5 |
+| - | all others (stiffness x0.5 / x2, 1 ms step, no torsional friction, gripper 35-100 percent, 0 = jaw 0 deg, 100 = jaw 80 deg, servo lag 0 or 0.12 s, torque scale 1.0 or 0.7, floor friction 0.7, mass x0.5 / x2, arm base 2 cm closer, 1 cm lower / higher) | 70-75 | -3 to +2 (noise) |
+
+What this means, one cause at a time:
+
+* **Contacts and solver.** A tilted-plane check (`grasp_bench.friction_check`, `grasp_bench_v2_friction_check.csv`) shows v2's contacts do not creep
+  (0.02 mm in 2 s at 0.8 of the friction limit; slides 2.5 m at 1.2 times it), also at `impratio` 1 (0.22 mm). So the big drops at low `impratio` are not simple
+  creep: they appear when a rolling cylinder is pinched. Because raising the stiffness of the cone or adding `noslip` only raises the scores, v2 is conservative
+  here, not generous. I did NOT adopt it: no measurement or proven error says which value is right, and changing it only to raise a score is against the README rules.
+  Anyone comparing with Christopher's sim should set the cone and `impratio` equal first (open item M4).
+* **Jaw collision pieces against the real STL** (`grasp_bench.jaw_hull_check`, needs `trimesh rtree`, `grasp_bench_v2_jaw_hull_check.csv`): the 12 CoACD pieces
+  have 1.065 (fixed jaw) and 1.048 (moving jaw) times the volume of the real STL (they overlap each other, so this slightly overstates), and stick out of the real surface by
+  at most 5.0 mm and 3.9 mm (95th percentile 3.3 and 2.5 mm). The effect on a grasp was not tested: that needs hulls shrunk to the STL, not done.
+* **Gripper force.** Limit 50 percent of the model's 3.35 N m is 1.68 N m. Search-result titles of vendor pages give the STS3215 as 30 kg.cm at 12 V (about 2.9 N m) and 19 kg/cm
+  at 7.4 V (about 1.9 N m); I did not read the datasheet itself (TODO: Bryan or a later run to confirm and say which supply the robot uses). Holding is unchanged from 35 to 100 percent
+  of 3.35 N m (+/-2) and falls apart at 25 percent (-29), so a real limit of 50 percent of a 7.4 V servo (about 0.95 N m) would sit just above that edge: worth a real squeeze test.
+* **0-100 to jaw angle.** Making 100 equal 80 degrees changes nothing (+2); 60 degrees costs 6. Only the opening matters here, and the wide opening is not needed
+  for these objects. The mapping still needs the real calibration.
+* **Randomized settings** (servo lag, torque scale, floor friction, mass): no effect beyond noise on lying cans and bottles.
+* **Arm mount**: 2 cm farther forward costs 11 (tuned at 0.267); 2 cm back, 1 cm up or down, nothing. Position of the shelf matters more than its height.
+* **Not tested here**: rigid objects (a real can and bottle deform, which makes grips bigger or smaller; cannot be varied in rigid primitives), object friction range (already
+  a variable in every table), unreachable and other objects, the upright can and the flat wrapper.
+
 ## M1: shared-format export (grasp_bench v2, SIM ONLY)
 
 Result in two sentences: `grasp_bench` now writes one `curiosity.grasp_trial/1` record per episode (unreachable targets

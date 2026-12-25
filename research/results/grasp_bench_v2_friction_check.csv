@@ -1,0 +1,8 @@
+setting,slide_mm_at_0.8mu,slide_mm_at_1.2mu
+"v2 (impratio 10, no noslip)",0.02,2484.5
+impratio 30,0.01,2579.3
+impratio 100,0.0,2592.1
+impratio 10 + noslip 5,0.0,2848.2
+impratio 10 + noslip 20,0.0,2848.2
+impratio 1,0.22,2483.5
+pyramidal,0.06,2569.8
