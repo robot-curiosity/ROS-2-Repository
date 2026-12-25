@@ -86,7 +86,7 @@ full-size item it falls back to `short` (centre and short axis of the minimum-ar
 Our planner in his sim is done (`m4_his_sim.py --planner ours`, plus `his_short`; `m4_his_sim_sweep.sh`; table in RESULTS.md M4). No difference between
 planners at any friction. Decision, agent's: "ours" there = mean of the 5 mask centroids plus the oracle closing yaw (`case['yaw']` folded), with his executor unchanged.
 
-## Continue from here (next run on M4; the item stays open)
+## Left undone when M4 was closed (run 3, Dec 25; three-run rule, ticked)
 
 1. One-at-a-time ablation in OUR sim on the small set at friction 0.85 and 1.2 (jaw hulls replaced by his pad boxes, gripper
    limit 0.4 N m, success rule 30 mm / 0.5 s), to find what makes the high-friction small-box failures. Do not tune to raise a score.

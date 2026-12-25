@@ -462,13 +462,18 @@ For R5-R7 the useful lead: only lying cylinders and boxes (and probably paper ba
 with a real, deformable model) are worth tuning; upright cans and flat wrappers
 need a different tool or a different jaw geometry before any policy can score.
 
-## M4: Christopher's planner against ours (grasp_bench v2, SIM ONLY, UNFINISHED: two runs, all four planner-by-sim combinations done, three follow-ups left)
+## M4: Christopher's planner against ours (grasp_bench v2, SIM ONLY, CLOSED after three runs, all four planner-by-sim combinations done, three follow-ups NOT done)
 
 Result in two sentences: on the same 150 full-size cases and on 150 small boxes, Christopher's mask planner and our oracle-yaw
 `yaw_aligned` score the same within the intervals (full-size 54 and 60 of 150 first try at 5 mm per frame; small 75 and 76), because
 for anything wider than 38 mm his planner falls back to the short side of the minimum rectangle, which is also what the oracle does. The
 big finding is about the sims, not the planners: in our sim small boxes are lost as jaw friction goes up (112 of 150 at 0.2-0.4, 110, 82 and 43 at 0.55, 0.85 and 1.2),
 in his sim his mixed small shapes are held at 139 of 150 with friction drawn from 0.55-1.2, and I do not know why yet.
+
+* **Run 3 (Dec 25): item closed with what exists, no new simulation.** Under the three-run rule of the queue, M4 is ticked with the following NOT done, and nothing below was run or measured:
+  (1) the one-at-a-time ablation in our sim of the high-friction small-box failures (jaw hulls against his pad boxes, 0.4 N m gripper limit, his 30 mm / 0.5 s success rule), so the cause of the gap between the sims at friction 0.85 and 1.2 (82 and 43 of 150 against his 139) is still UNKNOWN;
+  (2) his other shapes (clipped, bottle proxy, taper, L, crumpled) in our sim, so whether his silhouette search helps is untested outside his own sim, where it was worth at most 3 of 150;
+  (3) full-size litter in his sim. Consequence: the planner comparison (no clear difference at any friction, in either sim) stands, but the sim-versus-sim disagreement is unexplained and should not be used to tune either sim. These three can be reopened as a new item if Bryan wants them.
 
 * **Run 2 (Dec 25): the fourth combination is done.** All four planner-by-simulator combinations now exist. Result of run 2 in two sentences: in
   HIS simulator, with his own executor, retry rule and his 150 mixed-shape cases at his camera level `offset5`, our oracle-yaw planner, his full planner and his
