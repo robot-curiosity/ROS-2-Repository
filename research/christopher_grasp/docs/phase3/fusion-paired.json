@@ -1,0 +1,52 @@
+{
+  "clean_hybrid": {
+    "wins": 3,
+    "losses": 0,
+    "p": 0.25
+  },
+  "offset5_hybrid": {
+    "wins": 2,
+    "losses": 1,
+    "p": 1.0
+  },
+  "offset5_fused": {
+    "wins": 16,
+    "losses": 2,
+    "p": 0.001312255859375
+  },
+  "offset5_vs_hybrid": {
+    "wins": 15,
+    "losses": 2,
+    "p": 0.002349853515625
+  },
+  "offset10_hybrid": {
+    "wins": 2,
+    "losses": 6,
+    "p": 0.2890625
+  },
+  "offset10_fused": {
+    "wins": 28,
+    "losses": 4,
+    "p": 1.9301194697618484e-05
+  },
+  "offset10_vs_hybrid": {
+    "wins": 31,
+    "losses": 3,
+    "p": 7.660128176212311e-07
+  },
+  "bias_hybrid": {
+    "wins": 1,
+    "losses": 1,
+    "p": 1.0
+  },
+  "bias_fused": {
+    "wins": 1,
+    "losses": 1,
+    "p": 1.0
+  },
+  "bias_vs_hybrid": {
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+  }
+}
