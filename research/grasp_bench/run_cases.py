@@ -71,9 +71,14 @@ def run_trial(job):
     from grasp_bench import run as rn
     from grasp_bench import sim as gs
     (method, case, err_m, form, frames, max_attempts, run_id, time_utc,
-     commit) = job
+     commit) = job[:9]
+    extra = job[9] if len(job) > 9 else {}      # M4: friction, parameter set
     policy, _, _ = rn.make_method(method)
+    for key, val in extra.get('set', {}).items():
+        policy.p[key] = val
     ep0 = cs.episode_from_case(case, err_m, form, frames)
+    if extra.get('friction'):                   # jaw-object friction override
+        ep0 = replace(ep0, obj_friction=float(extra['friction']))
     name = case['object']['bench_name']
     sim = gs.GraspSim(ep0, al.DEFAULT_POSES['stow'])
     floor_z = sim.rest_z
@@ -115,6 +120,15 @@ def run_trial(job):
     return rows, records
 
 
+def parse_set(text):
+    """``'open=100,z=0.02'`` -> ``{'open': 100.0, 'z': 0.02}``."""
+    out = {}
+    for item in filter(None, text.split(',')):
+        key, val = item.split('=')
+        out[key.strip()] = float(val)
+    return out
+
+
 def summarize(rows):
     """Counts and Wilson intervals (first try, with retries) per group.
 
@@ -145,7 +159,7 @@ def summarize(rows):
            'reachable': cell([k for k in keys
                               if int(trials[k][0]['reachable'])]),
            'by_object': {}}
-    for name in ob.OBJECT_NAMES:
+    for name in ob.OBJECT_NAMES + ('small_box',):
         ks = [k for k in keys if trials[k][0]['object'] == name]
         if ks:
             out['by_object'][name] = cell(ks)
@@ -182,6 +196,10 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--jsonl', default='')
     ap.add_argument('--workers', type=int, default=2)
+    ap.add_argument('--friction', type=float, default=0.0,
+                    help='jaw-object friction for every case (0 = the case)')
+    ap.add_argument('--set', default='',
+                    help='policy parameters, e.g. open=100,z=0.02')
     ap.add_argument('--limit', type=int, default=0,
                     help='first N cases only (development)')
     args = ap.parse_args(argv)
@@ -194,8 +212,9 @@ def main(argv=None):
     time_utc = datetime.datetime.now(datetime.timezone.utc).strftime(
         '%Y-%m-%dT%H:%M:%SZ')
     commit = ex.git_commit()
+    extra = {'friction': args.friction, 'set': parse_set(args.set)}
     jobs = [(args.method, c, err_m, args.err_form, args.frames,
-             args.max_attempts, run_id, time_utc, commit)
+             args.max_attempts, run_id, time_utc, commit, extra)
             for c in case_list]
     start = time.time()
     with mp.Pool(args.workers) as pool:

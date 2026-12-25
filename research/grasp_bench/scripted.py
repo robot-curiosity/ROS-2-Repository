@@ -100,7 +100,13 @@ def est_yaw(ep, sigma_deg):
 
 
 class Scripted:
-    """Open, approach along the gripper axis, close, lift. See module doc."""
+    """Open, approach along the gripper axis, close, lift. See module doc.
+
+    ``closing_deg`` (None by default) lets a subclass force the closing axis
+    (degrees from +x toward +y); ``target_xy`` is the point it aims at.
+    """
+
+    closing_deg = None
 
     def __init__(self, family, params=None):
         self.family = family
@@ -110,7 +116,13 @@ class Scripted:
         self.p.update(params or {})
 
     # --- geometry --------------------------------------------------------
+    def target_xy(self, ep):
+        """Where to aim (base_link, m): the estimate; subclasses may change."""
+        return ep.est_x, ep.est_y
+
     def _roll(self, ep, pan_deg):
+        if self.closing_deg is not None:       # a planner chose the closing axis
+            return (self.closing_deg - pan_deg + 90.0) % 180.0 - 90.0
         mode = self.p['roll']
         if mode == 'fixed0':
             return 0.0
@@ -171,7 +183,7 @@ class Scripted:
     def run(self, sim):
         """Run one grasp. Returns the policy-side facts for the CSV row."""
         ep, p = sim.ep, self.p
-        ox, oy = ep.est_x, ep.est_y
+        ox, oy = self.target_xy(ep)
         radial = np.array([ox - scene.MOUNT[0], oy])
         radial = radial / max(np.linalg.norm(radial), 1e-6)
         sweep = p['sweep']

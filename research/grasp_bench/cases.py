@@ -211,8 +211,10 @@ def episode_from_case(case, err_m, err_form, frames=FRAMES):
     o = case['object']
     nominal = ob.OBJECTS[o['bench_name']]
     scale = o['size_scale']
-    spec = replace(nominal, size=tuple(s * scale for s in nominal.size),
-                   mass=o['mass_kg'])
+    size = tuple(s * scale for s in nominal.size)
+    if 'half_size_m' in o:                     # small_box: sizes per axis
+        size = tuple(o['half_size_m'])
+    spec = replace(nominal, size=size, mass=o['mass_kg'])
     dx, dy = error_offset(case, err_m, err_form, frames)
     x, y = o['true_xy_base_link']
     mass_scale = o['mass_kg'] / (nominal.mass * scale ** 3)
@@ -245,7 +247,7 @@ def check_document(doc):
             if o['true_xyz_m'][0] != round(x - ex.MOUNT[0], 5):
                 out.append('%s: arm-frame x does not match base_link x'
                            % c['id'])
-            if c['reachable'] != c['id'].startswith('r'):
+            if c['reachable'] != c['id'].startswith(('r', 's')):
                 out.append('%s: id and reachable flag disagree' % c['id'])
         except (KeyError, TypeError) as err:
             out.append('%s: missing %s' % (c.get('id'), err))

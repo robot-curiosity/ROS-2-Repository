@@ -32,6 +32,10 @@ def make_method(name):
     if name == 'control_placed':
         from grasp_bench.positive_control import PlacedInGripper
         return PlacedInGripper(), (0,), ob.OBJECT_NAMES
+    if name.startswith('christopher_'):
+        from grasp_bench import christopher
+        return (christopher.make(name[len('christopher_'):]),
+                ob.POSITION_ERRORS_CM, ob.OBJECT_NAMES)
     if name.startswith('scripted_'):
         from grasp_bench import scripted
         family = name[len('scripted_'):]
