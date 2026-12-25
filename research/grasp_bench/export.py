@@ -42,6 +42,7 @@ OBJECT_MAP = {
     'paper_cup': ('cup', 'upright'),
     'paper_ball': ('paper_ball', 'unknown'),
     'flat_wrapper': ('wrapper', 'flat'),
+    'small_box': ('other', 'unknown'),
 }
 
 

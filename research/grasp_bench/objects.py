@@ -84,6 +84,13 @@ OBJECTS = {
         'ones bend, so this is the pessimistic rigid case'),
 }
 OBJECT_NAMES = tuple(OBJECTS)
+# M4: small litter like Christopher's boxes (18-30 x 32-44 x 18-30 mm, 5-32 g).
+# Registered AFTER OBJECT_NAMES on purpose: it is used only by the small case
+# set (``research/cases/small_150_reachable.json``), never by the 7-object
+# loops, so no v2 episode changes. Half sizes are per case (``half_size_m``).
+OBJECTS['small_box'] = ObjectSpec(
+    'small_box', 'box', (0.019, 0.012, 0.012), 0.015, False,
+    'small rigid box, long side along x; sizes drawn per case')
 
 
 @dataclass(frozen=True)

@@ -116,7 +116,7 @@ def test_object_sizes_and_types():
     assert ex.object_size_m(spec['paper_ball']) == pytest.approx([0.07] * 3)
     assert ex.object_size_m(spec['flat_wrapper']) == pytest.approx(
         [0.12, 0.08, 0.004])
-    assert set(ex.OBJECT_MAP) == set(ob.OBJECT_NAMES)
+    assert set(ex.OBJECT_MAP) == set(ob.OBJECT_NAMES) | {'small_box'}   # M4
     log = ex.load_grasp_log()
     for typ, orient in ex.OBJECT_MAP.values():
         assert typ in log.OBJECTS and orient in log.ORIENTATIONS

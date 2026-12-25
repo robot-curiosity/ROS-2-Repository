@@ -29,6 +29,8 @@
 | M3 | `scripted_yaw_aligned` (ORACLE yaw) | grasp_bench v2, common set | same | per trial 60 first try, 64 with retries of 150 (0.40 = 0.33-0.48, 0.43 = 0.35-0.51); per frame 60 and 63 (0.34-0.50); 0 mm 65 and 68 | same as R4, plus a yaw estimate the detector does not give | same |
 | M3 | `scripted_yaw_aligned_s20` (20 degree yaw error) | grasp_bench v2, common set | same | per trial 50 first try, 56 with retries of 150 (0.33 = 0.26-0.41, 0.37 = 0.30-0.45); per frame 57 and 57 (0.31-0.46); 0 mm 59 and 62 | same | same |
 | M3 | `scripted_angled`, `scripted_side`, `scripted_sweep`, `scripted_ground_push` | grasp_bench v2, common set | same | 0 to 1 of 150 in every setting (angled 10 attempted, side 0, sweep 13-14, ground_push 23-24); the one success is `ground_push` per trial | same | same |
+| M4 (unfinished) | `christopher_mask` (Christopher's mask planner picks point and closing axis from a perfect top-down mask; our tuned `yaw_aligned` motion executes) | grasp_bench v2, M3 common set + new small-box set (`research/cases/small_150_reachable.json`), run once | 150 full-size and 150 small cases, 3 attempts, 5 mm per frame (x5) | full-size 54 of 150 first try (0.29-0.44), 56 with retries; ours (oracle yaw) 60 (0.33-0.48) and 63: no clear difference. Small boxes 75 against 76 (0.42-0.58 / 0.43-0.59). SIM ONLY | a segmentation MASK (the detector gives a box), arm mount and jaw opening calibration | `bash research/m4_sweep.sh`, then `python3 -m grasp_bench.m4_table research/results` |
+| M4 | his planner in HIS simulator (his `phase3.integrated.run_path`, unchanged, mujoco 3.3.7, table level with the arm base, 18-30 mm boxes) | his `library(33401, 150)`, level `offset5` (5 mm per frame) | 150 cases, 59 of 209 proposals screened out by his IK check | 139 of 150 first try (0.87-0.96), 144 with retries (0.92-0.98): his reported numbers reproduced. Jaw and object friction 0.4: 137 / 142, 0.3: 118 / 125, 0.2: 89 / 97. His success rule (30 mm, 0.5 s), NOT the shared rule. SIM ONLY | same as his own report | `research/m4_his_sim.py` (header has the setup) |
 
 ## M3: common test set, 5 mm error in two forms, first try and retries (grasp_bench v2, SIM ONLY, held-out cases, run once)
 
@@ -459,3 +461,54 @@ rigid objects with friction 0.3-1.2 and jaw hulls larger than the real jaw.
 For R5-R7 the useful lead: only lying cylinders and boxes (and probably paper ball
 with a real, deformable model) are worth tuning; upright cans and flat wrappers
 need a different tool or a different jaw geometry before any policy can score.
+
+## M4: Christopher's planner against ours (grasp_bench v2, SIM ONLY, UNFINISHED: one run, "ours in his sim" still to do)
+
+Result in two sentences: on the same 150 full-size cases and on 150 small boxes, Christopher's mask planner and our oracle-yaw
+`yaw_aligned` score the same within the intervals (full-size 54 and 60 of 150 first try at 5 mm per frame; small 75 and 76), because
+for anything wider than 38 mm his planner falls back to the short side of the minimum rectangle, which is also what the oracle does. The
+big finding is about the sims, not the planners: in our sim small boxes are lost as jaw friction goes up (112 of 150 at 0.2-0.4, 110, 82 and 43 at 0.55, 0.85 and 1.2),
+in his sim his mixed small shapes are held at 139 of 150 with friction drawn from 0.55-1.2, and I do not know why yet.
+
+* **Unfinished:** the combination "our planner in his simulator" is not done (see `research/notes/2026-12-25-m4-planner-comparison.md`,
+  "Continue from here"); his planner in his simulator and both planners in ours are done. The item stays unchecked.
+* **What "his planner in our sim" means.** His code (`research/christopher_port/`, `planner.py` and `runtime.py` from his branch, unchanged
+  except that `MaskSession` was removed) gets a 256 x 256 binary mask on a 1 mm grid drawn from the TRUE footprint, shifted by the position estimate; the mask window is
+  centred on the estimate (his fixed window starts at x 0.107 m, our zone starts nearer). `decide()` returns the point, closing axis and width. Our motion then runs
+  (`grasp_bench/christopher.py`, `Scripted` with a forced closing axis and target): the same tuned `yaw_aligned` approach, close and lift, and the same retry rule as M3
+  (up to 3 attempts, object must be on the floor, in the zone, not tipped). His retry memory is kept (`diverse()` after an attempt that closed on nothing, stop after one that
+  did not close fully). Both planners see the same 5 detections per case (the mean for ours; the newest mask at the mean for his, which is what his `fuse` computes).
+  It is NOT his controller: his controller drives a table level with the arm base.
+* **Cases.** Full-size: the M3 150 reachable (7 objects). Small: 150 new reachable cases (seeds 4000 upward, `research/cases/small_150_reachable.json`): a rigid box 18-30 mm wide, 32-44 long,
+  18-30 high (his `world.library` sizes), 5-32 g, jaw-object friction 0.55 / 0.85 / 1.2; position, yaw, floor friction, servo lag and torque as in every v2 episode. These are his plain "box"
+  kind only. The upright can is in the full set and nobody grasps it (no pinch window).
+* **Table** (first try / with retries of 150, 5 mm per frame unless stated; "no clear difference" = Wilson intervals overlap, which they do in every row):
+
+| Set | Setting | ours, oracle yaw | his planner |
+|---|---|---|---|
+| full | 0 mm | 65 / 68 | 56 / 57 |
+| full | 5 mm per trial | 60 / 64 | 53 / 54 |
+| full | 5 mm per frame | 60 / 63 | 54 / 56 |
+| full | 5 mm per frame, open 56 (his 0.9 rad) | 39 / 44 | 34 / 34 |
+| full | friction 0.2 / 0.3 / 0.4 (open 100) | 5 / 19 / 29 | 6 / 9 / 20 |
+| small | 0 mm | 77 / 80 | 80 / 83 |
+| small | 5 mm per trial | 79 / 85 | 74 / 86 |
+| small | 5 mm per frame | 76 / 79 | 75 / 77 |
+| small | 5 mm per frame, open 56 | 73 / 78 | 76 / 82 |
+| small | friction 0.2 / 0.3 / 0.4 (open 100) | 112 / 113 / 111 | 114 / 118 / 112 |
+| small | friction 0.55 / 0.85 / 1.2 | 110 / 82 / 43 | 108 / 89 / 45 |
+
+  The tuned `open` of `yaw_aligned` is already 100, so the "open 100" rows equal the plain ones except for the friction.
+  By object, full set, 5 mm per frame (first try of 21 or 22): can_lying 13 and 13, bottle_lying 16 and 16, paper_cup 15 and 14, paper_ball 14 and 9, can_crushed 2 and 2, can_upright 0 and 0,
+  flat_wrapper 0 and 0 (ours, his). All records pass `grasp_log` (`export check`).
+* **Jaw widths** (pinch windows, our jaw hulls, fingertip 30 mm up; `research/notes/2026-12-25-m4-planner-comparison.md`): the upright can (66 mm) and the flat wrapper have no window at any opening; the paper cup
+  needs the full opening (46-68 mm); the paper ball fits at 56 or more; lying can, bottle and crushed can fit at every opening; boxes 18 mm high have none at this fingertip height. His planner only
+  proposes finger contacts 12-38 mm wide, so every full-size item uses its fall-back.
+* **His planner in his sim**, level `offset5`: 139 / 144 as he reported (first try / with retries of 150), and at jaw and object friction 0.4: 137 / 142, 0.3: 118 / 125, 0.2: 89 / 97. In his sim friction below 0.4 costs
+  a lot; above, nothing. In ours, small boxes lose from 0.55 up and full-size litter gains.
+* **Outside his window.** His runtime accepts targets x 0.14-0.33 m, |y| <= 0.095 m (arm frame) only. 48 of our 150 full-size and 61 of the 150 small cases are inside; I ignored the limit. First-try successes inside / outside: full, ours 26 of 48 and 34 of 102,
+  his 24 / 30; small, ours 34 of 61 / 42 of 89, his 34 / 41.
+* **What each needs on the real robot:** a segmentation mask or a fitted rotated box with the long axis (the detector gives a plain box), the 0-100 to jaw angle mapping, a jaw width measurement, the arm mount position. Biggest sim-to-real risk: the
+  rigid, perfectly segmented mask.
+* **Not done / caveats:** "ours in his sim"; explaining the high-friction small-box failures; his other shapes (clipped, bottle proxy, taper, L, crumpled) in our sim; full-size litter in his sim; one set of cases each, no tuning for either planner; his planner never ran on a real or noisy segmentation.
+

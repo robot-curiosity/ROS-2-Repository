@@ -2,3 +2,4 @@ numpy
 mujoco
 pyyaml
 scipy
+opencv-python-headless
