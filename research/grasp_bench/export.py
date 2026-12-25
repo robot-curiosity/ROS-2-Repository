@@ -99,7 +99,7 @@ def classify_failure(info, result, moved_limit=PUSHED_AWAY_M):
 
 def build_record(ep, name, method, info, result, *, run_id, time_utc,
                  commit, engine, command=None, est_yaw=None, params=None,
-                 gripper_final=None):
+                 gripper_final=None, attempt=1):
     """One shared-format record (a dict) for one episode.
 
     ``ep`` is an ``objects.Episode`` (after any friction override), ``info``
@@ -115,22 +115,25 @@ def build_record(ep, name, method, info, result, *, run_id, time_utc,
     true_xyz = [ep.x, ep.y, spec.rest_z]
     est_xyz = [ep.est_x, ep.est_y, spec.rest_z]
     axis = _long_axis(spec, ep.yaw)
-    err_m = ep.err_cm / 100.0
+    err_m = ep.error_m
     cmd = command or {}
     notes = ('grasp_bench v%d, jaw-object friction %.2f, floor friction '
              '%.2f, servo lag %.3f s, torque scale %.2f, mass scale %.2f. '
              'Position error is a fixed magnitude in a random direction '
-             '(sigma field = that magnitude). Failure word chosen by rule '
+             '(sigma field = that magnitude%s). Failure word chosen by rule '
              '(export.classify_failure). SIM ONLY.' % (
                  VERSION, ep.obj_friction, ep.floor_friction,
-                 ep.servo_lag_s, ep.torque_scale, ep.mass_scale))
+                 ep.servo_lag_s, ep.torque_scale, ep.mass_scale,
+                 ', per detection; the planner saw the mean of %d' % ep.frames
+                 if ep.frames > 1 else ''))
     failure = None if success else classify_failure(info, result)
     rec = {
         'schema': 'curiosity.grasp_trial/1',
         'run_id': run_id,
-        'trial_id': '%s-e%d-s%d-mu%.2f' % (name, ep.err_cm, ep.seed,
-                                           ep.obj_friction),
-        'attempt': 1,
+        'trial_id': ('%s-%s' % (name, ep.case_id) if ep.case_id else
+                     '%s-e%d-s%d-mu%.2f' % (name, ep.err_cm, ep.seed,
+                                            ep.obj_friction)),
+        'attempt': int(attempt),
         'time_utc': time_utc,
         'source': 'sim',
         'engine': engine,
@@ -150,10 +153,10 @@ def build_record(ep, name, method, info, result, *, run_id, time_utc,
         'estimate': {'xyz_m': to_arm_frame(est_xyz),
                      'yaw_rad': None if est_yaw is None
                      else round(wrap_pi(est_yaw), 5),
-                     'error_model': 'none' if ep.err_cm == 0
-                     else 'per_trial',
+                     'error_model': 'none' if err_m == 0 else ep.err_form,
                      'error_sigma_m': round(err_m, 4),
-                     'frames_averaged': None},
+                     'frames_averaged': ep.frames if err_m and
+                     ep.err_form == 'per_frame' else None},
         'command': {
             'grasp_xyz_m': to_arm_frame(cmd['xyz_world'])
             if 'xyz_world' in cmd else None,

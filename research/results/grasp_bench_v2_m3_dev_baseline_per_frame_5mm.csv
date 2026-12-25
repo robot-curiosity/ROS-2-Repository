@@ -1,0 +1,346 @@
+method,bench_version,case,reachable,object,error_mm,error_form,attempt,attempted,success,reason,lifted,floor_hard,moved_m,time_s,obj_mu,stop
+dev_baseline,2,r000,1,can_upright,5.0,per_frame,1,1,0,ok,0,0,0.1487,28.4,0.853,tipped
+dev_baseline,2,r001,1,can_lying,5.0,per_frame,1,1,0,ok,0,0,5.6737,26.0,0.359,tipped
+dev_baseline,2,r002,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0005,23.75,0.338,retry
+dev_baseline,2,r002,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0005,23.65,0.338,retry
+dev_baseline,2,r002,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0005,23.65,0.338,out_of_attempts
+dev_baseline,2,r003,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [7.7, 76.4, -4.0, 14.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1953,26.7,1.116,retry
+dev_baseline,2,r003,1,bottle_lying,5.0,per_frame,2,1,0,ok,0,0,0.4779,24.15,1.116,tipped
+dev_baseline,2,r004,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [71.9, 76.6, -4.7, 15.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0567,30.8,0.64,tipped
+dev_baseline,2,r005,1,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.95,not_attempted
+dev_baseline,2,r006,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,21.75,1.042,retry
+dev_baseline,2,r006,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,21.85,1.042,retry
+dev_baseline,2,r006,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,21.85,1.042,out_of_attempts
+dev_baseline,2,r007,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [41.0, 57.4, -0.6, 15.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.001,22.9,0.721,retry
+dev_baseline,2,r007,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [42.1, 58.0, -1.9, 16.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0013,23.05,0.721,retry
+dev_baseline,2,r007,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [41.6, 57.3, -0.2, 15.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0012,22.9,0.721,out_of_attempts
+dev_baseline,2,r008,1,can_lying,5.0,per_frame,1,1,0,ok,0,0,17.1702,24.45,0.314,tipped
+dev_baseline,2,r009,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-54.4, 73.3, 28.2, -14.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0079,29.7,0.91,retry
+dev_baseline,2,r009,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-55.5, 73.0, 26.6, -12.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0081,29.65,0.91,retry
+dev_baseline,2,r009,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-55.8, 72.5, 22.6, -8.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0074,29.8,0.91,out_of_attempts
+dev_baseline,2,r010,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [6.1, 78.0, -9.3, 18.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1341,26.6,1.123,tipped
+dev_baseline,2,r011,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [68.9, 43.5, 33.2, 10.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0025,24.4,0.487,retry
+dev_baseline,2,r011,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [69.6, 44.2, 30.8, 12.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.003,24.55,0.487,retry
+dev_baseline,2,r011,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [69.1, 44.3, 30.3, 12.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0031,24.6,0.487,out_of_attempts
+dev_baseline,2,r012,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [34.7, 82.5, -17.6, 7.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.009,29.1,0.927,tipped
+dev_baseline,2,r013,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,23.45,0.666,retry
+dev_baseline,2,r013,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,23.45,0.666,retry
+dev_baseline,2,r013,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,23.55,0.666,out_of_attempts
+dev_baseline,2,r014,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [46.4, 47.8, 19.5, 19.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0025,22.95,0.948,retry
+dev_baseline,2,r014,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [46.2, 47.3, 21.2, 18.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0026,22.95,0.948,retry
+dev_baseline,2,r014,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [46.5, 47.2, 21.3, 18.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0035,23.05,0.948,out_of_attempts
+dev_baseline,2,r015,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-14.6, 82.5, 41.6, -36.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.3861,26.85,0.738,tipped
+dev_baseline,2,r016,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0031,24.2,0.923,retry
+dev_baseline,2,r016,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.003,24.5,0.923,retry
+dev_baseline,2,r016,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0031,23.75,0.923,out_of_attempts
+dev_baseline,2,r017,1,bottle_lying,5.0,per_frame,1,1,0,ok,0,0,13.9238,32.85,0.467,tipped
+dev_baseline,2,r018,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-29.1, 83.1, -19.1, 8.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0162,28.45,0.369,retry
+dev_baseline,2,r018,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-30.5, 89.7, -39.6, 37.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0192,28.95,0.369,retry
+dev_baseline,2,r018,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-30.3, 81.7, -20.0, 25.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0621,28.45,0.369,tipped
+dev_baseline,2,r019,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-41.7, 82.1, -21.2, 26.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0245,29.5,0.706,retry
+dev_baseline,2,r019,1,paper_ball,5.0,per_frame,2,1,0,ok,0,0,0.0925,30.15,0.706,tipped
+dev_baseline,2,r020,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,22.85,0.79,retry
+dev_baseline,2,r020,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,22.85,0.79,retry
+dev_baseline,2,r020,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,22.75,0.79,out_of_attempts
+dev_baseline,2,r021,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [35.7, 59.6, -9.3, 36.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0016,22.7,0.829,retry
+dev_baseline,2,r021,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [36.9, 61.4, -13.3, 39.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0005,22.9,0.829,retry
+dev_baseline,2,r021,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [35.9, 61.1, -12.7, 38.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0011,22.75,0.829,out_of_attempts
+dev_baseline,2,r022,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [43.1, 88.1, -32.0, 16.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0636,29.95,0.857,tipped
+dev_baseline,2,r023,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-39.4, 72.5, 17.2, -2.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0098,28.65,0.887,retry
+dev_baseline,2,r023,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-39.8, 72.6, 15.1, -0.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0095,28.65,0.887,retry
+dev_baseline,2,r023,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-40.5, 73.4, 8.8, 5.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0087,28.9,0.887,out_of_attempts
+dev_baseline,2,r024,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-10.2, 85.1, -24.6, 11.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0744,27.4,0.65,tipped
+dev_baseline,2,r025,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [22.2, 41.4, 42.3, 3.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,21.3,0.738,retry
+dev_baseline,2,r025,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [23.9, 41.7, 40.6, 4.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,21.4,0.738,retry
+dev_baseline,2,r025,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [22.3, 41.9, 39.7, 5.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,21.3,0.738,out_of_attempts
+dev_baseline,2,r026,1,paper_ball,5.0,per_frame,1,1,0,ok,0,0,0.0814,29.95,0.774,tipped
+dev_baseline,2,r027,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,20.75,0.67,retry
+dev_baseline,2,r027,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,20.65,0.67,retry
+dev_baseline,2,r027,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,20.75,0.67,out_of_attempts
+dev_baseline,2,r028,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [29.8, 49.9, 14.0, 23.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.004,21.8,1.089,retry
+dev_baseline,2,r028,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [29.9, 48.3, 18.3, 20.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0038,21.75,1.089,retry
+dev_baseline,2,r028,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [29.9, 47.4, 20.7, 19.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.004,21.7,1.089,out_of_attempts
+dev_baseline,2,r029,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [16.5, 84.2, -22.3, 10.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1036,27.9,0.63,tipped
+dev_baseline,2,r030,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0013,23.1,0.379,retry
+dev_baseline,2,r030,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0013,23.1,0.379,retry
+dev_baseline,2,r030,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0013,23.15,0.379,out_of_attempts
+dev_baseline,2,r031,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [58.4, 89.3, -38.6, 36.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.2772,30.95,0.73,tipped
+dev_baseline,2,r032,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-18.4, 83.2, -24.0, 28.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.072,27.7,1.082,tipped
+dev_baseline,2,r033,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-25.8, 89.0, -34.2, 17.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0348,28.85,0.737,tipped
+dev_baseline,2,r034,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,21.85,0.475,retry
+dev_baseline,2,r034,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,21.85,0.475,retry
+dev_baseline,2,r034,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,21.85,0.475,out_of_attempts
+dev_baseline,2,r035,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [-33.2, 60.0, -10.1, 37.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0007,22.6,1.043,retry
+dev_baseline,2,r035,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [-33.5, 60.9, -12.2, 38.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0004,22.65,1.043,retry
+dev_baseline,2,r035,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [-34.1, 59.9, -10.0, 37.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0011,22.6,1.043,out_of_attempts
+dev_baseline,2,r036,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-35.3, 74.0, 30.7, -17.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0233,28.05,0.914,tipped
+dev_baseline,2,r037,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-52.3, 73.5, 28.9, -15.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0087,29.45,0.587,retry
+dev_baseline,2,r037,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-53.3, 72.7, 25.1, -10.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.008,29.55,0.587,retry
+dev_baseline,2,r037,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-54.8, 72.5, 22.6, -7.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0076,29.7,0.587,out_of_attempts
+dev_baseline,2,r038,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [40.7, 74.7, 2.3, 10.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0752,28.85,0.943,tipped
+dev_baseline,2,r039,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-35.5, 93.1, -46.9, 41.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0146,29.4,0.39,retry
+dev_baseline,2,r039,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-36.3, 85.0, -28.6, 30.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0158,29.25,0.39,retry
+dev_baseline,2,r039,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-37.4, 51.6, 9.7, 25.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0026,22.7,0.39,out_of_attempts
+dev_baseline,2,r040,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [25.9, 72.6, 15.1, -0.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1254,27.7,0.966,tipped
+dev_baseline,2,r041,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,23.15,0.495,retry
+dev_baseline,2,r041,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,23.15,0.495,retry
+dev_baseline,2,r041,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,23.25,0.495,out_of_attempts
+dev_baseline,2,r042,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [53.6, 49.5, 15.1, 22.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0011,23.55,0.813,retry
+dev_baseline,2,r042,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [54.4, 49.4, 15.4, 22.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.001,23.65,0.813,retry
+dev_baseline,2,r042,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [54.0, 49.0, 16.3, 21.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0011,23.55,0.813,out_of_attempts
+dev_baseline,2,r043,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-49.5, 81.5, -19.6, 25.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0248,29.8,1.092,tipped
+dev_baseline,2,r044,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [12.4, 73.6, 7.7, 5.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0053,26.95,0.342,retry
+dev_baseline,2,r044,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [12.2, 74.1, 5.4, 7.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0039,27.0,0.342,retry
+dev_baseline,2,r044,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [11.6, 74.6, 2.8, 9.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0027,27.0,0.342,out_of_attempts
+dev_baseline,2,r045,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-23.5, 73.3, 28.4, -14.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1204,27.1,1.081,tipped
+dev_baseline,2,r046,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [56.9, 59.1, -8.1, 36.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0031,24.2,0.929,retry
+dev_baseline,2,r046,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [56.7, 60.1, -10.3, 37.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0032,24.25,0.929,retry
+dev_baseline,2,r046,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [56.2, 61.0, -12.4, 38.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0031,24.25,0.929,left_zone
+dev_baseline,2,r047,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-56.7, 76.0, 35.1, -24.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1074,29.9,0.914,tipped
+dev_baseline,2,r048,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,24.65,1.189,retry
+dev_baseline,2,r048,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,24.65,1.189,retry
+dev_baseline,2,r048,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,24.65,1.189,out_of_attempts
+dev_baseline,2,r049,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [16.3, 48.2, 18.5, 20.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0035,20.9,0.718,retry
+dev_baseline,2,r049,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [16.2, 47.3, 20.9, 18.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0036,20.85,0.718,retry
+dev_baseline,2,r049,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [16.3, 46.2, 24.2, 16.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0035,20.8,0.718,out_of_attempts
+dev_baseline,2,r050,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-0.3, 72.7, 14.1, 0.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1545,25.3,0.864,tipped
+dev_baseline,2,r051,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [47.9, 79.2, -13.1, 21.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0072,29.75,0.433,retry
+dev_baseline,2,r051,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [48.0, 81.6, -19.9, 25.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0059,29.85,0.433,retry
+dev_baseline,2,r051,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [48.3, 83.0, -23.4, 27.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0053,30.1,0.433,out_of_attempts
+dev_baseline,2,r052,1,bottle_lying,5.0,per_frame,1,1,0,ok,0,0,12.4578,22.85,0.331,tipped
+dev_baseline,2,r053,1,paper_cup,5.0,per_frame,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.749,not_attempted
+dev_baseline,2,r054,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [29.5, 77.0, -6.1, 16.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0128,28.35,1.035,tipped
+dev_baseline,2,r055,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,20.85,0.429,retry
+dev_baseline,2,r055,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,20.95,0.429,retry
+dev_baseline,2,r055,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,20.95,0.429,out_of_attempts
+dev_baseline,2,r056,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [40.3, 61.4, -10.0, 20.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0011,23.0,0.771,retry
+dev_baseline,2,r056,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [40.5, 59.9, -6.4, 18.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0007,23.05,0.771,retry
+dev_baseline,2,r056,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [40.6, 60.0, -6.5, 18.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0008,23.05,0.771,out_of_attempts
+dev_baseline,2,r057,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [9.3, 78.0, -9.4, 18.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1237,26.9,0.756,tipped
+dev_baseline,2,r058,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-20.0, 76.5, -4.5, 15.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0073,27.75,0.737,retry
+dev_baseline,2,r058,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-19.3, 77.2, -6.9, 16.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0071,27.65,0.737,retry
+dev_baseline,2,r058,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-19.1, 78.8, -12.0, 20.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0068,27.85,0.737,out_of_attempts
+dev_baseline,2,r059,1,bottle_lying,5.0,per_frame,1,1,0,ok,0,0,11.2481,25.9,0.37,tipped
+dev_baseline,2,r060,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [21.5, 45.8, 67.3, -26.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0214,21.35,0.773,retry
+dev_baseline,2,r060,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [22.9, 54.1, 72.8, -39.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0259,21.75,0.773,left_zone
+dev_baseline,2,r061,1,paper_ball,5.0,per_frame,1,1,0,ok,0,0,16.7262,22.65,0.305,tipped
+dev_baseline,2,r062,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,25.1,1.143,retry
+dev_baseline,2,r062,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,25.05,1.143,retry
+dev_baseline,2,r062,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,25.05,1.143,out_of_attempts
+dev_baseline,2,r063,1,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.45,not_attempted
+dev_baseline,2,r064,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-40.4, 74.4, 3.7, 9.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0252,28.6,0.787,retry
+dev_baseline,2,r064,1,can_lying,5.0,per_frame,2,1,0,"arm error: arm did not reach [-44.0, 79.3, -13.3, 21.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0535,29.3,0.787,tipped
+dev_baseline,2,r065,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.004,23.2,1.128,retry
+dev_baseline,2,r065,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0039,23.5,1.128,retry
+dev_baseline,2,r065,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0036,24.05,1.128,out_of_attempts
+dev_baseline,2,r066,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-46.6, 82.3, -21.6, 26.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0624,29.85,0.771,tipped
+dev_baseline,2,r067,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [67.5, 41.5, 42.0, 3.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0021,24.4,0.478,retry
+dev_baseline,2,r067,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [67.9, 41.6, 41.4, 4.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,24.4,0.478,retry
+dev_baseline,2,r067,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [67.1, 41.7, 41.1, 4.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,24.35,0.478,out_of_attempts
+dev_baseline,2,r068,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [47.8, 83.3, -19.8, 8.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0168,29.95,1.098,tipped
+dev_baseline,2,r069,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,24.05,0.802,retry
+dev_baseline,2,r069,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,24.05,0.802,retry
+dev_baseline,2,r069,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,24.05,0.802,out_of_attempts
+dev_baseline,2,r070,1,can_upright,5.0,per_frame,1,1,0,ok,0,0,0.0873,21.15,0.472,tipped
+dev_baseline,2,r071,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-41.8, 83.4, -24.4, 28.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0421,29.35,0.978,tipped
+dev_baseline,2,r072,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-43.1, 72.4, 21.1, -6.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0106,28.75,1.047,retry
+dev_baseline,2,r072,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-45.3, 72.6, 15.4, -0.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0087,29.05,1.047,retry
+dev_baseline,2,r072,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-44.2, 72.7, 13.7, 0.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0097,29.0,1.047,out_of_attempts
+dev_baseline,2,r073,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-45.8, 75.1, 0.7, 11.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1457,29.15,1.048,tipped
+dev_baseline,2,r074,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [0.8, 44.0, 31.3, 11.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0027,19.35,1.183,retry
+dev_baseline,2,r074,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [1.1, 44.1, 31.0, 12.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0027,19.55,1.183,retry
+dev_baseline,2,r074,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [0.1, 44.8, 28.8, 13.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0027,19.2,1.183,out_of_attempts
+dev_baseline,2,r075,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [34.5, 72.4, 20.1, -5.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0449,28.25,0.765,tipped
+dev_baseline,2,r076,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,22.75,1.133,retry
+dev_baseline,2,r076,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,22.85,1.133,retry
+dev_baseline,2,r076,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,22.75,1.133,out_of_attempts
+dev_baseline,2,r077,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [52.3, 62.1, -14.8, 39.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0004,23.75,1.177,retry
+dev_baseline,2,r077,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [51.6, 61.2, -12.8, 38.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0006,23.7,1.177,retry
+dev_baseline,2,r077,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [52.6, 62.5, -15.6, 40.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0004,23.85,1.177,out_of_attempts
+dev_baseline,2,r078,1,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.957,not_attempted
+dev_baseline,2,r079,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [22.0, 73.9, 6.4, 6.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0093,27.6,0.664,retry
+dev_baseline,2,r079,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [21.1, 74.8, 1.9, 10.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0089,27.65,0.664,retry
+dev_baseline,2,r079,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [22.3, 76.6, -4.8, 15.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0084,27.85,0.664,out_of_attempts
+dev_baseline,2,r080,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-32.2, 72.6, 14.9, -0.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1537,28.0,0.668,tipped
+dev_baseline,2,r081,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-25.8, 42.7, 36.1, 8.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0037,21.55,0.478,retry
+dev_baseline,2,r081,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-27.6, 43.5, 33.3, 10.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0036,21.7,0.478,retry
+dev_baseline,2,r081,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-26.1, 43.4, 33.5, 10.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0038,21.6,0.478,out_of_attempts
+dev_baseline,2,r082,1,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.49,not_attempted
+dev_baseline,2,r083,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,21.6,0.341,retry
+dev_baseline,2,r083,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,21.75,0.341,retry
+dev_baseline,2,r083,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,21.6,0.341,out_of_attempts
+dev_baseline,2,r084,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [-17.1, 52.2, 8.0, 27.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0004,21.2,0.595,retry
+dev_baseline,2,r084,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [-17.5, 52.4, 7.7, 27.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0005,21.2,0.595,retry
+dev_baseline,2,r084,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [-16.1, 52.1, 8.4, 26.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0003,21.1,0.595,out_of_attempts
+dev_baseline,2,r085,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [53.3, 99.6, -60.3, 47.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0892,31.25,0.953,tipped
+dev_baseline,2,r086,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0038,24.55,0.986,retry
+dev_baseline,2,r086,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0041,24.45,0.986,retry
+dev_baseline,2,r086,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0036,24.4,0.986,out_of_attempts
+dev_baseline,2,r087,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [44.0, 76.2, 35.3, -24.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.2638,28.55,0.432,tipped
+dev_baseline,2,r088,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-32.9, 75.5, 34.3, -22.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0709,27.7,0.96,tipped
+dev_baseline,2,r089,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [40.6, 86.9, -29.3, 14.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0129,29.75,0.737,tipped
+dev_baseline,2,r090,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,24.45,0.932,retry
+dev_baseline,2,r090,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,24.45,0.932,retry
+dev_baseline,2,r090,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,24.45,0.932,out_of_attempts
+dev_baseline,2,r091,1,can_upright,5.0,per_frame,1,1,0,ok,0,0,0.0864,23.15,0.614,tipped
+dev_baseline,2,r092,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [30.9, 90.7, -38.3, 19.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1488,29.2,0.95,tipped
+dev_baseline,2,r093,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-67.9, 72.8, 12.9, 1.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0083,30.6,1.11,retry
+dev_baseline,2,r093,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-68.3, 73.3, 9.6, 4.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.008,30.65,1.11,retry
+dev_baseline,2,r093,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-67.2, 73.9, 6.4, 6.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0077,30.65,1.11,out_of_attempts
+dev_baseline,2,r094,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [6.1, 81.3, 40.8, -35.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0837,26.5,0.867,tipped
+dev_baseline,2,r095,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [57.2, 40.8, 47.2, -0.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0024,23.65,1.127,retry
+dev_baseline,2,r095,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [58.1, 41.0, 45.5, 0.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0024,23.65,1.127,retry
+dev_baseline,2,r095,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [57.2, 41.1, 44.2, 1.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0024,23.65,1.127,out_of_attempts
+dev_baseline,2,r096,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-32.9, 72.6, 24.1, -9.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0774,28.1,0.903,tipped
+dev_baseline,2,r097,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,24.65,0.617,retry
+dev_baseline,2,r097,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,24.65,0.617,retry
+dev_baseline,2,r097,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,24.75,0.617,out_of_attempts
+dev_baseline,2,r098,1,can_upright,5.0,per_frame,1,1,0,ok,0,0,0.0863,21.5,0.359,tipped
+dev_baseline,2,r099,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [23.8, 80.0, -15.3, 22.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1101,28.1,1.179,tipped
+dev_baseline,2,r100,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [66.1, 83.4, -24.6, 28.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0066,31.35,0.892,left_zone
+dev_baseline,2,r101,1,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.481,not_attempted
+dev_baseline,2,r102,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-42.5, 74.4, 3.7, 9.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0566,28.7,0.616,tipped
+dev_baseline,2,r103,1,paper_ball,5.0,per_frame,1,1,0,ok,0,0,20.5998,24.0,0.344,tipped
+dev_baseline,2,r104,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,21.65,0.9,retry
+dev_baseline,2,r104,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,21.75,0.9,retry
+dev_baseline,2,r104,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,21.65,0.9,out_of_attempts
+dev_baseline,2,r105,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [-35.9, 62.2, -11.7, 21.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0014,22.7,0.358,retry
+dev_baseline,2,r105,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [-35.1, 60.5, -7.8, 19.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0005,22.65,0.358,retry
+dev_baseline,2,r105,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [-34.6, 61.2, -9.4, 20.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0008,22.7,0.358,out_of_attempts
+dev_baseline,2,r106,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [24.4, 74.5, 32.1, -19.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1146,27.45,0.669,tipped
+dev_baseline,2,r107,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [36.8, 81.8, -20.3, 25.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0019,29.2,0.357,retry
+dev_baseline,2,r107,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [38.1, 82.0, -21.0, 26.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0016,29.3,0.357,retry
+dev_baseline,2,r107,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [37.7, 83.5, -24.8, 28.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0019,29.45,0.357,out_of_attempts
+dev_baseline,2,r108,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [7.4, 77.8, -8.9, 18.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.2003,26.7,0.826,tipped
+dev_baseline,2,r109,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-22.6, 40.6, 54.2, -7.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0017,21.3,0.559,retry
+dev_baseline,2,r109,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-23.0, 40.6, 52.8, -6.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0017,21.3,0.559,retry
+dev_baseline,2,r109,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-23.6, 40.6, 53.6, -7.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0017,21.3,0.559,out_of_attempts
+dev_baseline,2,r110,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-51.4, 85.8, -30.6, 31.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0744,30.45,0.897,tipped
+dev_baseline,2,r111,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,24.35,1.149,retry
+dev_baseline,2,r111,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,24.35,1.149,retry
+dev_baseline,2,r111,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,24.35,1.149,out_of_attempts
+dev_baseline,2,r112,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [-63.2, 51.9, 8.9, 26.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,24.25,0.628,retry
+dev_baseline,2,r112,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [-63.7, 51.8, 9.0, 26.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0029,24.25,0.628,retry
+dev_baseline,2,r112,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [-63.8, 51.2, 10.6, 25.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0033,24.3,0.628,out_of_attempts
+dev_baseline,2,r113,1,can_lying,5.0,per_frame,1,1,0,ok,0,0,22.8673,25.2,0.409,tipped
+dev_baseline,2,r114,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [-68.5, 73.0, 11.5, 2.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0078,30.65,0.446,retry
+dev_baseline,2,r114,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [-69.3, 73.7, 7.3, 6.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0074,30.8,0.446,retry
+dev_baseline,2,r114,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [-69.7, 74.6, 3.0, 9.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0071,30.9,0.446,out_of_attempts
+dev_baseline,2,r115,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [32.6, 82.3, -21.6, 26.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1147,28.65,0.816,tipped
+dev_baseline,2,r116,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-21.1, 84.7, -23.5, 11.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0082,28.05,1.141,retry
+dev_baseline,2,r116,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-20.1, 98.4, -57.9, 46.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0165,28.65,1.141,retry
+dev_baseline,2,r116,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-22.0, 89.3, -38.5, 36.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0647,28.35,1.141,tipped
+dev_baseline,2,r117,1,paper_ball,5.0,per_frame,1,1,0,ok,0,0,15.9409,28.35,0.569,tipped
+dev_baseline,2,r118,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,23.05,0.413,retry
+dev_baseline,2,r118,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,23.15,0.413,retry
+dev_baseline,2,r118,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,23.25,0.413,out_of_attempts
+dev_baseline,2,r119,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [46.6, 51.9, 8.8, 26.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0029,23.15,0.418,retry
+dev_baseline,2,r119,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [46.2, 50.7, 11.7, 24.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0028,23.0,0.418,retry
+dev_baseline,2,r119,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [46.5, 48.9, 16.5, 21.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.002,22.95,0.418,out_of_attempts
+dev_baseline,2,r120,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-45.5, 84.9, -24.0, 11.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0243,29.85,0.462,tipped
+dev_baseline,2,r121,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0052,22.95,0.742,retry
+dev_baseline,2,r121,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0032,23.5,0.742,retry
+dev_baseline,2,r121,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0048,23.1,0.742,left_zone
+dev_baseline,2,r122,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [27.4, 82.8, -18.5, 7.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1648,28.55,0.999,tipped
+dev_baseline,2,r123,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-34.0, 47.5, 20.4, 19.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0039,22.25,0.395,retry
+dev_baseline,2,r123,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-35.7, 48.9, 16.5, 21.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0038,22.4,0.395,retry
+dev_baseline,2,r123,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-36.0, 49.7, 14.4, 23.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0038,22.55,0.395,out_of_attempts
+dev_baseline,2,r124,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [15.8, 75.7, 34.6, -23.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0791,27.05,1.144,tipped
+dev_baseline,2,r125,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,22.5,1.058,retry
+dev_baseline,2,r125,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,22.55,1.058,retry
+dev_baseline,2,r125,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,22.35,1.058,out_of_attempts
+dev_baseline,2,r126,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [-19.7, 44.8, 28.6, 13.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0042,21.05,0.743,retry
+dev_baseline,2,r126,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [-20.3, 44.0, 31.5, 11.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0044,21.0,0.743,retry
+dev_baseline,2,r126,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [-20.2, 43.8, 32.1, 11.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0105,21.2,0.743,out_of_attempts
+dev_baseline,2,r127,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-67.5, 75.1, 0.6, 11.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0232,30.65,1.097,retry
+dev_baseline,2,r127,1,can_lying,5.0,per_frame,2,1,0,"arm error: arm did not reach [-65.3, 79.0, -12.4, 20.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.2266,30.9,1.097,tipped
+dev_baseline,2,r128,1,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0056,24.6,0.486,retry
+dev_baseline,2,r128,1,can_crushed,5.0,per_frame,2,1,0,ok,0,0,0.0055,24.55,0.486,retry
+dev_baseline,2,r128,1,can_crushed,5.0,per_frame,3,1,0,ok,0,0,0.0052,24.05,0.486,out_of_attempts
+dev_baseline,2,r129,1,bottle_lying,5.0,per_frame,1,1,0,ok,0,0,8.5096,24.3,0.604,left_zone
+dev_baseline,2,r130,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-11.2, 40.9, 46.3, 0.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0022,20.55,0.567,retry
+dev_baseline,2,r130,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-11.1, 40.9, 45.7, 0.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0023,20.55,0.567,retry
+dev_baseline,2,r130,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-12.8, 40.9, 45.9, 0.3, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0023,20.65,0.567,out_of_attempts
+dev_baseline,2,r131,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-16.6, 72.4, 21.3, -6.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0475,27.0,1.053,tipped
+dev_baseline,2,r132,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,22.75,0.831,retry
+dev_baseline,2,r132,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,22.75,0.831,retry
+dev_baseline,2,r132,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,22.75,0.831,out_of_attempts
+dev_baseline,2,r133,1,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.635,not_attempted
+dev_baseline,2,r134,1,can_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-20.2, 73.5, 29.2, -15.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1162,26.8,1.199,tipped
+dev_baseline,2,r135,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [67.3, 72.4, 20.3, -5.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0076,30.5,1.046,retry
+dev_baseline,2,r135,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [67.4, 72.6, 15.5, -1.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.007,30.5,1.046,retry
+dev_baseline,2,r135,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [67.1, 73.0, 11.5, 2.6, 0.0, 0.0] within 10.0 s; stowed",0,0,0.0066,34.45,1.046,out_of_attempts
+dev_baseline,2,r136,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-33.0, 72.4, 20.6, -5.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0281,27.95,1.147,tipped
+dev_baseline,2,r137,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-41.0, 41.4, 59.0, -13.2, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0005,22.6,0.338,retry
+dev_baseline,2,r137,1,paper_cup,5.0,per_frame,2,1,0,"arm error: arm did not reach [-41.7, 41.4, 58.9, -13.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0005,22.6,0.338,retry
+dev_baseline,2,r137,1,paper_cup,5.0,per_frame,3,1,0,"arm error: arm did not reach [-41.4, 74.8, 32.9, -20.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0684,28.3,0.338,tipped
+dev_baseline,2,r138,1,paper_ball,5.0,per_frame,1,1,0,ok,0,0,15.3176,25.05,0.339,tipped
+dev_baseline,2,r139,1,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,20.15,1.098,retry
+dev_baseline,2,r139,1,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,20.0,1.098,retry
+dev_baseline,2,r139,1,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,19.95,1.098,out_of_attempts
+dev_baseline,2,r140,1,can_upright,5.0,per_frame,1,1,0,ok,0,0,0.0941,24.35,0.558,tipped
+dev_baseline,2,r141,1,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.465,not_attempted
+dev_baseline,2,r142,1,can_crushed,5.0,per_frame,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.464,not_attempted
+dev_baseline,2,r143,1,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [22.1, 76.3, 35.5, -24.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.1347,26.9,0.599,tipped
+dev_baseline,2,r144,1,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-24.9, 80.6, -17.1, 23.7, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0538,28.0,1.064,tipped
+dev_baseline,2,r145,1,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [-22.7, 81.9, -15.8, 6.0, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0165,28.2,1.102,tipped
+dev_baseline,2,r146,1,flat_wrapper,5.0,per_frame,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.987,not_attempted
+dev_baseline,2,r147,1,can_upright,5.0,per_frame,1,1,0,"arm error: arm did not reach [46.7, 40.7, 47.8, -1.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0156,22.95,0.973,retry
+dev_baseline,2,r147,1,can_upright,5.0,per_frame,2,1,0,"arm error: arm did not reach [47.8, 40.8, 55.5, -9.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.016,22.95,0.973,retry
+dev_baseline,2,r147,1,can_upright,5.0,per_frame,3,1,0,"arm error: arm did not reach [45.7, 76.2, 35.4, -24.4, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0445,33.8,0.973,tipped
+dev_baseline,2,r148,1,can_lying,5.0,per_frame,1,1,0,ok,0,0,25.3482,22.05,0.36,left_zone
+dev_baseline,2,r149,1,can_crushed,5.0,per_frame,1,1,0,"arm error: arm did not reach [25.0, 79.6, -14.3, 21.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0072,28.25,0.754,retry
+dev_baseline,2,r149,1,can_crushed,5.0,per_frame,2,1,0,"arm error: arm did not reach [24.7, 81.3, -19.1, 24.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.007,28.35,0.754,retry
+dev_baseline,2,r149,1,can_crushed,5.0,per_frame,3,1,0,"arm error: arm did not reach [24.2, 84.9, -28.2, 30.5, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0066,28.6,0.754,out_of_attempts
+dev_baseline,2,u000,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.62 m),0,0,0.0,0.0,0.721,not_attempted
+dev_baseline,2,u001,0,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.62 m),0,0,0.0,0.0,0.314,not_attempted
+dev_baseline,2,u002,0,can_crushed,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.338,not_attempted
+dev_baseline,2,u003,0,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.64 m),0,0,0.0,0.0,1.116,not_attempted
+dev_baseline,2,u004,0,paper_cup,5.0,per_frame,1,0,0,outside pick zone (x 0.57 m),0,0,0.0,0.0,0.369,not_attempted
+dev_baseline,2,u005,0,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.57 m),0,0,0.0,0.0,0.95,not_attempted
+dev_baseline,2,u006,0,flat_wrapper,5.0,per_frame,1,0,0,outside pick zone (x 0.59 m),0,0,0.0,0.0,1.042,not_attempted
+dev_baseline,2,u007,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.62 m),0,0,0.0,0.0,0.948,not_attempted
+dev_baseline,2,u008,0,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.61 m),0,0,0.0,0.0,0.857,not_attempted
+dev_baseline,2,u009,0,can_crushed,5.0,per_frame,1,1,0,ok,0,0,0.0011,24.5,0.379,left_zone
+dev_baseline,2,u010,0,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.60 m),0,0,0.0,0.0,1.123,not_attempted
+dev_baseline,2,u011,0,paper_cup,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.738,not_attempted
+dev_baseline,2,u012,0,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [65.8, 97.3, -42.7, 2.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0293,31.95,0.927,tipped
+dev_baseline,2,u013,0,flat_wrapper,5.0,per_frame,1,0,0,outside pick zone (x 0.65 m),0,0,0.0,0.0,0.79,not_attempted
+dev_baseline,2,u014,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.68 m),0,0,0.0,0.0,0.829,not_attempted
+dev_baseline,2,u015,0,can_lying,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.63,not_attempted
+dev_baseline,2,u016,0,can_crushed,5.0,per_frame,1,0,0,outside pick zone (x 0.59 m),0,0,0.0,0.0,0.342,not_attempted
+dev_baseline,2,u017,0,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.68 m),0,0,0.0,0.0,0.467,not_attempted
+dev_baseline,2,u018,0,paper_cup,5.0,per_frame,1,0,0,outside pick zone (x 0.63 m),0,0,0.0,0.0,0.929,not_attempted
+dev_baseline,2,u019,0,paper_ball,5.0,per_frame,1,1,0,"arm error: arm did not reach [53.6, 96.7, -41.3, 1.8, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0339,31.15,0.774,tipped
+dev_baseline,2,u020,0,flat_wrapper,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.67,not_attempted
+dev_baseline,2,u021,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.63 m),0,0,0.0,0.0,1.089,not_attempted
+dev_baseline,2,u022,0,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.68 m),0,0,0.0,0.0,0.864,not_attempted
+dev_baseline,2,u023,0,can_crushed,5.0,per_frame,1,0,0,outside pick zone (x 0.62 m),0,0,0.0,0.0,0.433,not_attempted
+dev_baseline,2,u024,0,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.63 m),0,0,0.0,0.0,0.65,not_attempted
+dev_baseline,2,u025,0,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-40.3, 97.3, -42.7, 2.6, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0139,29.95,1.127,left_zone
+dev_baseline,2,u026,0,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.56 m),0,0,0.0,0.0,0.737,not_attempted
+dev_baseline,2,u027,0,flat_wrapper,5.0,per_frame,1,0,0,outside pick zone (x 0.68 m),0,0,0.0,0.0,0.475,not_attempted
+dev_baseline,2,u028,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.62 m),0,0,0.0,0.0,1.043,not_attempted
+dev_baseline,2,u029,0,can_lying,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.756,not_attempted
+dev_baseline,2,u030,0,can_crushed,5.0,per_frame,1,0,0,outside pick zone (x 0.66 m),0,0,0.0,0.0,1.047,not_attempted
+dev_baseline,2,u031,0,bottle_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.73,not_attempted
+dev_baseline,2,u032,0,paper_cup,5.0,per_frame,1,1,0,"arm error: arm did not reach [-75.5, 92.4, -42.1, 21.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0132,32.15,0.559,left_zone
+dev_baseline,2,u033,0,paper_ball,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,1.035,not_attempted
+dev_baseline,2,u034,0,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,23.85,1.133,retry
+dev_baseline,2,u034,0,flat_wrapper,5.0,per_frame,2,1,0,ok,0,0,0.0,23.95,1.133,retry
+dev_baseline,2,u034,0,flat_wrapper,5.0,per_frame,3,1,0,ok,0,0,0.0,23.85,1.133,out_of_attempts
+dev_baseline,2,u035,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.65 m),0,0,0.0,0.0,0.718,not_attempted
+dev_baseline,2,u036,0,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.60 m),0,0,0.0,0.0,0.95,not_attempted
+dev_baseline,2,u037,0,can_crushed,5.0,per_frame,1,0,0,outside pick zone (x 0.56 m),0,0,0.0,0.0,0.664,not_attempted
+dev_baseline,2,u038,0,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-30.8, 94.7, -36.5, -1.1, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0165,29.45,1.081,tipped
+dev_baseline,2,u039,0,paper_cup,5.0,per_frame,1,0,0,outside pick zone (x 0.60 m),0,0,0.0,0.0,1.141,not_attempted
+dev_baseline,2,u040,0,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.60 m),0,0,0.0,0.0,0.305,not_attempted
+dev_baseline,2,u041,0,flat_wrapper,5.0,per_frame,1,0,0,outside pick zone (x 0.67 m),0,0,0.0,0.0,0.765,not_attempted
+dev_baseline,2,u042,0,can_upright,5.0,per_frame,1,0,0,outside pick zone (x 0.68 m),0,0,0.0,0.0,0.771,not_attempted
+dev_baseline,2,u043,0,can_lying,5.0,per_frame,1,0,0,outside pick zone (x 0.65 m),0,0,0.0,0.0,0.669,not_attempted
+dev_baseline,2,u044,0,can_crushed,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.986,not_attempted
+dev_baseline,2,u045,0,bottle_lying,5.0,per_frame,1,1,0,"arm error: arm did not reach [-46.8, 96.8, -41.6, 1.9, 0.0, 50.0] within 10.0 s; stowed",0,0,0.0509,30.75,0.331,tipped
+dev_baseline,2,u046,0,paper_cup,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.567,not_attempted
+dev_baseline,2,u047,0,paper_ball,5.0,per_frame,1,0,0,outside pick zone (x 0.65 m),0,0,0.0,0.0,1.098,not_attempted
+dev_baseline,2,u048,0,flat_wrapper,5.0,per_frame,1,1,0,ok,0,0,0.0,26.85,0.617,left_zone
+dev_baseline,2,u049,0,can_upright,5.0,per_frame,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.45,not_attempted

@@ -74,7 +74,7 @@ def run_one(job):
 
 
 def make_record(method, policy, name, ep, sim, info, result, run_id,
-                time_utc, commit):
+                time_utc, commit, attempt=1):
     """The shared-format record (dict) of one episode (grasp_log schema)."""
     from grasp_bench import ik
     from grasp_bench import scripted
@@ -93,7 +93,7 @@ def make_record(method, policy, name, ep, sim, info, result, run_id,
             mujoco.__version__, VERSION),
         command=command, est_yaw=est_yaw,
         params=dict(params) if params is not None else None,
-        gripper_final=round(sim.read()[-1], 2))
+        gripper_final=round(sim.read()[-1], 2), attempt=attempt)
 
 
 def main(argv=None):

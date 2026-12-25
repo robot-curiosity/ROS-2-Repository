@@ -149,3 +149,19 @@ How the bench maps onto the format (the agent's choices):
   servo lag, torque scale and mass scale of the episode.
 * **One attempt per trial** (`attempt` 1): the bench has no retries yet.
   `trial_id` is `<object>-e<err cm>-s<seed>-mu<jaw friction>`.
+
+## Common test set, error forms and retries (M3)
+
+    PYTHONPATH=research python3 -m grasp_bench.cases make research/cases      # needs MuJoCo (reach test)
+    PYTHONPATH=research python3 -m grasp_bench.cases check research/cases/*.json
+    PYTHONPATH=research python3 -m grasp_bench.run_cases --method scripted_yaw_aligned \
+        --cases research/cases/common_200_full.json --err-mm 5 --err-form per_frame --out /tmp/x.csv --jsonl /tmp/x.jsonl.gz
+    bash research/m3_sweep.sh && PYTHONPATH=research python3 -m grasp_bench.m3_table research/results
+
+`cases.py` writes and loads the two case files (schema `curiosity.grasp_cases/1`, read the module docstring: it is the
+description another simulator needs). `run_cases.py` runs a method on a case file with up to 3 attempts per trial
+(rules in its docstring) and writes one CSV row and one shared-format record per attempt (`attempt` 1-3, `trial_id`
+`<object>-<case id>`). The error size and form are settings: `per_trial` (one offset) or `per_frame` (mean of 5 offsets). In
+the records `error_model` is `per_trial` / `per_frame` / `none`, `error_sigma_m` the magnitude of one offset,
+`frames_averaged` 5 for `per_frame`. v2 episodes keep their one-offset form and are unchanged (checked on 168 episodes of
+`scripted_yaw_aligned`). `GraspSim.begin_attempt` and `object_state` support the retries.

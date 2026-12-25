@@ -57,9 +57,45 @@ class GraspSim:
         self._steps(int(SETTLE_S / self.dt))
         self.rest_z = float(d.qpos[self.obj_adr + 2])
         self.rest_xy = d.qpos[self.obj_adr:self.obj_adr + 2].copy()
+        self._quat0 = d.qpos[self.obj_adr + 3:self.obj_adr + 7].copy()
         self.floor_contacts = 0
         self.floor_force_max = 0.0
         self.t0 = d.time
+
+    # retries (M3) ---------------------------------------------------------
+    def begin_attempt(self, ep):
+        """Start a new attempt on the object where it lies now.
+
+        ``ep`` is the episode the policy will read (new estimate); the counters
+        of the last attempt are cleared and the rise is measured from the
+        object's current height.
+        """
+        self.ep = ep
+        self.max_rise = 0.0
+        self.floor_contacts = 0
+        self.floor_force_max = 0.0
+        self.rest_z = self.object_z()
+        self.rest_xy = self.object_pos()[:2].copy()
+        self.t0 = self.data.time
+
+    def object_state(self):
+        """(x, y, z, tilt_cos, yaw_change) of the object now.
+
+        ``tilt_cos`` is 1 when it has the posture it started with (any yaw),
+        less when it tipped; ``yaw_change`` is the turn about the vertical axis
+        since the start (rad). Only meaningful while the posture is kept.
+        """
+        a = self.obj_adr
+        pos = self.data.qpos[a:a + 3]
+        quat = self.data.qpos[a + 3:a + 7]
+        rot = np.zeros(9)
+        mujoco.mju_quat2Mat(rot, quat)
+        rot = rot.reshape(3, 3)
+        rot0 = np.zeros(9)
+        mujoco.mju_quat2Mat(rot0, self._quat0)
+        rel = rot @ rot0.reshape(3, 3).T
+        return (float(pos[0]), float(pos[1]), float(pos[2]),
+                float(rel[2, 2]), math.atan2(rel[1, 0], rel[0, 0]))
 
     # direct state setting (positive control only) -------------------------
     def set_arm(self, pose_deg):

@@ -24,6 +24,70 @@
 | R4 | `scripted_side` (approach 45 degrees, wrist rolled 90 degrees) | grasp_bench v2 | 1680 episodes (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), 30 attempted | 1 of 1680 = 0.001 (0.000-0.003). SIM ONLY | arm mount (CAD 0.267 m, not measured), calibrated joint and gripper mapping, jaw friction, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_side --seeds test --friction 0.3,0.6,1.0 --out research/results/grasp_bench_v2_scripted_side_test.csv` |
 | R4 | `scripted_sweep` (open jaws dragged 5 cm toward the base, then close) | grasp_bench v2 | 1680 episodes (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), 162 attempted | 0 of 1680 = 0.000 (0.000-0.002). SIM ONLY | arm mount (CAD 0.267 m, not measured), calibrated joint and gripper mapping, jaw friction, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_sweep --seeds test --friction 0.3,0.6,1.0 --out research/results/grasp_bench_v2_scripted_sweep_test.csv` |
 | R4 | `scripted_ground_push` (fixed finger dragged along the floor 3 cm, then close) | grasp_bench v2 | 1680 episodes (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), 300 attempted | 1 of 1680 = 0.001 (0.000-0.003); 57 hard floor contacts. SIM ONLY | arm mount (CAD 0.267 m, not measured), calibrated joint and gripper mapping, jaw friction, yaw from the detector (only `yaw_aligned*`) | `PYTHONPATH=research python3 -m grasp_bench.run --method scripted_ground_push --seeds test --friction 0.3,0.6,1.0 --out research/results/grasp_bench_v2_scripted_ground_push_test.csv` |
+| M3 | `dev_baseline` (dev waypoints, dev commit 8c10a67) | grasp_bench v2, common set (`research/cases/`) | 150 reachable cases (200 with 50 unreachable), 3 attempts per trial, 5 mm error, per trial and per frame (5 frames) | 0 of 150 first try and with retries in both forms (0.000-0.025); 140-142 of 150 attempted | none on the robot; Pi 5 only plans waypoints | `bash research/m3_sweep.sh`, then `python3 -m grasp_bench.m3_table research/results` |
+| M3 | `scripted_top_down` | grasp_bench v2, common set | same | per trial 36 first try, 41 with retries of 150 (0.24 = 0.18-0.31, 0.27 = 0.21-0.35); per frame 40 and 40 (0.27 = 0.20-0.34); 0 mm 43 and 44 | same as R4 | same |
+| M3 | `scripted_yaw_aligned` (ORACLE yaw) | grasp_bench v2, common set | same | per trial 60 first try, 64 with retries of 150 (0.40 = 0.33-0.48, 0.43 = 0.35-0.51); per frame 60 and 63 (0.34-0.50); 0 mm 65 and 68 | same as R4, plus a yaw estimate the detector does not give | same |
+| M3 | `scripted_yaw_aligned_s20` (20 degree yaw error) | grasp_bench v2, common set | same | per trial 50 first try, 56 with retries of 150 (0.33 = 0.26-0.41, 0.37 = 0.30-0.45); per frame 57 and 57 (0.31-0.46); 0 mm 59 and 62 | same | same |
+| M3 | `scripted_angled`, `scripted_side`, `scripted_sweep`, `scripted_ground_push` | grasp_bench v2, common set | same | 0 to 1 of 150 in every setting (angled 10 attempted, side 0, sweep 13-14, ground_push 23-24); the one success is `ground_push` per trial | same | same |
+
+## M3: common test set, 5 mm error in two forms, first try and retries (grasp_bench v2, SIM ONLY, held-out cases, run once)
+
+Result in two sentences: on 150 reachable cases at 5 mm error, the best scripted grasp (`yaw_aligned`, oracle yaw) lifts and holds
+60 of 150 on the first try (0.33-0.48) and 63-64 with up to two retries, and dev's waypoints still score 0 of 150. Position
+error of 5 mm does not clearly hurt (65 of 150 at 0 mm), per trial and per frame (mean of 5) look the same, and retries add only
+3 to 6 trials, so all of these differences are inside the intervals.
+
+* **Cases.** `research/cases/common_150_reachable.json` (150 cases) and `common_200_full.json` (the same 150 plus 50 that fail
+  the reach test). Seeds 3000 upward, not used for tuning (TUNE 1000-1019) or earlier TEST rows (2000-2019). Every case holds
+  object, size scale, mass, friction (jaw-object), floor friction, servo lag, torque scale, true pose in the arm base frame
+  (and in base_link) and the random error directions; the error size and form are run settings. Loader and checker are
+  plain Python (`grasp_bench/cases.py`), schema `curiosity.grasp_cases/1`, so another simulator can read the file.
+* **Reach test (the agent's rule, method independent).** A case is reachable when `ik.solve` finds a gripper frame 3 cm above the
+  floor over the TRUE position at one of the approach pitches 90, 75, 60, 45 degrees. The 150 are drawn like every v2 episode
+  (pick zone, |y| up to 0.20 m) and kept when they pass. The 50 unreachable cases are drawn from a wider area (x 0.35-0.68 m,
+  |y| up to 0.30 m) and must fail the same test; 4 of them were still attempted by `yaw_aligned` and by `top_down` and 3 of
+  those 4 succeeded in each (per trial), so the test is a little too strict. It says nothing about whether a method can grasp
+  in general: only 10, 0, 13 and 23 of the 150 reachable cases were attempted by
+  `angled`, `side`, `sweep` and `ground_push`, because their own approach poses have no IK solution.
+* **Mix.** The 7 objects take turns: 21 or 22 reachable cases per object (150 in all), 7 or 8 unreachable ones per object.
+* **Error forms (the agent's choice, one magnitude).** `per_trial`: one estimate off by 5 mm in a random direction (as the 0-3
+  cm levels of v2). `per_frame`: 5 detections, each off by 5 mm in its own direction, the planner gets their mean (so
+  the size of the error is 5/sqrt(5) = 2.2 mm RMS; a test checks it). Exported as `error_model` `per_trial` or `per_frame`,
+  `error_sigma_m` 0.005, `frames_averaged` 5. This answers Christopher's open question in `docs/SIM_MATCHING.md`
+  ("per frame or per trial?") only for our sim: both are run. The oracle yaw error of `yaw_aligned_s20` is drawn once
+  per case and is the same on every attempt.
+* **Retries.** Up to 3 attempts per trial on the same simulation, nothing is reset: the arm stays where it ended, the object
+  lies where it ended up. The planner gets a new estimate of where the object lies now (new error draw, same size and form).
+  A retry happens only if the first attempt was made, the object is on the floor (within 2 cm of its resting height), inside the
+  pick zone and has not tipped (more than about 14 degrees). `First try` is attempt 1 only and is the same number a one-attempt run
+  gives (tested). Records have `attempt` 1-3 (`export check` reads them; all valid).
+* **Table** (reachable 150: successes first try / with retries; 0 mm is the same cases with no error, for context):
+
+| Method | 0 mm | 5 mm per trial | 5 mm per frame (x5) |
+|---|---|---|---|
+| dev_baseline | 0 / 0 | 0 / 0 | 0 / 0 |
+| scripted_top_down | 43 / 44 | 36 / 41 | 40 / 40 |
+| scripted_yaw_aligned (oracle yaw) | 65 / 68 | 60 / 64 | 60 / 63 |
+| scripted_yaw_aligned_s20 | 59 / 62 | 50 / 56 | 57 / 57 |
+| angled, side, sweep, ground_push | 0 / 0 | 0 to 1 / 0 to 1 | 0 / 0 |
+
+  Full table with Wilson intervals, the full 200 and mean simulated seconds per trial:
+  `research/results/grasp_bench_v2_m3_summary.csv` (printed by `m3_table`).
+* **What the numbers say.** (1) Only `top_down` and `yaw_aligned` grasp anything; knowing the yaw is worth 20 to 24 trials of 150 over
+  `top_down` (per trial 0.33-0.48 against 0.18-0.31, no overlap; per frame 0.33-0.48 against 0.20-0.34, they just touch). The
+  yaw here is the oracle's; the 20 degree error version sits between the two. (2) 5 mm error costs 5 to 9 trials of
+  150 for those methods but every pair of intervals overlaps, so there is no clear difference. (3) Per trial against per frame: no clear
+  difference at 5 mm. (4) Retries: +3 to +6 of 150, no clear gain at this size; of the 200 trials of `yaw_aligned` (per trial) 35 ended because the object tipped, 32 ran out of attempts, 8 because the object was no longer on the floor and 2 because
+  it left the zone. `can_upright` and `flat_wrapper` scored 0 for every method (no pinch window from above, as in R4).
+  (5) The mean simulated time per trial, retries included, is 19-22 s for the two best methods (summary CSV).
+* **Not done / caveats.** The retry rule is a simple one, not a recovery policy (that is R6); an object that tips is given up.
+  Success on the common set is not comparable with the v2 rows (reachable cases only, friction drawn 0.3-1.2 per case, 5 mm instead
+  of 0-3 cm); do not mix them. No CMA-ES or any retuning was done; scripted parameters are the R4/M0 ones tuned on TUNE seeds.
+  The common set has not been run in Christopher's sim yet (M4), so this file is only a proposal for the shared set. Jaw
+  friction is the case's own value (0.3-1.2), not a swept variable here.
+* Reproduce: `PYTHONPATH=research:src/trash_vision python3 -m grasp_bench.cases make research/cases`; `bash research/m3_sweep.sh`
+  (about 15 minutes on 2 cores); `PYTHONPATH=research:src/trash_vision python3 -m grasp_bench.m3_table research/results`.
+  Records: `research/results/grasp_log/m3_<method>_<setting>.jsonl.gz`.
 
 ## M0: contacts and geometry fixed, every row rerun (v2, SIM ONLY)
 
