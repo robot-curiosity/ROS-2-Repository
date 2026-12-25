@@ -50,4 +50,6 @@ class DevBaseline:
             clock=sim.clock, sleep=sim.sleep)
         held = al.grasp_held(sim.read()[-1], GRIPPER_CLOSED, GRASP_MIN_GAP)
         return {'attempted': 1, 'reason': 'ok' if ok else message,
-                'dev_says_held': int(held)}
+                'dev_says_held': int(held),
+                'grasp_q': [float(v) for v in poses['grasp'][:5]],
+                'grip_open': float(poses['grasp'][5])}

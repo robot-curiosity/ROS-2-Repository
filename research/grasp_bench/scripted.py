@@ -216,4 +216,5 @@ class Scripted:
         self._move(sim, list(q_lift) + [0.0], grip=0.0)
         sim.sleep(SETTLE_S)
         return {'attempted': 1, 'reason': 'ok', 'close_s': round(sim.clock() - t0, 2),
-                'dev_says_held': ''}
+                'dev_says_held': '', 'grasp_q': [float(v) for v in q_end],
+                'grip_open': p['open']}
