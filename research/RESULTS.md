@@ -78,6 +78,30 @@ gripper to the long axis helps (it needs a yaw from the detector, which today gi
 most of their episodes are not even attempted (30-300 of 1680 reached a grasp), because the IK finds no pose for the tuned approach angle at this mount; this has not been looked into further. Not fixed here (open items M1-M3): shared export format, auditing jaw hulls and gripper force, the common test set. Objects are rigid.
 Aim error matters a lot: `yaw_aligned` holds 161, 113, 53, 34 of 420 at 0, 1, 2, 3 cm.
 
+## M1: shared-format export (grasp_bench v2, SIM ONLY)
+
+Result in two sentences: `grasp_bench` now writes one `curiosity.grasp_trial/1` record per episode (unreachable targets
+included, `attempted: false`), every record passes `grasp_log.dumps`, and rerunning all nine v2 TEST rows with `--jsonl`
+reproduced the committed CSVs column for column, so every total is unchanged (dev_baseline 0 of 1680, top_down 207,
+yaw_aligned 361, yaw_aligned_s20 299, angled 1, side 1, ground_push 1, sweep 0, control_placed 37 of 420). The R2 and R4
+rows in the M0 table can therefore be regenerated from the records alone (`grasp_bench.export row FILE`): successes, attempted
+counts, Wilson intervals, the split by jaw friction and by position error all match the table above. No score changed and
+the benchmark version stays 2.
+
+* Records: `research/results/grasp_log/grasp_bench_v2_<method>_test.jsonl.gz` (9 files, 576 KB in total, 13 860 lines). Check with
+  `PYTHONPATH=research python3 -m grasp_bench.export check research/results/grasp_log/*.gz` (all valid, 0 problems);
+  compare with the CSV (`export compare CSV FILE`, also one episode at a time).
+* Field mapping, frame (arm base frame = world minus the mount 0.267 / 0 / 0.2005, floor at z -0.2005 m), failure words and
+  what is null (load, temperature, `hold_s` on failures, `frames_averaged`, `estimate.yaw_rad` except `yaw_aligned*`):
+  `research/grasp_bench/README.md`, section "Shared-format records". Choices are the agent's.
+* Failure words on the dev baseline (1680 records), by the rule in `export.classify_failure`: missed 873, pushed_away 653,
+  outside_zone 129, unreachable 18, slipped 7. These words are derived from bench measurements, not observed; they will change if
+  the rule thresholds change (5 cm push, 5 N floor force).
+* Reproduce: `PYTHONPATH=research python3 -m grasp_bench.run --method <method> --seeds test --friction 0.3,0.6,1.0 --out /tmp/x.csv --jsonl research/results/grasp_log/grasp_bench_v2_<method>_test.jsonl.gz` (same flags as the M0 rows; `control_placed` as well).
+* Not done here: the same export for `nav_bench`/`camera_gap` (not grasps); retries (`attempt` 2+, the bench has none); a
+  per-sample CSV (`files.samples` is null). For M3 the record's `estimate.error_model` already separates `none` and `per_trial`;
+  `per_frame` needs a new error model in the bench.
+
 ## R2: grasp_bench baseline (V1, WRONG GEOMETRY, DO NOT CITE; v2 in the M0 section) (SIM ONLY, TEST seeds, run once)
 
 Result in two sentences: with dev's current waypoints, mount and gripper

@@ -108,3 +108,44 @@ benchmark is wrong, fix it, bump `VERSION` and rerun every row.
 
 Methods: `scripted_{top_down,angled,side,yaw_aligned,yaw_aligned_s20,sweep,ground_push}`.
 Needs `scipy` (IK). Details and results: RESULTS.md, section R4.
+
+## Shared-format records (M1)
+
+`run --jsonl FILE` also writes one `curiosity.grasp_trial/1` line per episode
+(`docs/GRASP_LOG_FORMAT.md`; `.gz` is compressed), through `grasp_log.dumps`, so
+an invalid record stops the run. Code: `export.py`.
+
+    PYTHONPATH=research python3 -m grasp_bench.run --method scripted_top_down --seeds test \
+        --friction 0.3,0.6,1.0 --out /tmp/x.csv --jsonl research/results/grasp_log/x.jsonl.gz
+    PYTHONPATH=research python3 -m grasp_bench.export check research/results/grasp_log/*.jsonl.gz
+    PYTHONPATH=research python3 -m grasp_bench.export compare /tmp/x.csv research/results/grasp_log/x.jsonl.gz
+
+How the bench maps onto the format (the agent's choices):
+
+* **Frame.** Arm base frame = world minus the mount (0.267, 0, 0.2005), no
+  rotation, so the floor is at z = -0.2005 m and `setup.arm_base_height_m` is
+  0.2005 (CAD, not measured). The pan axis offset of the real arm (0.0388 m) is
+  already inside the model, so nothing is added.
+* **Estimate.** The bench draws a FIXED error magnitude (0, 1, 2, 3 cm) in a
+  random direction, so `error_model` is `per_trial` (`none` at 0 cm) and
+  `error_sigma_m` holds that magnitude. `frames_averaged` is null. The
+  estimate's z is the true z (the error is horizontal). `estimate.yaw_rad` is
+  filled only for `yaw_aligned*` (the oracle yaw plus its error), null otherwise.
+* **Command.** `grasp_xyz_m`, `pitch_deg` (negative = below horizontal, -90 =
+  straight down) and `roll_deg` come from the policy's grasp waypoint through
+  forward kinematics (`dev_baseline`: dev's `grasp` pose); null for
+  `control_placed`, which places the object by hand.
+* **Objects.** can_upright -> can/upright, can_lying -> can/lying,
+  can_crushed -> can_crushed/flat, bottle_lying -> bottle/lying, paper_cup ->
+  cup/upright, paper_ball -> paper_ball/unknown, flat_wrapper -> wrapper/flat.
+  `true_yaw_rad` is the long side (null for round shapes).
+* **Result.** Not attempted (no IK, outside zone) is kept with
+  `attempted: false`, `failure` `unreachable` or `outside_zone`. Failure words
+  are chosen by rule (`export.classify_failure`): lifted 10 cm then lost =
+  `slipped`; floor contact over 5 N = `collision`; object moved over 5 cm and
+  never lifted = `pushed_away`; else `missed`. `hold_s` is 2.0 for a success and
+  null otherwise (the bench only checks once, after the 2 s hold). Load and
+  temperature are null (not simulated). `notes` carries jaw and floor friction,
+  servo lag, torque scale and mass scale of the episode.
+* **One attempt per trial** (`attempt` 1): the bench has no retries yet.
+  `trial_id` is `<object>-e<err cm>-s<seed>-mu<jaw friction>`.
