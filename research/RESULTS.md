@@ -462,7 +462,7 @@ For R5-R7 the useful lead: only lying cylinders and boxes (and probably paper ba
 with a real, deformable model) are worth tuning; upright cans and flat wrappers
 need a different tool or a different jaw geometry before any policy can score.
 
-## M4: Christopher's planner against ours (grasp_bench v2, SIM ONLY, UNFINISHED: one run, "ours in his sim" still to do)
+## M4: Christopher's planner against ours (grasp_bench v2, SIM ONLY, UNFINISHED: two runs, all four planner-by-sim combinations done, three follow-ups left)
 
 Result in two sentences: on the same 150 full-size cases and on 150 small boxes, Christopher's mask planner and our oracle-yaw
 `yaw_aligned` score the same within the intervals (full-size 54 and 60 of 150 first try at 5 mm per frame; small 75 and 76), because
@@ -470,8 +470,33 @@ for anything wider than 38 mm his planner falls back to the short side of the mi
 big finding is about the sims, not the planners: in our sim small boxes are lost as jaw friction goes up (112 of 150 at 0.2-0.4, 110, 82 and 43 at 0.55, 0.85 and 1.2),
 in his sim his mixed small shapes are held at 139 of 150 with friction drawn from 0.55-1.2, and I do not know why yet.
 
-* **Unfinished:** the combination "our planner in his simulator" is not done (see `research/notes/2026-12-25-m4-planner-comparison.md`,
-  "Continue from here"); his planner in his simulator and both planners in ours are done. The item stays unchecked.
+* **Run 2 (Dec 25): the fourth combination is done.** All four planner-by-simulator combinations now exist. Result of run 2 in two sentences: in
+  HIS simulator, with his own executor, retry rule and his 150 mixed-shape cases at his camera level `offset5`, our oracle-yaw planner, his full planner and his
+  planner without the silhouette search all score the same (friction as he drew it: 137, 139 and 136 of 150 first try); the same holds at friction 0.2, 0.3 and 0.4.
+  So no planner wins in either simulator; what separates the results is the simulator, not the planner.
+* **"Our planner in his sim" means** (`research/m4_his_sim.py --planner ours`): his `run_path`, his `attempt` controller, his retry rule, his mask camera and his
+  success rule are unchanged; only `decide()` is replaced. Ours = the mean of the 5 mask centroids (his noise draws) as the point and the ORACLE closing yaw (the object's own
+  short axis, `case['yaw']` folded to -90..90 degrees; checked on his first 8 cases: his `short` plan gives the same angle within 1.5 degrees on box, bottle, taper, elbow and clipped, and 5 degrees on the crumple shape) with no shape search and no
+  memory (a retry repeats the grasp from a fresh burst). `--planner his_short` = his `fuse` of the plain minimum-rectangle plan (his planner without the silhouette search). Rerunning
+  `--planner his` reproduced his earlier rows exactly (139/144, 89/97, 118/125, 137/142).
+* **Table, his sim, 150 of his cases (first try / with retries; Wilson 95 percent interval of the first try; SIM ONLY, his success rule: 30 mm rise, both pads, 0.5 s):**
+
+| Friction (jaws and object) | his planner | his, no silhouette search | ours, oracle yaw |
+|---|---|---|---|
+| as drawn (0.55 / 0.85 / 1.2) | 139 / 144 (0.87-0.96) | 136 / 143 (0.85-0.94) | 137 / 138 (0.86-0.95) |
+| 0.4 | 137 / 142 (0.86-0.95) | 135 / 140 (0.84-0.94) | 132 / 137 (0.82-0.92) |
+| 0.3 | 118 / 125 (0.71-0.84) | 117 / 123 (0.71-0.84) | 116 / 123 (0.70-0.83) |
+| 0.2 | 89 / 97 (0.51-0.67) | 90 / 102 (0.52-0.67) | 87 / 95 (0.50-0.66) |
+
+  Every interval overlaps: no clear difference. At the drawn friction, per kind first try of 25 (his / no search / ours): box 25/25/25, bottle 25/25/24, clipped 23/23/21,
+  taper 22/22/24, crumple 23/23/21, elbow 21/18/22. Paired against his planner at the drawn friction, ours wins 4 cases and loses 6. The silhouette search is worth at most 3 cases
+  of 150 here (elbow 21 against 18 is the only hint, n = 25). His shapes are mostly wider than they are long in one direction, so the short axis already gives the closing axis; the
+  `clipped` shape fails 15 of 25 at friction 0.3 for all three planners, which points at the sim or the shape, not the planner. First-attempt failure reasons (his / no search / ours):
+  lost_hold 5 / 8 / 6, one_pad 2 / 3 / 2, ik_rejected 3 / 2 / 3, workspace 1 / 1 / 2. Reproduce: `bash research/m4_his_sim_sweep.sh`, then `python3 -m grasp_bench.m4_table research/results`.
+* **What this says about the sims.** The same planners that agree in each sim disagree across sims in one place: small boxes at friction above 0.55 (his sim 137-139 of 150, ours 82 and 43 at
+  0.85 and 1.2). The full table is above; the cause is still not known. Not done: the one-at-a-time ablation (follow-up 2).
+* **Still not done:** (2) the ablation of the high-friction small-box failures in our sim (jaw hulls to his pad boxes, 0.4 N m gripper limit, his success rule); (3) his own shapes in our sim; (4) full-size
+  litter in his sim. The item stays unchecked; `research/notes/2026-12-25-m4-planner-comparison.md` has the plan.
 * **What "his planner in our sim" means.** His code (`research/christopher_port/`, `planner.py` and `runtime.py` from his branch, unchanged
   except that `MaskSession` was removed) gets a 256 x 256 binary mask on a 1 mm grid drawn from the TRUE footprint, shifted by the position estimate; the mask window is
   centred on the estimate (his fixed window starts at x 0.107 m, our zone starts nearer). `decide()` returns the point, closing axis and width. Our motion then runs

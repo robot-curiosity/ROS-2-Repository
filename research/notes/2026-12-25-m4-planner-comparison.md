@@ -81,12 +81,14 @@ full-size item it falls back to `short` (centre and short axis of the minimum-ar
    cases are inside that window; the rest (the real pick zone is x 0.083-0.293, |y| up to 0.20) would be rejected by his runtime. I ignored it.
    First tries inside / outside: full ours 26 of 48 / 34 of 102, his 24 / 30; small ours 34 of 61 / 42 of 89, his 34 / 41.
 
-## Continue from here (next run on M4)
+## Run 2 (Dec 25): done
 
-1. Run OUR planner in HIS sim: wrap `scripted.Scripted` so it drives his `World` (his env uses radians; the arm base is
-   the world origin and his table is at z 0, so give `grasp_bench.ik` a floor at +0.2005 m and mount (0.267, 0, 0)
-   removed; check the gripper frame against his pinch site (4.1, -0.2, -90 mm in the gripper body) before trusting it).
-2. One-at-a-time ablation in OUR sim on the small set at friction 0.85 and 1.2 (jaw hulls replaced by his pad boxes, gripper
+Our planner in his sim is done (`m4_his_sim.py --planner ours`, plus `his_short`; `m4_his_sim_sweep.sh`; table in RESULTS.md M4). No difference between
+planners at any friction. Decision, agent's: "ours" there = mean of the 5 mask centroids plus the oracle closing yaw (`case['yaw']` folded), with his executor unchanged.
+
+## Continue from here (next run on M4; the item stays open)
+
+1. One-at-a-time ablation in OUR sim on the small set at friction 0.85 and 1.2 (jaw hulls replaced by his pad boxes, gripper
    limit 0.4 N m, success rule 30 mm / 0.5 s), to find what makes the high-friction small-box failures. Do not tune to raise a score.
-3. His own shapes (clipped, bottle, taper, L, crumple) in our sim, to give his silhouette search something to do.
-4. Full-size litter in his sim (his `size_mm` boxes up to 66 x 121 mm, upright can excluded).
+2. His own shapes (clipped, bottle, taper, L, crumple) in our sim, to give his silhouette search something to do (in his sim it was worth 3 of 150 at most).
+3. Full-size litter in his sim (his `size_mm` boxes up to 66 x 121 mm, upright can excluded).

@@ -95,3 +95,14 @@ def test_parse_set_and_table_helpers():
     assert mt4.parse_name('dev_baseline_full_none_0mm') is None
     assert mt4.overlap((0.1, 0.3), (0.3, 0.5))
     assert not mt4.overlap((0.1, 0.2), (0.3, 0.5))
+
+
+def test_his_sim_table_reads_every_planner_and_skips_reruns(tmp_path):
+    head = 'id,kind,width_mm,first_try,with_retries\n'
+    for planner, first in (('his', 1), ('ours', 0)):
+        name = 'grasp_bench_v2_m4_%s_planner_his_sim_offset5_mu0.3.csv' % planner
+        (tmp_path / name).write_text(head + '0,box,22,%d,1\n1,box,22,1,1\n' % first)
+    (tmp_path / 'grasp_bench_v2_m4_his_planner_his_sim_x.csv.rerun').write_text('x')
+    rows = mt4.his_sim_rows(str(tmp_path))
+    got = {r['file'].split('_planner')[0][-3:]: (r['first'], r['any']) for r in rows}
+    assert got == {'his': (2, 2), 'urs': (1, 2)}
