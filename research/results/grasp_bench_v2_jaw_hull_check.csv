@@ -1,0 +1,3 @@
+jaw,stl_volume_cm3,stl_convex_hull_cm3,pieces_volume_cm3,pieces_to_stl_volume,sampled_points_outside_stl,outside_mean_mm,outside_p95_mm,outside_max_mm,pieces
+fixed_jaw,56.64,146.1,60.3,1.065,0.413,0.94,3.3,4.99,12
+moving_jaw,20.7,48.26,21.69,1.048,0.34,0.57,2.45,3.85,12
