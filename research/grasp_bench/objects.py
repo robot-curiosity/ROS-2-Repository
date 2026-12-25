@@ -103,6 +103,18 @@ class Episode:
     err_cm: int
     est_dx: float              # error the gripper "sees" (m), est = true + d
     est_dy: float
+    # M3 (defaults keep every v2 episode unchanged): error magnitude in metres
+    # when it is not a whole number of cm, how it was drawn, and the frames
+    # averaged. A common-set case id replaces the err/seed trial id.
+    err_m: float = -1.0
+    err_form: str = 'per_trial'
+    frames: int = 1
+    case_id: str = ''
+
+    @property
+    def error_m(self):
+        """Position error magnitude per estimate (m, before any averaging)."""
+        return self.err_cm / 100.0 if self.err_m < 0 else self.err_m
 
     @property
     def est_x(self):

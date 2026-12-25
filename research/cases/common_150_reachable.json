@@ -1,0 +1,6312 @@
+{
+ "schema": "curiosity.grasp_cases/1",
+ "title": "150 reachable cases (M3), SIM ONLY",
+ "grasp_bench_version": 2,
+ "sim_only": true,
+ "frames_for_per_frame": 5,
+ "frame": "arm base frame (docs/GRASP_LOG_FORMAT.md); floor at z = -0.2005 m (CAD, not measured)",
+ "reach_test": "gripper frame 0.03 m above the floor over the true position, approach pitch 90/75/60/45 degrees, grasp_bench.ik",
+ "error_forms": "per_trial: one estimate off by err in direction error.angle_rad; per_frame: mean of 5 detections each off by err in its own direction (error.frame_angles_rad)",
+ "cases": [
+  {
+   "id": "r000",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06516,
+     0.06516,
+     0.11946
+    ],
+    "size_scale": 0.987303,
+    "mass_kg": 0.012774,
+    "friction": 0.8533,
+    "true_xyz_m": [
+     0.12379,
+     -0.0883,
+     -0.14077
+    ],
+    "true_xy_base_link": [
+     0.39079,
+     -0.0883
+    ],
+    "yaw_rad": -2.05101,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9318,
+   "servo_lag_s": 0.0935,
+   "torque_scale": 0.8301,
+   "error": {
+    "angle_rad": 1.76929,
+    "frame_angles_rad": [
+     -2.20139,
+     -1.20017,
+     1.56344,
+     -0.67012,
+     2.47453
+    ]
+   }
+  },
+  {
+   "id": "r001",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.1131,
+     0.06169,
+     0.06169
+    ],
+    "size_scale": 0.934681,
+    "mass_kg": 0.011948,
+    "friction": 0.359,
+    "true_xyz_m": [
+     0.15557,
+     -0.19653,
+     -0.16966
+    ],
+    "true_xy_base_link": [
+     0.42257,
+     -0.19653
+    ],
+    "yaw_rad": -2.70363,
+    "long_axis_rad": -1.13283
+   },
+   "floor_friction": 0.4073,
+   "servo_lag_s": 0.0035,
+   "torque_scale": 0.9225,
+   "error": {
+    "angle_rad": -1.43572,
+    "frame_angles_rad": [
+     -2.7914,
+     0.90976,
+     -0.1952,
+     0.64683,
+     0.15418
+    ]
+   }
+  },
+  {
+   "id": "r002",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08975,
+     0.05385,
+     0.0349
+    ],
+    "size_scale": 0.997274,
+    "mass_kg": 0.040346,
+    "friction": 0.3383,
+    "true_xyz_m": [
+     0.24378,
+     -0.12018,
+     -0.18305
+    ],
+    "true_xy_base_link": [
+     0.51078,
+     -0.12018
+    ],
+    "yaw_rad": -1.25013,
+    "long_axis_rad": -1.25013
+   },
+   "floor_friction": 0.775,
+   "servo_lag_s": 0.0199,
+   "torque_scale": 0.8913,
+   "error": {
+    "angle_rad": 2.7202,
+    "frame_angles_rad": [
+     -2.78882,
+     -2.89438,
+     -0.47031,
+     -1.98399,
+     0.1774
+    ]
+   }
+  },
+  {
+   "id": "r003",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19058,
+     0.0595,
+     0.0595
+    ],
+    "size_scale": 0.929663,
+    "mass_kg": 0.022696,
+    "friction": 1.116,
+    "true_xyz_m": [
+     0.2282,
+     -0.02655,
+     -0.17075
+    ],
+    "true_xy_base_link": [
+     0.4952,
+     -0.02655
+    ],
+    "yaw_rad": -1.02666,
+    "long_axis_rad": 0.54413
+   },
+   "floor_friction": 0.9659,
+   "servo_lag_s": 0.0821,
+   "torque_scale": 0.835,
+   "error": {
+    "angle_rad": 2.89697,
+    "frame_angles_rad": [
+     -0.31594,
+     -2.79047,
+     0.80798,
+     -0.23711,
+     2.13592
+    ]
+   }
+  },
+  {
+   "id": "r004",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07556,
+     0.07556,
+     0.08879
+    ],
+    "size_scale": 0.944554,
+    "mass_kg": 0.010116,
+    "friction": 0.6405,
+    "true_xyz_m": [
+     0.10247,
+     -0.1858,
+     -0.15611
+    ],
+    "true_xy_base_link": [
+     0.36947,
+     -0.1858
+    ],
+    "yaw_rad": 0.81415,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8738,
+   "servo_lag_s": 0.0936,
+   "torque_scale": 0.827,
+   "error": {
+    "angle_rad": 2.56596,
+    "frame_angles_rad": [
+     -3.07872,
+     -3.12111,
+     1.63587,
+     2.60388,
+     2.41436
+    ]
+   }
+  },
+  {
+   "id": "r005",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07169,
+     0.07169,
+     0.07169
+    ],
+    "size_scale": 1.024115,
+    "mass_kg": 0.011284,
+    "friction": 0.9501,
+    "true_xyz_m": [
+     0.0927,
+     0.06258,
+     -0.16466
+    ],
+    "true_xy_base_link": [
+     0.3597,
+     0.06258
+    ],
+    "yaw_rad": 0.60644,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4337,
+   "servo_lag_s": 0.043,
+   "torque_scale": 0.7437,
+   "error": {
+    "angle_rad": 0.58741,
+    "frame_angles_rad": [
+     3.12758,
+     1.8838,
+     0.67979,
+     1.68544,
+     -2.33213
+    ]
+   }
+  },
+  {
+   "id": "r006",
+   "seed": 3000,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11546,
+     0.07697,
+     0.00385
+    ],
+    "size_scale": 0.962183,
+    "mass_kg": 0.002325,
+    "friction": 1.0418,
+    "true_xyz_m": [
+     0.16889,
+     0.05673,
+     -0.19858
+    ],
+    "true_xy_base_link": [
+     0.43589,
+     0.05673
+    ],
+    "yaw_rad": -0.30559,
+    "long_axis_rad": -0.30559
+   },
+   "floor_friction": 0.6554,
+   "servo_lag_s": 0.0413,
+   "torque_scale": 0.7402,
+   "error": {
+    "angle_rad": -2.19875,
+    "frame_angles_rad": [
+     -0.21936,
+     2.59582,
+     -0.95057,
+     2.15228,
+     0.08167
+    ]
+   }
+  },
+  {
+   "id": "r007",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.07151,
+     0.07151,
+     0.13111
+    ],
+    "size_scale": 1.08354,
+    "mass_kg": 0.023149,
+    "friction": 0.7211,
+    "true_xyz_m": [
+     0.23412,
+     -0.17346,
+     -0.13495
+    ],
+    "true_xy_base_link": [
+     0.50112,
+     -0.17346
+    ],
+    "yaw_rad": 1.14978,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.5925,
+   "servo_lag_s": 0.0431,
+   "torque_scale": 0.8132,
+   "error": {
+    "angle_rad": 1.75871,
+    "frame_angles_rad": [
+     0.7221,
+     1.11109,
+     0.1958,
+     2.2428,
+     2.43962
+    ]
+   }
+  },
+  {
+   "id": "r008",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11836,
+     0.06456,
+     0.06456
+    ],
+    "size_scale": 0.978171,
+    "mass_kg": 0.013472,
+    "friction": 0.3139,
+    "true_xyz_m": [
+     0.17518,
+     0.17835,
+     -0.16822
+    ],
+    "true_xy_base_link": [
+     0.44218,
+     0.17835
+    ],
+    "yaw_rad": 1.31202,
+    "long_axis_rad": 2.88281
+   },
+   "floor_friction": 0.704,
+   "servo_lag_s": 0.0548,
+   "torque_scale": 0.9798,
+   "error": {
+    "angle_rad": -3.0793,
+    "frame_angles_rad": [
+     -0.88725,
+     0.95638,
+     3.08255,
+     -0.71861,
+     -2.19447
+    ]
+   }
+  },
+  {
+   "id": "r009",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08272,
+     0.04963,
+     0.03217
+    ],
+    "size_scale": 0.919155,
+    "mass_kg": 0.013116,
+    "friction": 0.9104,
+    "true_xyz_m": [
+     0.10742,
+     0.10166,
+     -0.18441
+    ],
+    "true_xy_base_link": [
+     0.37442,
+     0.10166
+    ],
+    "yaw_rad": 0.5605,
+    "long_axis_rad": 0.5605
+   },
+   "floor_friction": 0.7502,
+   "servo_lag_s": 0.0811,
+   "torque_scale": 0.7997,
+   "error": {
+    "angle_rad": 2.83013,
+    "frame_angles_rad": [
+     0.51601,
+     0.69159,
+     0.06027,
+     -0.85218,
+     -1.08677
+    ]
+   }
+  },
+  {
+   "id": "r010",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20345,
+     0.06352,
+     0.06352
+    ],
+    "size_scale": 0.992446,
+    "mass_kg": 0.042525,
+    "friction": 1.1235,
+    "true_xyz_m": [
+     0.23615,
+     -0.01992,
+     -0.16874
+    ],
+    "true_xy_base_link": [
+     0.50315,
+     -0.01992
+    ],
+    "yaw_rad": -2.6572,
+    "long_axis_rad": -1.08641
+   },
+   "floor_friction": 0.7524,
+   "servo_lag_s": 0.0141,
+   "torque_scale": 0.8269,
+   "error": {
+    "angle_rad": -1.87835,
+    "frame_angles_rad": [
+     -1.68816,
+     0.04639,
+     0.74606,
+     -0.52055,
+     -2.28201
+    ]
+   }
+  },
+  {
+   "id": "r011",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08424,
+     0.08424,
+     0.09898
+    ],
+    "size_scale": 1.05298,
+    "mass_kg": 0.01858,
+    "friction": 0.4875,
+    "true_xyz_m": [
+     0.09704,
+     -0.15406,
+     -0.15101
+    ],
+    "true_xy_base_link": [
+     0.36404,
+     -0.15406
+    ],
+    "yaw_rad": -2.62143,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8637,
+   "servo_lag_s": 0.0036,
+   "torque_scale": 0.9675,
+   "error": {
+    "angle_rad": -0.47385,
+    "frame_angles_rad": [
+     -1.89433,
+     0.6667,
+     2.87482,
+     0.03173,
+     1.04492
+    ]
+   }
+  },
+  {
+   "id": "r012",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06684,
+     0.06684,
+     0.06684
+    ],
+    "size_scale": 0.95491,
+    "mass_kg": 0.00902,
+    "friction": 0.927,
+    "true_xyz_m": [
+     0.2428,
+     -0.14185,
+     -0.16708
+    ],
+    "true_xy_base_link": [
+     0.5098,
+     -0.14185
+    ],
+    "yaw_rad": -2.09749,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4132,
+   "servo_lag_s": 0.0965,
+   "torque_scale": 0.9596,
+   "error": {
+    "angle_rad": 2.38894,
+    "frame_angles_rad": [
+     0.07823,
+     1.63884,
+     0.76333,
+     -2.42962,
+     -1.90141
+    ]
+   }
+  },
+  {
+   "id": "r013",
+   "seed": 3001,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.10897,
+     0.07264,
+     0.00363
+    ],
+    "size_scale": 0.90805,
+    "mass_kg": 0.002827,
+    "friction": 0.6662,
+    "true_xyz_m": [
+     0.15792,
+     0.12829,
+     -0.19868
+    ],
+    "true_xy_base_link": [
+     0.42492,
+     0.12829
+    ],
+    "yaw_rad": 0.00542,
+    "long_axis_rad": 0.00542
+   },
+   "floor_friction": 0.9848,
+   "servo_lag_s": 0.0408,
+   "torque_scale": 0.9456,
+   "error": {
+    "angle_rad": 2.17082,
+    "frame_angles_rad": [
+     -2.44794,
+     -0.957,
+     2.7357,
+     0.41331,
+     -1.41812
+    ]
+   }
+  },
+  {
+   "id": "r014",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06136,
+     0.06136,
+     0.11249
+    ],
+    "size_scale": 0.92968,
+    "mass_kg": 0.012119,
+    "friction": 0.9481,
+    "true_xyz_m": [
+     0.17054,
+     -0.13584,
+     -0.14425
+    ],
+    "true_xy_base_link": [
+     0.43754,
+     -0.13584
+    ],
+    "yaw_rad": 2.499,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8399,
+   "servo_lag_s": 0.0513,
+   "torque_scale": 0.9764,
+   "error": {
+    "angle_rad": 2.18802,
+    "frame_angles_rad": [
+     2.70027,
+     -1.69537,
+     -2.22649,
+     -1.36485,
+     1.23993
+    ]
+   }
+  },
+  {
+   "id": "r015",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12705,
+     0.0693,
+     0.0693
+    ],
+    "size_scale": 1.049966,
+    "mass_kg": 0.126596,
+    "friction": 0.7382,
+    "true_xyz_m": [
+     0.10951,
+     0.01775,
+     -0.16585
+    ],
+    "true_xy_base_link": [
+     0.37651,
+     0.01775
+    ],
+    "yaw_rad": -0.5618,
+    "long_axis_rad": 1.009
+   },
+   "floor_friction": 0.756,
+   "servo_lag_s": 0.0864,
+   "torque_scale": 0.8138,
+   "error": {
+    "angle_rad": 0.16875,
+    "frame_angles_rad": [
+     0.64516,
+     -1.23732,
+     -0.0033,
+     1.46115,
+     2.82034
+    ]
+   }
+  },
+  {
+   "id": "r016",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08389,
+     0.05033,
+     0.03262
+    ],
+    "size_scale": 0.932094,
+    "mass_kg": 0.013177,
+    "friction": 0.9227,
+    "true_xyz_m": [
+     0.26646,
+     -0.15788,
+     -0.18419
+    ],
+    "true_xy_base_link": [
+     0.53346,
+     -0.15788
+    ],
+    "yaw_rad": -0.52623,
+    "long_axis_rad": -0.52623
+   },
+   "floor_friction": 0.9476,
+   "servo_lag_s": 0.0601,
+   "torque_scale": 0.7945,
+   "error": {
+    "angle_rad": 3.05451,
+    "frame_angles_rad": [
+     -0.68604,
+     3.08378,
+     -2.22928,
+     1.5017,
+     1.67167
+    ]
+   }
+  },
+  {
+   "id": "r017",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20321,
+     0.06344,
+     0.06344
+    ],
+    "size_scale": 0.991244,
+    "mass_kg": 0.029234,
+    "friction": 0.467,
+    "true_xyz_m": [
+     0.10648,
+     -0.18429,
+     -0.16878
+    ],
+    "true_xy_base_link": [
+     0.37348,
+     -0.18429
+    ],
+    "yaw_rad": 2.35577,
+    "long_axis_rad": -2.35662
+   },
+   "floor_friction": 0.7075,
+   "servo_lag_s": 0.0585,
+   "torque_scale": 0.7357,
+   "error": {
+    "angle_rad": -0.23006,
+    "frame_angles_rad": [
+     -2.88666,
+     1.56764,
+     -1.22762,
+     0.01916,
+     -2.24874
+    ]
+   }
+  },
+  {
+   "id": "r018",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07765,
+     0.07765,
+     0.09123
+    ],
+    "size_scale": 0.970582,
+    "mass_kg": 0.009114,
+    "friction": 0.3693,
+    "true_xyz_m": [
+     0.25618,
+     0.12377,
+     -0.15488
+    ],
+    "true_xy_base_link": [
+     0.52318,
+     0.12377
+    ],
+    "yaw_rad": -1.84325,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8136,
+   "servo_lag_s": 0.0751,
+   "torque_scale": 0.7763,
+   "error": {
+    "angle_rad": -2.99284,
+    "frame_angles_rad": [
+     -2.31171,
+     0.64045,
+     -1.03734,
+     0.09685,
+     -1.45733
+    ]
+   }
+  },
+  {
+   "id": "r019",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06964,
+     0.06964,
+     0.06964
+    ],
+    "size_scale": 0.994887,
+    "mass_kg": 0.010457,
+    "friction": 0.7057,
+    "true_xyz_m": [
+     0.19885,
+     0.14512,
+     -0.16568
+    ],
+    "true_xy_base_link": [
+     0.46585,
+     0.14512
+    ],
+    "yaw_rad": -3.13579,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9545,
+   "servo_lag_s": 0.0778,
+   "torque_scale": 0.953,
+   "error": {
+    "angle_rad": 1.18933,
+    "frame_angles_rad": [
+     1.13012,
+     -0.92168,
+     -2.01276,
+     0.15289,
+     -2.14762
+    ]
+   }
+  },
+  {
+   "id": "r020",
+   "seed": 3002,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.13078,
+     0.08719,
+     0.00436
+    ],
+    "size_scale": 1.089849,
+    "mass_kg": 0.003597,
+    "friction": 0.7896,
+    "true_xyz_m": [
+     0.13365,
+     0.07047,
+     -0.19832
+    ],
+    "true_xy_base_link": [
+     0.40065,
+     0.07047
+    ],
+    "yaw_rad": 2.60264,
+    "long_axis_rad": 2.60264
+   },
+   "floor_friction": 0.5296,
+   "servo_lag_s": 0.062,
+   "torque_scale": 0.8833,
+   "error": {
+    "angle_rad": 1.37324,
+    "frame_angles_rad": [
+     1.59487,
+     -2.81993,
+     -1.77856,
+     -0.85936,
+     2.83848
+    ]
+   }
+  },
+  {
+   "id": "r021",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06022,
+     0.06022,
+     0.11041
+    ],
+    "size_scale": 0.912454,
+    "mass_kg": 0.014324,
+    "friction": 0.8286,
+    "true_xyz_m": [
+     0.22788,
+     -0.13798,
+     -0.1453
+    ],
+    "true_xy_base_link": [
+     0.49488,
+     -0.13798
+    ],
+    "yaw_rad": 1.37387,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.73,
+   "servo_lag_s": 0.0485,
+   "torque_scale": 0.9979,
+   "error": {
+    "angle_rad": -2.58935,
+    "frame_angles_rad": [
+     1.70024,
+     2.39791,
+     1.29397,
+     -2.05812,
+     1.29594
+    ]
+   }
+  },
+  {
+   "id": "r022",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11371,
+     0.06202,
+     0.06202
+    ],
+    "size_scale": 0.939734,
+    "mass_kg": 0.012537,
+    "friction": 0.857,
+    "true_xyz_m": [
+     0.23581,
+     -0.18281,
+     -0.16949
+    ],
+    "true_xy_base_link": [
+     0.50281,
+     -0.18281
+    ],
+    "yaw_rad": -1.83507,
+    "long_axis_rad": -0.26428
+   },
+   "floor_friction": 0.5441,
+   "servo_lag_s": 0.0973,
+   "torque_scale": 0.7845,
+   "error": {
+    "angle_rad": 2.97583,
+    "frame_angles_rad": [
+     1.94228,
+     2.23239,
+     2.99108,
+     2.42006,
+     -2.49827
+    ]
+   }
+  },
+  {
+   "id": "r023",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09493,
+     0.05696,
+     0.03692
+    ],
+    "size_scale": 1.054788,
+    "mass_kg": 0.019882,
+    "friction": 0.8867,
+    "true_xyz_m": [
+     0.15229,
+     0.09666,
+     -0.18204
+    ],
+    "true_xy_base_link": [
+     0.41929,
+     0.09666
+    ],
+    "yaw_rad": 0.94182,
+    "long_axis_rad": 0.94182
+   },
+   "floor_friction": 0.8,
+   "servo_lag_s": 0.0299,
+   "torque_scale": 0.9767,
+   "error": {
+    "angle_rad": 2.76997,
+    "frame_angles_rad": [
+     -0.50055,
+     -1.07918,
+     0.54484,
+     0.57464,
+     0.29031
+    ]
+   }
+  },
+  {
+   "id": "r024",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.21056,
+     0.06573,
+     0.06573
+    ],
+    "size_scale": 1.027107,
+    "mass_kg": 0.039758,
+    "friction": 0.6499,
+    "true_xyz_m": [
+     0.28988,
+     0.0469,
+     -0.16763
+    ],
+    "true_xy_base_link": [
+     0.55688,
+     0.0469
+    ],
+    "yaw_rad": -1.1962,
+    "long_axis_rad": 0.3746
+   },
+   "floor_friction": 0.5898,
+   "servo_lag_s": 0.1114,
+   "torque_scale": 0.8616,
+   "error": {
+    "angle_rad": -0.25725,
+    "frame_angles_rad": [
+     -0.96787,
+     -0.22993,
+     -0.34918,
+     -1.64885,
+     1.93169
+    ]
+   }
+  },
+  {
+   "id": "r025",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08032,
+     0.08032,
+     0.09438
+    ],
+    "size_scale": 1.004007,
+    "mass_kg": 0.012199,
+    "friction": 0.738,
+    "true_xyz_m": [
+     0.1738,
+     -0.05701,
+     -0.15331
+    ],
+    "true_xy_base_link": [
+     0.4408,
+     -0.05701
+    ],
+    "yaw_rad": 3.06318,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7422,
+   "servo_lag_s": 0.0894,
+   "torque_scale": 0.993,
+   "error": {
+    "angle_rad": 1.43223,
+    "frame_angles_rad": [
+     0.79879,
+     -0.71886,
+     1.80806,
+     1.73526,
+     -3.13546
+    ]
+   }
+  },
+  {
+   "id": "r026",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06455,
+     0.06455,
+     0.06455
+    ],
+    "size_scale": 0.922082,
+    "mass_kg": 0.007398,
+    "friction": 0.7738,
+    "true_xyz_m": [
+     0.18388,
+     -0.07505,
+     -0.16823
+    ],
+    "true_xy_base_link": [
+     0.45088,
+     -0.07505
+    ],
+    "yaw_rad": 1.088,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9904,
+   "servo_lag_s": 0.101,
+   "torque_scale": 0.9923,
+   "error": {
+    "angle_rad": -1.65959,
+    "frame_angles_rad": [
+     0.12208,
+     -1.24474,
+     0.94727,
+     2.69838,
+     1.86169
+    ]
+   }
+  },
+  {
+   "id": "r027",
+   "seed": 3003,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11033,
+     0.07355,
+     0.00368
+    ],
+    "size_scale": 0.919388,
+    "mass_kg": 0.002741,
+    "friction": 0.6704,
+    "true_xyz_m": [
+     0.1941,
+     0.02008,
+     -0.19866
+    ],
+    "true_xy_base_link": [
+     0.4611,
+     0.02008
+    ],
+    "yaw_rad": -1.67476,
+    "long_axis_rad": -1.67476
+   },
+   "floor_friction": 0.6392,
+   "servo_lag_s": 0.0022,
+   "torque_scale": 0.7028,
+   "error": {
+    "angle_rad": -0.1071,
+    "frame_angles_rad": [
+     1.64916,
+     -2.70012,
+     -2.68355,
+     2.12304,
+     -1.60465
+    ]
+   }
+  },
+  {
+   "id": "r028",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.07064,
+     0.07064,
+     0.12951
+    ],
+    "size_scale": 1.070298,
+    "mass_kg": 0.024692,
+    "friction": 1.0889,
+    "true_xyz_m": [
+     0.20828,
+     -0.09733,
+     -0.13575
+    ],
+    "true_xy_base_link": [
+     0.47528,
+     -0.09733
+    ],
+    "yaw_rad": -2.08949,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.509,
+   "servo_lag_s": 0.0311,
+   "torque_scale": 0.9509,
+   "error": {
+    "angle_rad": -1.48081,
+    "frame_angles_rad": [
+     -1.07953,
+     -1.7361,
+     0.43795,
+     -0.43135,
+     0.67172
+    ]
+   }
+  },
+  {
+   "id": "r029",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11459,
+     0.0625,
+     0.0625
+    ],
+    "size_scale": 0.947018,
+    "mass_kg": 0.010512,
+    "friction": 0.6304,
+    "true_xyz_m": [
+     0.28346,
+     -0.07175,
+     -0.16925
+    ],
+    "true_xy_base_link": [
+     0.55046,
+     -0.07175
+    ],
+    "yaw_rad": -1.43781,
+    "long_axis_rad": 0.13299
+   },
+   "floor_friction": 0.6477,
+   "servo_lag_s": 0.1081,
+   "torque_scale": 0.7741,
+   "error": {
+    "angle_rad": -1.67398,
+    "frame_angles_rad": [
+     -2.02878,
+     -2.19999,
+     2.90664,
+     0.94718,
+     0.2578
+    ]
+   }
+  },
+  {
+   "id": "r030",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08317,
+     0.0499,
+     0.03234
+    ],
+    "size_scale": 0.924058,
+    "mass_kg": 0.009402,
+    "friction": 0.3794,
+    "true_xyz_m": [
+     0.23164,
+     0.11388,
+     -0.18433
+    ],
+    "true_xy_base_link": [
+     0.49864,
+     0.11388
+    ],
+    "yaw_rad": -1.0208,
+    "long_axis_rad": -1.0208
+   },
+   "floor_friction": 0.4569,
+   "servo_lag_s": 0.0614,
+   "torque_scale": 0.749,
+   "error": {
+    "angle_rad": -2.55859,
+    "frame_angles_rad": [
+     2.21288,
+     -2.03297,
+     0.58223,
+     -0.72845,
+     0.49757
+    ]
+   }
+  },
+  {
+   "id": "r031",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20579,
+     0.06425,
+     0.06425
+    ],
+    "size_scale": 1.003864,
+    "mass_kg": 0.033556,
+    "friction": 0.7299,
+    "true_xyz_m": [
+     0.16142,
+     -0.1988,
+     -0.16838
+    ],
+    "true_xy_base_link": [
+     0.42842,
+     -0.1988
+    ],
+    "yaw_rad": 1.20534,
+    "long_axis_rad": 2.77614
+   },
+   "floor_friction": 0.6582,
+   "servo_lag_s": 0.1157,
+   "torque_scale": 0.7137,
+   "error": {
+    "angle_rad": 0.27772,
+    "frame_angles_rad": [
+     0.81555,
+     1.11568,
+     -2.37416,
+     -1.72043,
+     2.38548
+    ]
+   }
+  },
+  {
+   "id": "r032",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07958,
+     0.07958,
+     0.09351
+    ],
+    "size_scale": 0.994786,
+    "mass_kg": 0.014303,
+    "friction": 1.0824,
+    "true_xyz_m": [
+     0.24677,
+     0.07025,
+     -0.15375
+    ],
+    "true_xy_base_link": [
+     0.51377,
+     0.07025
+    ],
+    "yaw_rad": 0.27842,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4664,
+   "servo_lag_s": 0.0209,
+   "torque_scale": 0.8227,
+   "error": {
+    "angle_rad": -2.84529,
+    "frame_angles_rad": [
+     -2.58431,
+     0.32388,
+     -1.73532,
+     0.4095,
+     -2.85611
+    ]
+   }
+  },
+  {
+   "id": "r033",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07277,
+     0.07277,
+     0.07277
+    ],
+    "size_scale": 1.039603,
+    "mass_kg": 0.00721,
+    "friction": 0.7367,
+    "true_xyz_m": [
+     0.27813,
+     0.11399,
+     -0.16411
+    ],
+    "true_xy_base_link": [
+     0.54513,
+     0.11399
+    ],
+    "yaw_rad": 0.352,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6101,
+   "servo_lag_s": 0.1161,
+   "torque_scale": 0.7602,
+   "error": {
+    "angle_rad": 0.70321,
+    "frame_angles_rad": [
+     0.69243,
+     0.00811,
+     2.46104,
+     0.67293,
+     2.69459
+    ]
+   }
+  },
+  {
+   "id": "r034",
+   "seed": 3004,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12815,
+     0.08543,
+     0.00427
+    ],
+    "size_scale": 1.067885,
+    "mass_kg": 0.00528,
+    "friction": 0.4754,
+    "true_xyz_m": [
+     0.13817,
+     0.03811,
+     -0.19836
+    ],
+    "true_xy_base_link": [
+     0.40517,
+     0.03811
+    ],
+    "yaw_rad": 2.18523,
+    "long_axis_rad": 2.18523
+   },
+   "floor_friction": 0.9076,
+   "servo_lag_s": 0.0136,
+   "torque_scale": 0.7056,
+   "error": {
+    "angle_rad": -1.68641,
+    "frame_angles_rad": [
+     2.21678,
+     -0.04575,
+     2.69984,
+     2.18624,
+     -2.13071
+    ]
+   }
+  },
+  {
+   "id": "r035",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06067,
+     0.06067,
+     0.11122
+    ],
+    "size_scale": 0.919168,
+    "mass_kg": 0.015337,
+    "friction": 1.0434,
+    "true_xyz_m": [
+     0.23313,
+     0.12889,
+     -0.14489
+    ],
+    "true_xy_base_link": [
+     0.50013,
+     0.12889
+    ],
+    "yaw_rad": 2.11567,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6563,
+   "servo_lag_s": 0.1102,
+   "torque_scale": 0.9483,
+   "error": {
+    "angle_rad": -2.99268,
+    "frame_angles_rad": [
+     3.06578,
+     -0.3453,
+     -3.13399,
+     -0.45864,
+     -0.78538
+    ]
+   }
+  },
+  {
+   "id": "r036",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.10964,
+     0.0598,
+     0.0598
+    ],
+    "size_scale": 0.90609,
+    "mass_kg": 0.011603,
+    "friction": 0.9136,
+    "true_xyz_m": [
+     0.136,
+     0.06977,
+     -0.1706
+    ],
+    "true_xy_base_link": [
+     0.403,
+     0.06977
+    ],
+    "yaw_rad": -1.24376,
+    "long_axis_rad": 0.32704
+   },
+   "floor_friction": 0.467,
+   "servo_lag_s": 0.0852,
+   "torque_scale": 0.7319,
+   "error": {
+    "angle_rad": 2.94241,
+    "frame_angles_rad": [
+     -0.90682,
+     -2.49232,
+     -1.51158,
+     -2.52302,
+     2.29344
+    ]
+   }
+  },
+  {
+   "id": "r037",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0833,
+     0.04998,
+     0.0324
+    ],
+    "size_scale": 0.925585,
+    "mass_kg": 0.009811,
+    "friction": 0.5865,
+    "true_xyz_m": [
+     0.11168,
+     0.09904,
+     -0.1843
+    ],
+    "true_xy_base_link": [
+     0.37868,
+     0.09904
+    ],
+    "yaw_rad": -2.85003,
+    "long_axis_rad": -2.85003
+   },
+   "floor_friction": 0.5473,
+   "servo_lag_s": 0.0604,
+   "torque_scale": 0.8644,
+   "error": {
+    "angle_rad": -0.79029,
+    "frame_angles_rad": [
+     -0.71181,
+     -0.64247,
+     0.98682,
+     -2.0887,
+     -1.14289
+    ]
+   }
+  },
+  {
+   "id": "r038",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20288,
+     0.06334,
+     0.06334
+    ],
+    "size_scale": 0.989656,
+    "mass_kg": 0.032064,
+    "friction": 0.9432,
+    "true_xyz_m": [
+     0.17451,
+     -0.11641,
+     -0.16883
+    ],
+    "true_xy_base_link": [
+     0.44151,
+     -0.11641
+    ],
+    "yaw_rad": 1.86932,
+    "long_axis_rad": -2.84307
+   },
+   "floor_friction": 0.8027,
+   "servo_lag_s": 0.0439,
+   "torque_scale": 0.7492,
+   "error": {
+    "angle_rad": -2.93075,
+    "frame_angles_rad": [
+     -1.07179,
+     -0.90119,
+     0.32949,
+     -2.7581,
+     -0.3943
+    ]
+   }
+  },
+  {
+   "id": "r039",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08155,
+     0.08155,
+     0.09583
+    ],
+    "size_scale": 1.019416,
+    "mass_kg": 0.017277,
+    "friction": 0.3901,
+    "true_xyz_m": [
+     0.23086,
+     0.13855,
+     -0.15259
+    ],
+    "true_xy_base_link": [
+     0.49786,
+     0.13855
+    ],
+    "yaw_rad": 0.94148,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.5962,
+   "servo_lag_s": 0.0176,
+   "torque_scale": 0.9004,
+   "error": {
+    "angle_rad": -2.84267,
+    "frame_angles_rad": [
+     -0.86762,
+     1.10716,
+     -0.20634,
+     0.1038,
+     3.13879
+    ]
+   }
+  },
+  {
+   "id": "r040",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07328,
+     0.07328,
+     0.07328
+    ],
+    "size_scale": 1.046826,
+    "mass_kg": 0.01327,
+    "friction": 0.9662,
+    "true_xyz_m": [
+     0.1804,
+     -0.07119,
+     -0.16386
+    ],
+    "true_xy_base_link": [
+     0.4474,
+     -0.07119
+    ],
+    "yaw_rad": -1.47407,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7829,
+   "servo_lag_s": 0.0021,
+   "torque_scale": 0.972,
+   "error": {
+    "angle_rad": 1.80739,
+    "frame_angles_rad": [
+     -0.95591,
+     1.75882,
+     1.26606,
+     2.31044,
+     2.12377
+    ]
+   }
+  },
+  {
+   "id": "r041",
+   "seed": 3005,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11672,
+     0.07781,
+     0.00389
+    ],
+    "size_scale": 0.972678,
+    "mass_kg": 0.003651,
+    "friction": 0.4948,
+    "true_xyz_m": [
+     0.1951,
+     0.12335,
+     -0.19855
+    ],
+    "true_xy_base_link": [
+     0.4621,
+     0.12335
+    ],
+    "yaw_rad": 2.84611,
+    "long_axis_rad": 2.84611
+   },
+   "floor_friction": 0.4675,
+   "servo_lag_s": 0.0166,
+   "torque_scale": 0.9127,
+   "error": {
+    "angle_rad": -1.50317,
+    "frame_angles_rad": [
+     2.65536,
+     3.09584,
+     1.50495,
+     1.68436,
+     -1.28587
+    ]
+   }
+  },
+  {
+   "id": "r042",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.05985,
+     0.05985,
+     0.10972
+    ],
+    "size_scale": 0.906763,
+    "mass_kg": 0.00971,
+    "friction": 0.8127,
+    "true_xyz_m": [
+     0.15517,
+     -0.15996,
+     -0.14564
+    ],
+    "true_xy_base_link": [
+     0.42217,
+     -0.15996
+    ],
+    "yaw_rad": -0.49461,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8613,
+   "servo_lag_s": 0.0051,
+   "torque_scale": 0.995,
+   "error": {
+    "angle_rad": -0.0713,
+    "frame_angles_rad": [
+     -0.56889,
+     1.59195,
+     1.89717,
+     0.06198,
+     3.09006
+    ]
+   }
+  },
+  {
+   "id": "r043",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12507,
+     0.06822,
+     0.06822
+    ],
+    "size_scale": 1.033647,
+    "mass_kg": 0.015656,
+    "friction": 1.0917,
+    "true_xyz_m": [
+     0.17826,
+     0.15969,
+     -0.16639
+    ],
+    "true_xy_base_link": [
+     0.44526,
+     0.15969
+    ],
+    "yaw_rad": 2.74822,
+    "long_axis_rad": -1.96417
+   },
+   "floor_friction": 0.5242,
+   "servo_lag_s": 0.1158,
+   "torque_scale": 0.8539,
+   "error": {
+    "angle_rad": -0.45927,
+    "frame_angles_rad": [
+     2.31669,
+     2.89794,
+     1.80454,
+     0.18157,
+     1.11613
+    ]
+   }
+  },
+  {
+   "id": "r044",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09812,
+     0.05887,
+     0.03816
+    ],
+    "size_scale": 1.090221,
+    "mass_kg": 0.053088,
+    "friction": 0.3415,
+    "true_xyz_m": [
+     0.20679,
+     -0.0364,
+     -0.18142
+    ],
+    "true_xy_base_link": [
+     0.47379,
+     -0.0364
+    ],
+    "yaw_rad": -1.28332,
+    "long_axis_rad": -1.28332
+   },
+   "floor_friction": 0.9833,
+   "servo_lag_s": 0.0921,
+   "torque_scale": 0.9876,
+   "error": {
+    "angle_rad": 1.91616,
+    "frame_angles_rad": [
+     0.0533,
+     1.23965,
+     -1.21279,
+     -3.08901,
+     -2.7156
+    ]
+   }
+  },
+  {
+   "id": "r045",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20447,
+     0.06383,
+     0.06383
+    ],
+    "size_scale": 0.997405,
+    "mass_kg": 0.041637,
+    "friction": 1.081,
+    "true_xyz_m": [
+     0.15201,
+     0.04979,
+     -0.16858
+    ],
+    "true_xy_base_link": [
+     0.41901,
+     0.04979
+    ],
+    "yaw_rad": 1.66162,
+    "long_axis_rad": -3.05077
+   },
+   "floor_friction": 0.7106,
+   "servo_lag_s": 0.0994,
+   "torque_scale": 0.8086,
+   "error": {
+    "angle_rad": -0.60481,
+    "frame_angles_rad": [
+     -3.1202,
+     2.63797,
+     -0.56621,
+     -0.97164,
+     0.53344
+    ]
+   }
+  },
+  {
+   "id": "r046",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08399,
+     0.08399,
+     0.09868
+    ],
+    "size_scale": 1.049829,
+    "mass_kg": 0.011848,
+    "friction": 0.9292,
+    "true_xyz_m": [
+     0.16623,
+     -0.19224,
+     -0.15116
+    ],
+    "true_xy_base_link": [
+     0.43323,
+     -0.19224
+    ],
+    "yaw_rad": -3.08171,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9692,
+   "servo_lag_s": 0.043,
+   "torque_scale": 0.7756,
+   "error": {
+    "angle_rad": -0.5274,
+    "frame_angles_rad": [
+     -1.29411,
+     -2.49189,
+     0.5258,
+     2.74794,
+     -3.05851
+    ]
+   }
+  },
+  {
+   "id": "r047",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06487,
+     0.06487,
+     0.06487
+    ],
+    "size_scale": 0.926686,
+    "mass_kg": 0.008686,
+    "friction": 0.914,
+    "true_xyz_m": [
+     0.09426,
+     0.08549,
+     -0.16807
+    ],
+    "true_xy_base_link": [
+     0.36126,
+     0.08549
+    ],
+    "yaw_rad": 1.39008,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6474,
+   "servo_lag_s": 0.0423,
+   "torque_scale": 0.8353,
+   "error": {
+    "angle_rad": -2.60042,
+    "frame_angles_rad": [
+     0.3518,
+     2.26102,
+     1.42912,
+     -1.12552,
+     -1.48508
+    ]
+   }
+  },
+  {
+   "id": "r048",
+   "seed": 3006,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12853,
+     0.08569,
+     0.00428
+    ],
+    "size_scale": 1.071081,
+    "mass_kg": 0.004608,
+    "friction": 1.189,
+    "true_xyz_m": [
+     0.14371,
+     0.17793,
+     -0.19836
+    ],
+    "true_xy_base_link": [
+     0.41071,
+     0.17793
+    ],
+    "yaw_rad": -1.05604,
+    "long_axis_rad": -1.05604
+   },
+   "floor_friction": 0.5047,
+   "servo_lag_s": 0.0739,
+   "torque_scale": 0.9827,
+   "error": {
+    "angle_rad": -1.42695,
+    "frame_angles_rad": [
+     -1.97771,
+     -1.95347,
+     1.73923,
+     -2.21009,
+     -1.5259
+    ]
+   }
+  },
+  {
+   "id": "r049",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06529,
+     0.06529,
+     0.1197
+    ],
+    "size_scale": 0.989221,
+    "mass_kg": 0.018983,
+    "friction": 0.7181,
+    "true_xyz_m": [
+     0.22111,
+     -0.05106,
+     -0.14065
+    ],
+    "true_xy_base_link": [
+     0.48811,
+     -0.05106
+    ],
+    "yaw_rad": 1.34371,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4518,
+   "servo_lag_s": 0.1174,
+   "torque_scale": 0.8678,
+   "error": {
+    "angle_rad": 1.92609,
+    "frame_angles_rad": [
+     -0.61923,
+     -0.45758,
+     -1.70098,
+     2.84517,
+     -1.04171
+    ]
+   }
+  },
+  {
+   "id": "r050",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11826,
+     0.0645,
+     0.0645
+    ],
+    "size_scale": 0.977324,
+    "mass_kg": 0.012915,
+    "friction": 0.8641,
+    "true_xyz_m": [
+     0.1966,
+     -0.00079,
+     -0.16825
+    ],
+    "true_xy_base_link": [
+     0.4636,
+     -0.00079
+    ],
+    "yaw_rad": -0.61828,
+    "long_axis_rad": 0.95251
+   },
+   "floor_friction": 0.8402,
+   "servo_lag_s": 0.1178,
+   "torque_scale": 0.9432,
+   "error": {
+    "angle_rad": 1.84232,
+    "frame_angles_rad": [
+     2.11936,
+     0.31885,
+     0.57691,
+     1.79692,
+     -1.38207
+    ]
+   }
+  },
+  {
+   "id": "r051",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0973,
+     0.05838,
+     0.03784
+    ],
+    "size_scale": 1.081126,
+    "mass_kg": 0.014908,
+    "friction": 0.433,
+    "true_xyz_m": [
+     0.17674,
+     -0.1518,
+     -0.18158
+    ],
+    "true_xy_base_link": [
+     0.44374,
+     -0.1518
+    ],
+    "yaw_rad": -0.22033,
+    "long_axis_rad": -0.22033
+   },
+   "floor_friction": 0.9749,
+   "servo_lag_s": 0.0802,
+   "torque_scale": 0.7668,
+   "error": {
+    "angle_rad": 2.37984,
+    "frame_angles_rad": [
+     2.62479,
+     -0.5083,
+     -1.90976,
+     2.12948,
+     -0.5556
+    ]
+   }
+  },
+  {
+   "id": "r052",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19881,
+     0.06207,
+     0.06207
+    ],
+    "size_scale": 0.969797,
+    "mass_kg": 0.025719,
+    "friction": 0.3305,
+    "true_xyz_m": [
+     0.16126,
+     -0.09766,
+     -0.16947
+    ],
+    "true_xy_base_link": [
+     0.42826,
+     -0.09766
+    ],
+    "yaw_rad": 1.49945,
+    "long_axis_rad": 3.07024
+   },
+   "floor_friction": 0.4796,
+   "servo_lag_s": 0.0249,
+   "torque_scale": 0.7739,
+   "error": {
+    "angle_rad": -1.06214,
+    "frame_angles_rad": [
+     -0.9903,
+     -1.58341,
+     -2.00474,
+     0.40461,
+     -2.76555
+    ]
+   }
+  },
+  {
+   "id": "r053",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08192,
+     0.08192,
+     0.09626
+    ],
+    "size_scale": 1.024021,
+    "mass_kg": 0.011337,
+    "friction": 0.7493,
+    "true_xyz_m": [
+     0.08545,
+     0.01947,
+     -0.15237
+    ],
+    "true_xy_base_link": [
+     0.35245,
+     0.01947
+    ],
+    "yaw_rad": -1.00999,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9683,
+   "servo_lag_s": 0.1021,
+   "torque_scale": 0.7448,
+   "error": {
+    "angle_rad": 1.2944,
+    "frame_angles_rad": [
+     1.48906,
+     0.53666,
+     -0.5832,
+     -1.8231,
+     3.04282
+    ]
+   }
+  },
+  {
+   "id": "r054",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06419,
+     0.06419,
+     0.06419
+    ],
+    "size_scale": 0.916959,
+    "mass_kg": 0.005563,
+    "friction": 1.0348,
+    "true_xyz_m": [
+     0.21078,
+     -0.10024,
+     -0.16841
+    ],
+    "true_xy_base_link": [
+     0.47778,
+     -0.10024
+    ],
+    "yaw_rad": 2.92016,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.5398,
+   "servo_lag_s": 0.0916,
+   "torque_scale": 0.7601,
+   "error": {
+    "angle_rad": -2.04217,
+    "frame_angles_rad": [
+     2.10995,
+     1.32559,
+     1.69567,
+     3.01029,
+     1.99997
+    ]
+   }
+  },
+  {
+   "id": "r055",
+   "seed": 3007,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11914,
+     0.07943,
+     0.00397
+    ],
+    "size_scale": 0.992859,
+    "mass_kg": 0.002582,
+    "friction": 0.4289,
+    "true_xyz_m": [
+     0.16776,
+     -0.02127,
+     -0.19851
+    ],
+    "true_xy_base_link": [
+     0.43476,
+     -0.02127
+    ],
+    "yaw_rad": 0.75059,
+    "long_axis_rad": 0.75059
+   },
+   "floor_friction": 0.8158,
+   "servo_lag_s": 0.063,
+   "torque_scale": 0.9632,
+   "error": {
+    "angle_rad": 1.69868,
+    "frame_angles_rad": [
+     -1.10095,
+     2.26317,
+     1.86432,
+     2.25083,
+     -1.26515
+    ]
+   }
+  },
+  {
+   "id": "r056",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.0704,
+     0.0704,
+     0.12906
+    ],
+    "size_scale": 1.066648,
+    "mass_kg": 0.02385,
+    "friction": 0.7708,
+    "true_xyz_m": [
+     0.24357,
+     -0.17419,
+     -0.13597
+    ],
+    "true_xy_base_link": [
+     0.51057,
+     -0.17419
+    ],
+    "yaw_rad": 1.55501,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6296,
+   "servo_lag_s": 0.1015,
+   "torque_scale": 0.7323,
+   "error": {
+    "angle_rad": -2.13113,
+    "frame_angles_rad": [
+     -0.95592,
+     -1.57677,
+     -0.15863,
+     -0.8107,
+     1.15749
+    ]
+   }
+  },
+  {
+   "id": "r057",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12469,
+     0.06801,
+     0.06801
+    ],
+    "size_scale": 1.030456,
+    "mass_kg": 0.014793,
+    "friction": 0.7558,
+    "true_xyz_m": [
+     0.23789,
+     -0.0345,
+     -0.16649
+    ],
+    "true_xy_base_link": [
+     0.50489,
+     -0.0345
+    ],
+    "yaw_rad": 2.49178,
+    "long_axis_rad": -2.22061
+   },
+   "floor_friction": 0.9952,
+   "servo_lag_s": 0.0121,
+   "torque_scale": 0.7509,
+   "error": {
+    "angle_rad": -2.40826,
+    "frame_angles_rad": [
+     1.02901,
+     -2.97028,
+     2.24223,
+     0.54764,
+     3.09174
+    ]
+   }
+  },
+  {
+   "id": "r058",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09318,
+     0.05591,
+     0.03624
+    ],
+    "size_scale": 1.035348,
+    "mass_kg": 0.013301,
+    "friction": 0.7365,
+    "true_xyz_m": [
+     0.21809,
+     0.0626,
+     -0.18238
+    ],
+    "true_xy_base_link": [
+     0.48509,
+     0.0626
+    ],
+    "yaw_rad": -2.39788,
+    "long_axis_rad": -2.39788
+   },
+   "floor_friction": 0.6131,
+   "servo_lag_s": 0.1,
+   "torque_scale": 0.8285,
+   "error": {
+    "angle_rad": 3.04549,
+    "frame_angles_rad": [
+     1.11257,
+     1.31827,
+     0.54587,
+     0.01567,
+     1.94765
+    ]
+   }
+  },
+  {
+   "id": "r059",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19601,
+     0.06119,
+     0.06119
+    ],
+    "size_scale": 0.956142,
+    "mass_kg": 0.031204,
+    "friction": 0.37,
+    "true_xyz_m": [
+     0.22515,
+     0.1038,
+     -0.1699
+    ],
+    "true_xy_base_link": [
+     0.49215,
+     0.1038
+    ],
+    "yaw_rad": 1.1891,
+    "long_axis_rad": 2.7599
+   },
+   "floor_friction": 0.6681,
+   "servo_lag_s": 0.0203,
+   "torque_scale": 0.9337,
+   "error": {
+    "angle_rad": 1.81824,
+    "frame_angles_rad": [
+     -1.22182,
+     -2.50544,
+     0.16826,
+     -1.22971,
+     0.83755
+    ]
+   }
+  },
+  {
+   "id": "r060",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08728,
+     0.08728,
+     0.10256
+    ],
+    "size_scale": 1.091059,
+    "mass_kg": 0.01564,
+    "friction": 0.7734,
+    "true_xyz_m": [
+     0.11535,
+     -0.03164,
+     -0.14922
+    ],
+    "true_xy_base_link": [
+     0.38235,
+     -0.03164
+    ],
+    "yaw_rad": -0.37897,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9097,
+   "servo_lag_s": 0.0697,
+   "torque_scale": 0.9202,
+   "error": {
+    "angle_rad": -1.53481,
+    "frame_angles_rad": [
+     -1.3086,
+     2.86799,
+     1.66349,
+     0.19052,
+     1.56104
+    ]
+   }
+  },
+  {
+   "id": "r061",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06658,
+     0.06658,
+     0.06658
+    ],
+    "size_scale": 0.951194,
+    "mass_kg": 0.008218,
+    "friction": 0.3055,
+    "true_xyz_m": [
+     0.28187,
+     0.04635,
+     -0.16721
+    ],
+    "true_xy_base_link": [
+     0.54887,
+     0.04635
+    ],
+    "yaw_rad": 3.09962,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7602,
+   "servo_lag_s": 0.1008,
+   "torque_scale": 0.733,
+   "error": {
+    "angle_rad": -1.28246,
+    "frame_angles_rad": [
+     -0.34798,
+     -2.11392,
+     2.23822,
+     2.4567,
+     -2.4784
+    ]
+   }
+  },
+  {
+   "id": "r062",
+   "seed": 3008,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12438,
+     0.08292,
+     0.00415
+    ],
+    "size_scale": 1.036534,
+    "mass_kg": 0.002811,
+    "friction": 1.1434,
+    "true_xyz_m": [
+     0.11187,
+     0.18171,
+     -0.19843
+    ],
+    "true_xy_base_link": [
+     0.37887,
+     0.18171
+    ],
+    "yaw_rad": -2.24265,
+    "long_axis_rad": -2.24265
+   },
+   "floor_friction": 0.8375,
+   "servo_lag_s": 0.0634,
+   "torque_scale": 0.9632,
+   "error": {
+    "angle_rad": 2.5673,
+    "frame_angles_rad": [
+     0.52939,
+     2.28702,
+     -2.87987,
+     1.02932,
+     -2.45272
+    ]
+   }
+  },
+  {
+   "id": "r063",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.07037,
+     0.07037,
+     0.12901
+    ],
+    "size_scale": 1.066228,
+    "mass_kg": 0.015572,
+    "friction": 0.4499,
+    "true_xyz_m": [
+     0.08991,
+     -0.08684,
+     -0.13599
+    ],
+    "true_xy_base_link": [
+     0.35691,
+     -0.08684
+    ],
+    "yaw_rad": 2.31852,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6848,
+   "servo_lag_s": 0.011,
+   "torque_scale": 0.9605,
+   "error": {
+    "angle_rad": 0.6956,
+    "frame_angles_rad": [
+     -2.25388,
+     -2.16787,
+     -1.57917,
+     0.21523,
+     -2.71403
+    ]
+   }
+  },
+  {
+   "id": "r064",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11622,
+     0.0634,
+     0.0634
+    ],
+    "size_scale": 0.960533,
+    "mass_kg": 0.011771,
+    "friction": 0.787,
+    "true_xyz_m": [
+     0.17575,
+     0.12005,
+     -0.1688
+    ],
+    "true_xy_base_link": [
+     0.44275,
+     0.12005
+    ],
+    "yaw_rad": -0.68831,
+    "long_axis_rad": 0.88248
+   },
+   "floor_friction": 0.971,
+   "servo_lag_s": 0.0217,
+   "torque_scale": 0.9412,
+   "error": {
+    "angle_rad": 0.19623,
+    "frame_angles_rad": [
+     -1.43422,
+     -1.36627,
+     -0.82337,
+     -1.97621,
+     -2.7952
+    ]
+   }
+  },
+  {
+   "id": "r065",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0849,
+     0.05094,
+     0.03302
+    ],
+    "size_scale": 0.943322,
+    "mass_kg": 0.009111,
+    "friction": 1.1282,
+    "true_xyz_m": [
+     0.24293,
+     0.11169,
+     -0.18399
+    ],
+    "true_xy_base_link": [
+     0.50993,
+     0.11169
+    ],
+    "yaw_rad": -1.90229,
+    "long_axis_rad": -1.90229
+   },
+   "floor_friction": 0.679,
+   "servo_lag_s": 0.1114,
+   "torque_scale": 0.8078,
+   "error": {
+    "angle_rad": -0.64248,
+    "frame_angles_rad": [
+     2.91169,
+     -0.60858,
+     -0.63147,
+     -3.11496,
+     3.03389
+    ]
+   }
+  },
+  {
+   "id": "r066",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19153,
+     0.0598,
+     0.0598
+    ],
+    "size_scale": 0.9343,
+    "mass_kg": 0.025469,
+    "friction": 0.7711,
+    "true_xyz_m": [
+     0.19008,
+     0.15888,
+     -0.1706
+    ],
+    "true_xy_base_link": [
+     0.45708,
+     0.15888
+    ],
+    "yaw_rad": -2.59704,
+    "long_axis_rad": -1.02624
+   },
+   "floor_friction": 0.5737,
+   "servo_lag_s": 0.0967,
+   "torque_scale": 0.9813,
+   "error": {
+    "angle_rad": -3.12504,
+    "frame_angles_rad": [
+     2.34855,
+     2.88354,
+     -1.56559,
+     -2.41998,
+     -1.89098
+    ]
+   }
+  },
+  {
+   "id": "r067",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08005,
+     0.08005,
+     0.09405
+    ],
+    "size_scale": 1.000571,
+    "mass_kg": 0.010581,
+    "friction": 0.478,
+    "true_xyz_m": [
+     0.09395,
+     -0.13517,
+     -0.15347
+    ],
+    "true_xy_base_link": [
+     0.36095,
+     -0.13517
+    ],
+    "yaw_rad": 0.73948,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7647,
+   "servo_lag_s": 0.1017,
+   "torque_scale": 0.7444,
+   "error": {
+    "angle_rad": 0.47461,
+    "frame_angles_rad": [
+     -0.66012,
+     -1.67303,
+     -0.31258,
+     2.09708,
+     1.88811
+    ]
+   }
+  },
+  {
+   "id": "r068",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06875,
+     0.06875,
+     0.06875
+    ],
+    "size_scale": 0.982186,
+    "mass_kg": 0.006515,
+    "friction": 1.0981,
+    "true_xyz_m": [
+     0.20813,
+     -0.18903,
+     -0.16612
+    ],
+    "true_xy_base_link": [
+     0.47513,
+     -0.18903
+    ],
+    "yaw_rad": 3.04634,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9194,
+   "servo_lag_s": 0.1049,
+   "torque_scale": 0.8883,
+   "error": {
+    "angle_rad": -2.26947,
+    "frame_angles_rad": [
+     0.64547,
+     -2.52253,
+     2.1035,
+     1.18749,
+     1.5754
+    ]
+   }
+  },
+  {
+   "id": "r069",
+   "seed": 3009,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11622,
+     0.07748,
+     0.00387
+    ],
+    "size_scale": 0.968489,
+    "mass_kg": 0.002696,
+    "friction": 0.8018,
+    "true_xyz_m": [
+     0.20578,
+     0.18391,
+     -0.19856
+    ],
+    "true_xy_base_link": [
+     0.47278,
+     0.18391
+    ],
+    "yaw_rad": -1.75376,
+    "long_axis_rad": -1.75376
+   },
+   "floor_friction": 0.5709,
+   "servo_lag_s": 0.0333,
+   "torque_scale": 0.8778,
+   "error": {
+    "angle_rad": -2.29913,
+    "frame_angles_rad": [
+     -0.72123,
+     0.63883,
+     0.77687,
+     -0.49284,
+     -2.85602
+    ]
+   }
+  },
+  {
+   "id": "r070",
+   "seed": 3010,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06099,
+     0.06099,
+     0.11181
+    ],
+    "size_scale": 0.924069,
+    "mass_kg": 0.010008,
+    "friction": 0.4722,
+    "true_xyz_m": [
+     0.10483,
+     -0.00718,
+     -0.14459
+    ],
+    "true_xy_base_link": [
+     0.37183,
+     -0.00718
+    ],
+    "yaw_rad": -1.71353,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.917,
+   "servo_lag_s": 0.1131,
+   "torque_scale": 0.9868,
+   "error": {
+    "angle_rad": -1.03832,
+    "frame_angles_rad": [
+     0.50159,
+     -1.63981,
+     1.21047,
+     1.00725,
+     1.85306
+    ]
+   }
+  },
+  {
+   "id": "r071",
+   "seed": 3010,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12627,
+     0.06887,
+     0.06887
+    ],
+    "size_scale": 1.043556,
+    "mass_kg": 0.020934,
+    "friction": 0.9783,
+    "true_xyz_m": [
+     0.20095,
+     0.14812,
+     -0.16606
+    ],
+    "true_xy_base_link": [
+     0.46795,
+     0.14812
+    ],
+    "yaw_rad": -0.88797,
+    "long_axis_rad": 0.68282
+   },
+   "floor_friction": 0.5455,
+   "servo_lag_s": 0.077,
+   "torque_scale": 0.8499,
+   "error": {
+    "angle_rad": -1.21815,
+    "frame_angles_rad": [
+     -1.88276,
+     1.10573,
+     -2.03416,
+     -0.64273,
+     -0.21535
+    ]
+   }
+  },
+  {
+   "id": "r072",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0972,
+     0.05832,
+     0.0378
+    ],
+    "size_scale": 1.079961,
+    "mass_kg": 0.01971,
+    "friction": 1.0473,
+    "true_xyz_m": [
+     0.14053,
+     0.10093,
+     -0.1816
+    ],
+    "true_xy_base_link": [
+     0.40753,
+     0.10093
+    ],
+    "yaw_rad": 2.506,
+    "long_axis_rad": 2.506
+   },
+   "floor_friction": 0.8801,
+   "servo_lag_s": 0.1079,
+   "torque_scale": 0.9378,
+   "error": {
+    "angle_rad": 2.89745,
+    "frame_angles_rad": [
+     -1.39441,
+     -1.36866,
+     -0.636,
+     0.10079,
+     -0.86034
+    ]
+   }
+  },
+  {
+   "id": "r073",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19031,
+     0.05941,
+     0.05941
+    ],
+    "size_scale": 0.928356,
+    "mass_kg": 0.024859,
+    "friction": 1.0477,
+    "true_xyz_m": [
+     0.16708,
+     0.13048,
+     -0.17079
+    ],
+    "true_xy_base_link": [
+     0.43408,
+     0.13048
+    ],
+    "yaw_rad": 2.30181,
+    "long_axis_rad": -2.41058
+   },
+   "floor_friction": 0.4059,
+   "servo_lag_s": 0.0965,
+   "torque_scale": 0.793,
+   "error": {
+    "angle_rad": 0.13499,
+    "frame_angles_rad": [
+     2.10802,
+     2.36993,
+     -1.55884,
+     0.80601,
+     0.57595
+    ]
+   }
+  },
+  {
+   "id": "r074",
+   "seed": 3010,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08155,
+     0.08155,
+     0.09582
+    ],
+    "size_scale": 1.019397,
+    "mass_kg": 0.016692,
+    "friction": 1.1825,
+    "true_xyz_m": [
+     0.20583,
+     -0.00139,
+     -0.15259
+    ],
+    "true_xy_base_link": [
+     0.47283,
+     -0.00139
+    ],
+    "yaw_rad": 1.71011,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6077,
+   "servo_lag_s": 0.0763,
+   "torque_scale": 0.8497,
+   "error": {
+    "angle_rad": -3.03426,
+    "frame_angles_rad": [
+     -1.18749,
+     0.18414,
+     0.9374,
+     3.13565,
+     -1.55028
+    ]
+   }
+  },
+  {
+   "id": "r075",
+   "seed": 3010,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07053,
+     0.07053,
+     0.07053
+    ],
+    "size_scale": 1.007515,
+    "mass_kg": 0.008488,
+    "friction": 0.7653,
+    "true_xyz_m": [
+     0.15921,
+     -0.08271,
+     -0.16524
+    ],
+    "true_xy_base_link": [
+     0.42621,
+     -0.08271
+    ],
+    "yaw_rad": 1.0019,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6425,
+   "servo_lag_s": 0.019,
+   "torque_scale": 0.7135,
+   "error": {
+    "angle_rad": -0.93998,
+    "frame_angles_rad": [
+     0.03715,
+     2.28798,
+     1.66353,
+     -1.50018,
+     -2.70908
+    ]
+   }
+  },
+  {
+   "id": "r076",
+   "seed": 3010,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11788,
+     0.07859,
+     0.00393
+    ],
+    "size_scale": 0.982321,
+    "mass_kg": 0.004088,
+    "friction": 1.1335,
+    "true_xyz_m": [
+     0.14779,
+     -0.08257,
+     -0.19854
+    ],
+    "true_xy_base_link": [
+     0.41479,
+     -0.08257
+    ],
+    "yaw_rad": 0.93872,
+    "long_axis_rad": 0.93872
+   },
+   "floor_friction": 0.6107,
+   "servo_lag_s": 0.0156,
+   "torque_scale": 0.7543,
+   "error": {
+    "angle_rad": 3.11963,
+    "frame_angles_rad": [
+     2.30868,
+     -0.3161,
+     -2.0088,
+     -0.97475,
+     -0.14013
+    ]
+   }
+  },
+  {
+   "id": "r077",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.07058,
+     0.07058,
+     0.1294
+    ],
+    "size_scale": 1.069401,
+    "mass_kg": 0.112917,
+    "friction": 1.1774,
+    "true_xyz_m": [
+     0.18513,
+     -0.18828,
+     -0.1358
+    ],
+    "true_xy_base_link": [
+     0.45213,
+     -0.18828
+    ],
+    "yaw_rad": -2.61114,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9778,
+   "servo_lag_s": 0.0593,
+   "torque_scale": 0.9492,
+   "error": {
+    "angle_rad": -2.00677,
+    "frame_angles_rad": [
+     -1.04431,
+     2.74697,
+     -0.55932,
+     -3.01176,
+     1.45044
+    ]
+   }
+  },
+  {
+   "id": "r078",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11209,
+     0.06114,
+     0.06114
+    ],
+    "size_scale": 0.926328,
+    "mass_kg": 0.009783,
+    "friction": 0.9574,
+    "true_xyz_m": [
+     0.08832,
+     -0.12817,
+     -0.16993
+    ],
+    "true_xy_base_link": [
+     0.35532,
+     -0.12817
+    ],
+    "yaw_rad": 1.0247,
+    "long_axis_rad": 2.59549
+   },
+   "floor_friction": 0.4555,
+   "servo_lag_s": 0.0376,
+   "torque_scale": 0.9799,
+   "error": {
+    "angle_rad": -0.22674,
+    "frame_angles_rad": [
+     -1.01984,
+     -1.4126,
+     1.26996,
+     -3.05974,
+     -0.1781
+    ]
+   }
+  },
+  {
+   "id": "r079",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09895,
+     0.05937,
+     0.03848
+    ],
+    "size_scale": 1.099398,
+    "mass_kg": 0.017127,
+    "friction": 0.6641,
+    "true_xyz_m": [
+     0.20118,
+     -0.06484,
+     -0.18126
+    ],
+    "true_xy_base_link": [
+     0.46818,
+     -0.06484
+    ],
+    "yaw_rad": 2.69141,
+    "long_axis_rad": 2.69141
+   },
+   "floor_friction": 0.5931,
+   "servo_lag_s": 0.0751,
+   "torque_scale": 0.8556,
+   "error": {
+    "angle_rad": 2.06198,
+    "frame_angles_rad": [
+     -1.69335,
+     -0.81022,
+     2.74642,
+     0.90076,
+     2.92166
+    ]
+   }
+  },
+  {
+   "id": "r080",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20903,
+     0.06526,
+     0.06526
+    ],
+    "size_scale": 1.019638,
+    "mass_kg": 0.026016,
+    "friction": 0.6676,
+    "true_xyz_m": [
+     0.17344,
+     0.08531,
+     -0.16787
+    ],
+    "true_xy_base_link": [
+     0.44044,
+     0.08531
+    ],
+    "yaw_rad": -0.39228,
+    "long_axis_rad": 1.17852
+   },
+   "floor_friction": 0.4623,
+   "servo_lag_s": 0.0674,
+   "torque_scale": 0.9166,
+   "error": {
+    "angle_rad": 1.48885,
+    "frame_angles_rad": [
+     2.00969,
+     -0.61839,
+     -2.99064,
+     -1.72411,
+     -2.51246
+    ]
+   }
+  },
+  {
+   "id": "r081",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08672,
+     0.08672,
+     0.10189
+    ],
+    "size_scale": 1.083965,
+    "mass_kg": 0.01674,
+    "friction": 0.4776,
+    "true_xyz_m": [
+     0.18067,
+     0.07161,
+     -0.14955
+    ],
+    "true_xy_base_link": [
+     0.44767,
+     0.07161
+    ],
+    "yaw_rad": -2.94039,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.796,
+   "servo_lag_s": 0.0642,
+   "torque_scale": 0.8891,
+   "error": {
+    "angle_rad": -0.03683,
+    "frame_angles_rad": [
+     1.27385,
+     -1.64494,
+     -1.62889,
+     -1.60724,
+     -0.6428
+    ]
+   }
+  },
+  {
+   "id": "r082",
+   "seed": 3011,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.0705,
+     0.0705,
+     0.0705
+    ],
+    "size_scale": 1.007188,
+    "mass_kg": 0.00746,
+    "friction": 0.4903,
+    "true_xyz_m": [
+     0.08904,
+     0.10649,
+     -0.16525
+    ],
+    "true_xy_base_link": [
+     0.35604,
+     0.10649
+    ],
+    "yaw_rad": -0.23612,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7815,
+   "servo_lag_s": 0.0169,
+   "torque_scale": 0.9818,
+   "error": {
+    "angle_rad": 1.53273,
+    "frame_angles_rad": [
+     -1.70055,
+     -0.05126,
+     -1.71608,
+     0.64269,
+     -2.56628
+    ]
+   }
+  },
+  {
+   "id": "r083",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.1129,
+     0.07527,
+     0.00376
+    ],
+    "size_scale": 0.940818,
+    "mass_kg": 0.002658,
+    "friction": 0.3414,
+    "true_xyz_m": [
+     0.20352,
+     0.05791,
+     -0.19862
+    ],
+    "true_xy_base_link": [
+     0.47052,
+     0.05791
+    ],
+    "yaw_rad": 1.7543,
+    "long_axis_rad": 1.7543
+   },
+   "floor_friction": 0.9811,
+   "servo_lag_s": 0.0977,
+   "torque_scale": 0.8942,
+   "error": {
+    "angle_rad": 1.60065,
+    "frame_angles_rad": [
+     -1.5457,
+     2.94071,
+     3.01303,
+     0.09203,
+     -1.61066
+    ]
+   }
+  },
+  {
+   "id": "r084",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06185,
+     0.06185,
+     0.11339
+    ],
+    "size_scale": 0.937082,
+    "mass_kg": 0.062737,
+    "friction": 0.5949,
+    "true_xyz_m": [
+     0.23884,
+     0.06014,
+     -0.14381
+    ],
+    "true_xy_base_link": [
+     0.50584,
+     0.06014
+    ],
+    "yaw_rad": -0.91552,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8725,
+   "servo_lag_s": 0.0831,
+   "torque_scale": 0.9129,
+   "error": {
+    "angle_rad": 1.36418,
+    "frame_angles_rad": [
+     3.02368,
+     0.59334,
+     -2.85137,
+     2.80179,
+     0.16666
+    ]
+   }
+  },
+  {
+   "id": "r085",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11334,
+     0.06182,
+     0.06182
+    ],
+    "size_scale": 0.936732,
+    "mass_kg": 0.011405,
+    "friction": 0.9529,
+    "true_xyz_m": [
+     0.18242,
+     -0.19625,
+     -0.16959
+    ],
+    "true_xy_base_link": [
+     0.44942,
+     -0.19625
+    ],
+    "yaw_rad": -3.05115,
+    "long_axis_rad": -1.48035
+   },
+   "floor_friction": 0.6676,
+   "servo_lag_s": 0.1125,
+   "torque_scale": 0.7658,
+   "error": {
+    "angle_rad": -0.62376,
+    "frame_angles_rad": [
+     0.23422,
+     0.52133,
+     -2.95652,
+     0.32923,
+     -0.56409
+    ]
+   }
+  },
+  {
+   "id": "r086",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09632,
+     0.05779,
+     0.03746
+    ],
+    "size_scale": 1.070229,
+    "mass_kg": 0.012488,
+    "friction": 0.9858,
+    "true_xyz_m": [
+     0.27039,
+     0.12629,
+     -0.18177
+    ],
+    "true_xy_base_link": [
+     0.53739,
+     0.12629
+    ],
+    "yaw_rad": -1.23231,
+    "long_axis_rad": -1.23231
+   },
+   "floor_friction": 0.4503,
+   "servo_lag_s": 0.019,
+   "torque_scale": 0.7486,
+   "error": {
+    "angle_rad": -2.27164,
+    "frame_angles_rad": [
+     0.0989,
+     1.16264,
+     -2.60481,
+     0.31665,
+     0.26681
+    ]
+   }
+  },
+  {
+   "id": "r087",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19763,
+     0.0617,
+     0.0617
+    ],
+    "size_scale": 0.964064,
+    "mass_kg": 0.036038,
+    "friction": 0.4324,
+    "true_xyz_m": [
+     0.11354,
+     -0.06774,
+     -0.16965
+    ],
+    "true_xy_base_link": [
+     0.38054,
+     -0.06774
+    ],
+    "yaw_rad": -1.9715,
+    "long_axis_rad": -0.4007
+   },
+   "floor_friction": 0.8844,
+   "servo_lag_s": 0.0635,
+   "torque_scale": 0.9484,
+   "error": {
+    "angle_rad": -2.38843,
+    "frame_angles_rad": [
+     -2.16068,
+     -0.95779,
+     -1.80889,
+     -1.95117,
+     2.53425
+    ]
+   }
+  },
+  {
+   "id": "r088",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07412,
+     0.07412,
+     0.08709
+    ],
+    "size_scale": 0.92654,
+    "mass_kg": 0.009756,
+    "friction": 0.9599,
+    "true_xyz_m": [
+     0.12583,
+     0.05544,
+     -0.15695
+    ],
+    "true_xy_base_link": [
+     0.39283,
+     0.05544
+    ],
+    "yaw_rad": -0.61108,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.5786,
+   "servo_lag_s": 0.0791,
+   "torque_scale": 0.8384,
+   "error": {
+    "angle_rad": -2.82059,
+    "frame_angles_rad": [
+     0.61103,
+     0.48641,
+     1.73305,
+     0.61832,
+     -2.3539
+    ]
+   }
+  },
+  {
+   "id": "r089",
+   "seed": 3012,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07527,
+     0.07527,
+     0.07527
+    ],
+    "size_scale": 1.07526,
+    "mass_kg": 0.008164,
+    "friction": 0.7365,
+    "true_xyz_m": [
+     0.23923,
+     -0.16816,
+     -0.16287
+    ],
+    "true_xy_base_link": [
+     0.50623,
+     -0.16816
+    ],
+    "yaw_rad": 2.81327,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9786,
+   "servo_lag_s": 0.092,
+   "torque_scale": 0.8773,
+   "error": {
+    "angle_rad": 0.59842,
+    "frame_angles_rad": [
+     -1.89096,
+     -1.98461,
+     -2.3239,
+     -0.31217,
+     2.47857
+    ]
+   }
+  },
+  {
+   "id": "r090",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.122,
+     0.08134,
+     0.00407
+    ],
+    "size_scale": 1.016705,
+    "mass_kg": 0.00416,
+    "friction": 0.932,
+    "true_xyz_m": [
+     0.18796,
+     -0.1984,
+     -0.19847
+    ],
+    "true_xy_base_link": [
+     0.45496,
+     -0.1984
+    ],
+    "yaw_rad": -2.67215,
+    "long_axis_rad": -2.67215
+   },
+   "floor_friction": 0.8681,
+   "servo_lag_s": 0.0511,
+   "torque_scale": 0.8214,
+   "error": {
+    "angle_rad": -0.30147,
+    "frame_angles_rad": [
+     -1.25838,
+     -2.04572,
+     2.25182,
+     0.08792,
+     -1.97676
+    ]
+   }
+  },
+  {
+   "id": "r091",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06033,
+     0.06033,
+     0.1106
+    ],
+    "size_scale": 0.914032,
+    "mass_kg": 0.010488,
+    "friction": 0.6141,
+    "true_xyz_m": [
+     0.12248,
+     0.07614,
+     -0.1452
+    ],
+    "true_xy_base_link": [
+     0.38948,
+     0.07614
+    ],
+    "yaw_rad": -1.42322,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.5399,
+   "servo_lag_s": 0.045,
+   "torque_scale": 0.8113,
+   "error": {
+    "angle_rad": -2.03875,
+    "frame_angles_rad": [
+     0.72188,
+     -0.83587,
+     -1.81148,
+     0.03795,
+     -0.98483
+    ]
+   }
+  },
+  {
+   "id": "r092",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12152,
+     0.06629,
+     0.06629
+    ],
+    "size_scale": 1.004323,
+    "mass_kg": 0.014272,
+    "friction": 0.9504,
+    "true_xyz_m": [
+     0.27158,
+     -0.14174,
+     -0.16736
+    ],
+    "true_xy_base_link": [
+     0.53858,
+     -0.14174
+    ],
+    "yaw_rad": 0.60175,
+    "long_axis_rad": 2.17254
+   },
+   "floor_friction": 0.8014,
+   "servo_lag_s": 0.0034,
+   "torque_scale": 0.8133,
+   "error": {
+    "angle_rad": 2.38655,
+    "frame_angles_rad": [
+     2.39323,
+     1.72682,
+     -0.80173,
+     1.82651,
+     2.02
+    ]
+   }
+  },
+  {
+   "id": "r093",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09352,
+     0.05611,
+     0.03637
+    ],
+    "size_scale": 1.03912,
+    "mass_kg": 0.019658,
+    "friction": 1.1098,
+    "true_xyz_m": [
+     0.0977,
+     0.14702,
+     -0.18232
+    ],
+    "true_xy_base_link": [
+     0.3647,
+     0.14702
+    ],
+    "yaw_rad": -2.28677,
+    "long_axis_rad": -2.28677
+   },
+   "floor_friction": 0.5415,
+   "servo_lag_s": 0.0956,
+   "torque_scale": 0.7146,
+   "error": {
+    "angle_rad": 1.9157,
+    "frame_angles_rad": [
+     1.29831,
+     0.19306,
+     -0.56463,
+     1.76375,
+     1.5163
+    ]
+   }
+  },
+  {
+   "id": "r094",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.20482,
+     0.06394,
+     0.06394
+    ],
+    "size_scale": 0.99911,
+    "mass_kg": 0.029214,
+    "friction": 0.8674,
+    "true_xyz_m": [
+     0.11633,
+     -0.00865,
+     -0.16853
+    ],
+    "true_xy_base_link": [
+     0.38333,
+     -0.00865
+    ],
+    "yaw_rad": -0.24153,
+    "long_axis_rad": 1.32927
+   },
+   "floor_friction": 0.5614,
+   "servo_lag_s": 0.0749,
+   "torque_scale": 0.7192,
+   "error": {
+    "angle_rad": -2.02064,
+    "frame_angles_rad": [
+     1.40476,
+     -2.1645,
+     0.27474,
+     -0.53029,
+     2.70671
+    ]
+   }
+  },
+  {
+   "id": "r095",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08145,
+     0.08145,
+     0.09571
+    ],
+    "size_scale": 1.018145,
+    "mass_kg": 0.013388,
+    "friction": 1.1267,
+    "true_xyz_m": [
+     0.1104,
+     -0.11561,
+     -0.15265
+    ],
+    "true_xy_base_link": [
+     0.3774,
+     -0.11561
+    ],
+    "yaw_rad": 2.5641,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7483,
+   "servo_lag_s": 0.078,
+   "torque_scale": 0.7976,
+   "error": {
+    "angle_rad": -0.75328,
+    "frame_angles_rad": [
+     -2.24618,
+     1.48407,
+     0.87547,
+     1.09153,
+     0.15978
+    ]
+   }
+  },
+  {
+   "id": "r096",
+   "seed": 3013,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07117,
+     0.07117,
+     0.07117
+    ],
+    "size_scale": 1.016747,
+    "mass_kg": 0.007069,
+    "friction": 0.9034,
+    "true_xyz_m": [
+     0.15422,
+     0.0754,
+     -0.16491
+    ],
+    "true_xy_base_link": [
+     0.42122,
+     0.0754
+    ],
+    "yaw_rad": -0.9434,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8389,
+   "servo_lag_s": 0.0737,
+   "torque_scale": 0.9181,
+   "error": {
+    "angle_rad": -0.17084,
+    "frame_angles_rad": [
+     -2.95775,
+     -2.14402,
+     0.96808,
+     -1.45706,
+     -2.54177
+    ]
+   }
+  },
+  {
+   "id": "r097",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12812,
+     0.08541,
+     0.00427
+    ],
+    "size_scale": 1.067648,
+    "mass_kg": 0.005315,
+    "friction": 0.6169,
+    "true_xyz_m": [
+     0.11939,
+     -0.1697,
+     -0.19836
+    ],
+    "true_xy_base_link": [
+     0.38639,
+     -0.1697
+    ],
+    "yaw_rad": 0.13082,
+    "long_axis_rad": 0.13082
+   },
+   "floor_friction": 0.6845,
+   "servo_lag_s": 0.0711,
+   "torque_scale": 0.8229,
+   "error": {
+    "angle_rad": -1.8434,
+    "frame_angles_rad": [
+     0.23548,
+     0.39446,
+     0.40486,
+     1.22616,
+     -0.01403
+    ]
+   }
+  },
+  {
+   "id": "r098",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06036,
+     0.06036,
+     0.11067
+    ],
+    "size_scale": 0.914602,
+    "mass_kg": 0.009687,
+    "friction": 0.3588,
+    "true_xyz_m": [
+     0.15661,
+     0.03581,
+     -0.14517
+    ],
+    "true_xy_base_link": [
+     0.42361,
+     0.03581
+    ],
+    "yaw_rad": 2.15948,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.7626,
+   "servo_lag_s": 0.0056,
+   "torque_scale": 0.8147,
+   "error": {
+    "angle_rad": -1.58282,
+    "frame_angles_rad": [
+     -2.94928,
+     -0.57418,
+     2.51589,
+     -3.12691,
+     1.75618
+    ]
+   }
+  },
+  {
+   "id": "r099",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11445,
+     0.06243,
+     0.06243
+    ],
+    "size_scale": 0.94587,
+    "mass_kg": 0.01,
+    "friction": 1.1792,
+    "true_xyz_m": [
+     0.2303,
+     -0.08517,
+     -0.16929
+    ],
+    "true_xy_base_link": [
+     0.4973,
+     -0.08517
+    ],
+    "yaw_rad": 2.79922,
+    "long_axis_rad": -1.91317
+   },
+   "floor_friction": 0.4867,
+   "servo_lag_s": 0.0576,
+   "torque_scale": 0.8579,
+   "error": {
+    "angle_rad": 0.17522,
+    "frame_angles_rad": [
+     -0.13221,
+     1.49596,
+     1.53406,
+     -2.28762,
+     -3.13906
+    ]
+   }
+  },
+  {
+   "id": "r100",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0959,
+     0.05754,
+     0.0373
+    ],
+    "size_scale": 1.065599,
+    "mass_kg": 0.020206,
+    "friction": 0.8916,
+    "true_xyz_m": [
+     0.128,
+     -0.19833,
+     -0.18185
+    ],
+    "true_xy_base_link": [
+     0.395,
+     -0.19833
+    ],
+    "yaw_rad": 1.96276,
+    "long_axis_rad": 1.96276
+   },
+   "floor_friction": 0.5783,
+   "servo_lag_s": 0.0109,
+   "torque_scale": 0.9108,
+   "error": {
+    "angle_rad": 0.94837,
+    "frame_angles_rad": [
+     -1.82501,
+     -2.64917,
+     -1.12148,
+     1.03527,
+     -1.47835
+    ]
+   }
+  },
+  {
+   "id": "r101",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.21606,
+     0.06745,
+     0.06745
+    ],
+    "size_scale": 1.053946,
+    "mass_kg": 0.046977,
+    "friction": 0.481,
+    "true_xyz_m": [
+     0.08982,
+     -0.01907,
+     -0.16677
+    ],
+    "true_xy_base_link": [
+     0.35682,
+     -0.01907
+    ],
+    "yaw_rad": 0.56889,
+    "long_axis_rad": 2.13969
+   },
+   "floor_friction": 0.4701,
+   "servo_lag_s": 0.0547,
+   "torque_scale": 0.8352,
+   "error": {
+    "angle_rad": -2.70297,
+    "frame_angles_rad": [
+     -2.78797,
+     0.28365,
+     0.80352,
+     -2.66355,
+     2.12814
+    ]
+   }
+  },
+  {
+   "id": "r102",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07465,
+     0.07465,
+     0.08772
+    ],
+    "size_scale": 0.93316,
+    "mass_kg": 0.008324,
+    "friction": 0.6163,
+    "true_xyz_m": [
+     0.17199,
+     0.11942,
+     -0.15664
+    ],
+    "true_xy_base_link": [
+     0.43899,
+     0.11942
+    ],
+    "yaw_rad": -1.17208,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4799,
+   "servo_lag_s": 0.0891,
+   "torque_scale": 0.8558,
+   "error": {
+    "angle_rad": -2.12771,
+    "frame_angles_rad": [
+     -2.46777,
+     2.0714,
+     2.31856,
+     1.71473,
+     -0.18986
+    ]
+   }
+  },
+  {
+   "id": "r103",
+   "seed": 3014,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06411,
+     0.06411,
+     0.06411
+    ],
+    "size_scale": 0.915816,
+    "mass_kg": 0.00777,
+    "friction": 0.3439,
+    "true_xyz_m": [
+     0.17918,
+     0.1247,
+     -0.16845
+    ],
+    "true_xy_base_link": [
+     0.44618,
+     0.1247
+    ],
+    "yaw_rad": -0.1894,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4664,
+   "servo_lag_s": 0.1156,
+   "torque_scale": 0.9571,
+   "error": {
+    "angle_rad": 1.46594,
+    "frame_angles_rad": [
+     -0.32528,
+     -2.6142,
+     3.08751,
+     -2.09227,
+     -1.55026
+    ]
+   }
+  },
+  {
+   "id": "r104",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.1215,
+     0.081,
+     0.00405
+    ],
+    "size_scale": 1.012532,
+    "mass_kg": 0.003153,
+    "friction": 0.9002,
+    "true_xyz_m": [
+     0.28624,
+     0.04676,
+     -0.19847
+    ],
+    "true_xy_base_link": [
+     0.55324,
+     0.04676
+    ],
+    "yaw_rad": -1.74459,
+    "long_axis_rad": -1.74459
+   },
+   "floor_friction": 0.5425,
+   "servo_lag_s": 0.0527,
+   "torque_scale": 0.7205,
+   "error": {
+    "angle_rad": -1.95312,
+    "frame_angles_rad": [
+     -0.70873,
+     1.5395,
+     1.9625,
+     -2.62396,
+     0.63352
+    ]
+   }
+  },
+  {
+   "id": "r105",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06988,
+     0.06988,
+     0.12811
+    ],
+    "size_scale": 1.058731,
+    "mass_kg": 0.016706,
+    "friction": 0.3582,
+    "true_xyz_m": [
+     0.26143,
+     0.15784,
+     -0.13645
+    ],
+    "true_xy_base_link": [
+     0.52843,
+     0.15784
+    ],
+    "yaw_rad": -2.87108,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.72,
+   "servo_lag_s": 0.0766,
+   "torque_scale": 0.9931,
+   "error": {
+    "angle_rad": -2.77884,
+    "frame_angles_rad": [
+     1.41425,
+     -2.58191,
+     2.14762,
+     0.71993,
+     1.62901
+    ]
+   }
+  },
+  {
+   "id": "r106",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12207,
+     0.06659,
+     0.06659
+    ],
+    "size_scale": 1.008867,
+    "mass_kg": 0.13562,
+    "friction": 0.6689,
+    "true_xyz_m": [
+     0.14128,
+     -0.04794,
+     -0.16721
+    ],
+    "true_xy_base_link": [
+     0.40828,
+     -0.04794
+    ],
+    "yaw_rad": -0.28808,
+    "long_axis_rad": 1.28272
+   },
+   "floor_friction": 0.6594,
+   "servo_lag_s": 0.0389,
+   "torque_scale": 0.9807,
+   "error": {
+    "angle_rad": -0.46615,
+    "frame_angles_rad": [
+     0.73743,
+     2.13021,
+     -0.16309,
+     -2.00005,
+     2.11173
+    ]
+   }
+  },
+  {
+   "id": "r107",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09522,
+     0.05713,
+     0.03703
+    ],
+    "size_scale": 1.058024,
+    "mass_kg": 0.017246,
+    "friction": 0.3573,
+    "true_xyz_m": [
+     0.20891,
+     -0.13036,
+     -0.18198
+    ],
+    "true_xy_base_link": [
+     0.47591,
+     -0.13036
+    ],
+    "yaw_rad": 1.03559,
+    "long_axis_rad": 1.03559
+   },
+   "floor_friction": 0.7695,
+   "servo_lag_s": 0.0062,
+   "torque_scale": 0.9017,
+   "error": {
+    "angle_rad": 2.81697,
+    "frame_angles_rad": [
+     -0.49086,
+     0.64066,
+     1.09631,
+     0.90634,
+     -2.91345
+    ]
+   }
+  },
+  {
+   "id": "r108",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.22526,
+     0.07033,
+     0.07033
+    ],
+    "size_scale": 1.098839,
+    "mass_kg": 0.041047,
+    "friction": 0.8262,
+    "true_xyz_m": [
+     0.23883,
+     -0.02701,
+     -0.16534
+    ],
+    "true_xy_base_link": [
+     0.50583,
+     -0.02701
+    ],
+    "yaw_rad": -0.74155,
+    "long_axis_rad": 0.82925
+   },
+   "floor_friction": 0.9349,
+   "servo_lag_s": 0.1007,
+   "torque_scale": 0.809,
+   "error": {
+    "angle_rad": -2.14282,
+    "frame_angles_rad": [
+     2.10373,
+     2.17667,
+     2.23084,
+     -2.78704,
+     -0.88482
+    ]
+   }
+  },
+  {
+   "id": "r109",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08024,
+     0.08024,
+     0.09428
+    ],
+    "size_scale": 1.002999,
+    "mass_kg": 0.010127,
+    "friction": 0.5588,
+    "true_xyz_m": [
+     0.14754,
+     0.0455,
+     -0.15336
+    ],
+    "true_xy_base_link": [
+     0.41454,
+     0.0455
+    ],
+    "yaw_rad": -2.47868,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.683,
+   "servo_lag_s": 0.0248,
+   "torque_scale": 0.8278,
+   "error": {
+    "angle_rad": -1.72052,
+    "frame_angles_rad": [
+     1.94976,
+     -0.84522,
+     -0.42457,
+     -2.77993,
+     0.89863
+    ]
+   }
+  },
+  {
+   "id": "r110",
+   "seed": 3015,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06606,
+     0.06606,
+     0.06606
+    ],
+    "size_scale": 0.943784,
+    "mass_kg": 0.009787,
+    "friction": 0.8967,
+    "true_xyz_m": [
+     0.17688,
+     0.17578,
+     -0.16747
+    ],
+    "true_xy_base_link": [
+     0.44388,
+     0.17578
+    ],
+    "yaw_rad": 0.70354,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8577,
+   "servo_lag_s": 0.0919,
+   "torque_scale": 0.8041,
+   "error": {
+    "angle_rad": 0.85037,
+    "frame_angles_rad": [
+     0.45505,
+     2.38176,
+     -0.83135,
+     -0.02997,
+     0.43954
+    ]
+   }
+  },
+  {
+   "id": "r111",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12873,
+     0.08582,
+     0.00429
+    ],
+    "size_scale": 1.072742,
+    "mass_kg": 0.003464,
+    "friction": 1.149,
+    "true_xyz_m": [
+     0.122,
+     -0.14746,
+     -0.19835
+    ],
+    "true_xy_base_link": [
+     0.389,
+     -0.14746
+    ],
+    "yaw_rad": -2.39783,
+    "long_axis_rad": -2.39783
+   },
+   "floor_friction": 0.6606,
+   "servo_lag_s": 0.0398,
+   "torque_scale": 0.923,
+   "error": {
+    "angle_rad": 2.74535,
+    "frame_angles_rad": [
+     -3.11857,
+     0.89445,
+     2.28945,
+     -2.99031,
+     2.49065
+    ]
+   }
+  },
+  {
+   "id": "r112",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06393,
+     0.06393,
+     0.1172
+    ],
+    "size_scale": 0.968562,
+    "mass_kg": 0.016414,
+    "friction": 0.6281,
+    "true_xyz_m": [
+     0.13076,
+     0.18414,
+     -0.1419
+    ],
+    "true_xy_base_link": [
+     0.39776,
+     0.18414
+    ],
+    "yaw_rad": -0.14344,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9853,
+   "servo_lag_s": 0.0491,
+   "torque_scale": 0.9709,
+   "error": {
+    "angle_rad": 2.25121,
+    "frame_angles_rad": [
+     -0.35408,
+     1.97471,
+     0.51824,
+     -2.93679,
+     -0.5326
+    ]
+   }
+  },
+  {
+   "id": "r113",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.10948,
+     0.05972,
+     0.05972
+    ],
+    "size_scale": 0.9048,
+    "mass_kg": 0.012142,
+    "friction": 0.4088,
+    "true_xyz_m": [
+     0.24992,
+     -0.01153,
+     -0.17064
+    ],
+    "true_xy_base_link": [
+     0.51692,
+     -0.01153
+    ],
+    "yaw_rad": -3.03888,
+    "long_axis_rad": -1.46808
+   },
+   "floor_friction": 0.8086,
+   "servo_lag_s": 0.031,
+   "torque_scale": 0.8087,
+   "error": {
+    "angle_rad": -0.77722,
+    "frame_angles_rad": [
+     2.00641,
+     2.9201,
+     -0.97304,
+     -1.12675,
+     1.46189
+    ]
+   }
+  },
+  {
+   "id": "r114",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.0894,
+     0.05364,
+     0.03477
+    ],
+    "size_scale": 0.993389,
+    "mass_kg": 0.010723,
+    "friction": 0.4461,
+    "true_xyz_m": [
+     0.09664,
+     0.15117,
+     -0.18312
+    ],
+    "true_xy_base_link": [
+     0.36364,
+     0.15117
+    ],
+    "yaw_rad": -2.15078,
+    "long_axis_rad": -2.15078
+   },
+   "floor_friction": 0.7444,
+   "servo_lag_s": 0.1096,
+   "torque_scale": 0.8805,
+   "error": {
+    "angle_rad": 1.32074,
+    "frame_angles_rad": [
+     0.07262,
+     2.73034,
+     0.89835,
+     -0.27747,
+     0.87927
+    ]
+   }
+  },
+  {
+   "id": "r115",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.21428,
+     0.0669,
+     0.0669
+    ],
+    "size_scale": 1.045284,
+    "mass_kg": 0.044865,
+    "friction": 0.8158,
+    "true_xyz_m": [
+     0.22086,
+     -0.11635,
+     -0.16705
+    ],
+    "true_xy_base_link": [
+     0.48786,
+     -0.11635
+    ],
+    "yaw_rad": -2.50984,
+    "long_axis_rad": -0.93904
+   },
+   "floor_friction": 0.6028,
+   "servo_lag_s": 0.0914,
+   "torque_scale": 0.8321,
+   "error": {
+    "angle_rad": -2.94058,
+    "frame_angles_rad": [
+     2.4463,
+     0.58053,
+     -0.703,
+     -1.19239,
+     2.7789
+    ]
+   }
+  },
+  {
+   "id": "r116",
+   "seed": 3016,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07397,
+     0.07397,
+     0.08692
+    ],
+    "size_scale": 0.924684,
+    "mass_kg": 0.013775,
+    "friction": 1.1411,
+    "true_xyz_m": [
+     0.27714,
+     0.0886,
+     -0.15704
+    ],
+    "true_xy_base_link": [
+     0.54414,
+     0.0886
+    ],
+    "yaw_rad": -1.61184,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4591,
+   "servo_lag_s": 0.009,
+   "torque_scale": 0.8889,
+   "error": {
+    "angle_rad": 2.47797,
+    "frame_angles_rad": [
+     1.16277,
+     1.50602,
+     1.76407,
+     2.56846,
+     0.19913
+    ]
+   }
+  },
+  {
+   "id": "r117",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06658,
+     0.06658,
+     0.06658
+    ],
+    "size_scale": 0.951126,
+    "mass_kg": 0.0058,
+    "friction": 0.5687,
+    "true_xyz_m": [
+     0.25317,
+     0.02542,
+     -0.16721
+    ],
+    "true_xy_base_link": [
+     0.52017,
+     0.02542
+    ],
+    "yaw_rad": -0.18688,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6215,
+   "servo_lag_s": 0.1054,
+   "torque_scale": 0.8339,
+   "error": {
+    "angle_rad": 0.16174,
+    "frame_angles_rad": [
+     2.57312,
+     2.96531,
+     0.43317,
+     2.35597,
+     2.8546
+    ]
+   }
+  },
+  {
+   "id": "r118",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11037,
+     0.07358,
+     0.00368
+    ],
+    "size_scale": 0.919775,
+    "mass_kg": 0.002585,
+    "friction": 0.4129,
+    "true_xyz_m": [
+     0.17692,
+     0.11987,
+     -0.19866
+    ],
+    "true_xy_base_link": [
+     0.44392,
+     0.11987
+    ],
+    "yaw_rad": 2.24331,
+    "long_axis_rad": 2.24331
+   },
+   "floor_friction": 0.7425,
+   "servo_lag_s": 0.0365,
+   "torque_scale": 0.7122,
+   "error": {
+    "angle_rad": -0.3053,
+    "frame_angles_rad": [
+     -1.94747,
+     -1.07151,
+     1.32957,
+     -0.357,
+     0.4168
+    ]
+   }
+  },
+  {
+   "id": "r119",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06545,
+     0.06545,
+     0.11999
+    ],
+    "size_scale": 0.991651,
+    "mass_kg": 0.016268,
+    "friction": 0.4185,
+    "true_xyz_m": [
+     0.18031,
+     -0.14753,
+     -0.14051
+    ],
+    "true_xy_base_link": [
+     0.44731,
+     -0.14753
+    ],
+    "yaw_rad": -0.37865,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8313,
+   "servo_lag_s": 0.0094,
+   "torque_scale": 0.8802,
+   "error": {
+    "angle_rad": -0.76324,
+    "frame_angles_rad": [
+     -1.88959,
+     1.1942,
+     -1.03094,
+     -1.97655,
+     -1.21642
+    ]
+   }
+  },
+  {
+   "id": "r120",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11612,
+     0.06334,
+     0.06334
+    ],
+    "size_scale": 0.959644,
+    "mass_kg": 0.010624,
+    "friction": 0.4622,
+    "true_xyz_m": [
+     0.21923,
+     0.18401,
+     -0.16883
+    ],
+    "true_xy_base_link": [
+     0.48623,
+     0.18401
+    ],
+    "yaw_rad": 2.57072,
+    "long_axis_rad": -2.14167
+   },
+   "floor_friction": 0.7747,
+   "servo_lag_s": 0.0113,
+   "torque_scale": 0.762,
+   "error": {
+    "angle_rad": 1.91411,
+    "frame_angles_rad": [
+     0.64313,
+     -2.3394,
+     -2.22521,
+     2.82529,
+     -0.4951
+    ]
+   }
+  },
+  {
+   "id": "r121",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09365,
+     0.05619,
+     0.03642
+    ],
+    "size_scale": 1.040571,
+    "mass_kg": 0.016501,
+    "friction": 0.7416,
+    "true_xyz_m": [
+     0.28257,
+     -0.1104,
+     -0.18229
+    ],
+    "true_xy_base_link": [
+     0.54957,
+     -0.1104
+    ],
+    "yaw_rad": -2.09822,
+    "long_axis_rad": -2.09822
+   },
+   "floor_friction": 0.8668,
+   "servo_lag_s": 0.0752,
+   "torque_scale": 0.878,
+   "error": {
+    "angle_rad": -1.81333,
+    "frame_angles_rad": [
+     -2.04363,
+     1.84494,
+     2.62421,
+     1.72961,
+     -1.0856
+    ]
+   }
+  },
+  {
+   "id": "r122",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.18754,
+     0.05855,
+     0.05855
+    ],
+    "size_scale": 0.914821,
+    "mass_kg": 0.029216,
+    "friction": 0.999,
+    "true_xyz_m": [
+     0.26136,
+     -0.116,
+     -0.17123
+    ],
+    "true_xy_base_link": [
+     0.52836,
+     -0.116
+    ],
+    "yaw_rad": -1.58662,
+    "long_axis_rad": -0.01583
+   },
+   "floor_friction": 0.6268,
+   "servo_lag_s": 0.1194,
+   "torque_scale": 0.904,
+   "error": {
+    "angle_rad": -0.08165,
+    "frame_angles_rad": [
+     1.75807,
+     -2.76188,
+     -0.19752,
+     -2.79385,
+     1.14675
+    ]
+   }
+  },
+  {
+   "id": "r123",
+   "seed": 3017,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08692,
+     0.08692,
+     0.10213
+    ],
+    "size_scale": 1.086493,
+    "mass_kg": 0.017073,
+    "friction": 0.395,
+    "true_xyz_m": [
+     0.19333,
+     0.10823,
+     -0.14943
+    ],
+    "true_xy_base_link": [
+     0.46033,
+     0.10823
+    ],
+    "yaw_rad": 0.37329,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6611,
+   "servo_lag_s": 0.0557,
+   "torque_scale": 0.9909,
+   "error": {
+    "angle_rad": 0.6127,
+    "frame_angles_rad": [
+     -0.92762,
+     -0.84551,
+     -2.41545,
+     -1.82579,
+     -0.01155
+    ]
+   }
+  },
+  {
+   "id": "r124",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06868,
+     0.06868,
+     0.06868
+    ],
+    "size_scale": 0.981197,
+    "mass_kg": 0.010465,
+    "friction": 1.144,
+    "true_xyz_m": [
+     0.14166,
+     -0.02624,
+     -0.16616
+    ],
+    "true_xy_base_link": [
+     0.40866,
+     -0.02624
+    ],
+    "yaw_rad": 0.75901,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6264,
+   "servo_lag_s": 0.0955,
+   "torque_scale": 0.7692,
+   "error": {
+    "angle_rad": -0.83295,
+    "frame_angles_rad": [
+     -1.1112,
+     -1.63696,
+     -2.80374,
+     2.62349,
+     -2.54373
+    ]
+   }
+  },
+  {
+   "id": "r125",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.1151,
+     0.07674,
+     0.00384
+    ],
+    "size_scale": 0.959206,
+    "mass_kg": 0.003908,
+    "friction": 1.0585,
+    "true_xyz_m": [
+     0.27722,
+     0.03957,
+     -0.19858
+    ],
+    "true_xy_base_link": [
+     0.54422,
+     0.03957
+    ],
+    "yaw_rad": -1.44263,
+    "long_axis_rad": -1.44263
+   },
+   "floor_friction": 0.988,
+   "servo_lag_s": 0.1067,
+   "torque_scale": 0.8665,
+   "error": {
+    "angle_rad": 1.02094,
+    "frame_angles_rad": [
+     -0.84,
+     -2.98907,
+     -1.95293,
+     1.38366,
+     -1.21659
+    ]
+   }
+  },
+  {
+   "id": "r126",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06534,
+     0.06534,
+     0.1198
+    ],
+    "size_scale": 0.990057,
+    "mass_kg": 0.01725,
+    "friction": 0.743,
+    "true_xyz_m": [
+     0.20343,
+     0.06001,
+     -0.1406
+    ],
+    "true_xy_base_link": [
+     0.47043,
+     0.06001
+    ],
+    "yaw_rad": 0.59375,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8068,
+   "servo_lag_s": 0.0196,
+   "torque_scale": 0.9969,
+   "error": {
+    "angle_rad": 0.25923,
+    "frame_angles_rad": [
+     -0.57568,
+     2.5093,
+     -1.53654,
+     -2.94326,
+     -2.44956
+    ]
+   }
+  },
+  {
+   "id": "r127",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11271,
+     0.06148,
+     0.06148
+    ],
+    "size_scale": 0.931509,
+    "mass_kg": 0.012847,
+    "friction": 1.0966,
+    "true_xyz_m": [
+     0.10529,
+     0.1721,
+     -0.16976
+    ],
+    "true_xy_base_link": [
+     0.37229,
+     0.1721
+    ],
+    "yaw_rad": -0.5952,
+    "long_axis_rad": 0.9756
+   },
+   "floor_friction": 0.8305,
+   "servo_lag_s": 0.0394,
+   "torque_scale": 0.9597,
+   "error": {
+    "angle_rad": 0.7214,
+    "frame_angles_rad": [
+     -0.52784,
+     -1.2997,
+     -0.15836,
+     0.2051,
+     -0.04443
+    ]
+   }
+  },
+  {
+   "id": "r128",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08226,
+     0.04936,
+     0.03199
+    ],
+    "size_scale": 0.914002,
+    "mass_kg": 0.008635,
+    "friction": 0.4857,
+    "true_xyz_m": [
+     0.14009,
+     0.12777,
+     -0.1845
+    ],
+    "true_xy_base_link": [
+     0.40709,
+     0.12777
+    ],
+    "yaw_rad": -1.95928,
+    "long_axis_rad": -1.95928
+   },
+   "floor_friction": 0.4357,
+   "servo_lag_s": 0.1199,
+   "torque_scale": 0.7405,
+   "error": {
+    "angle_rad": 2.594,
+    "frame_angles_rad": [
+     0.63137,
+     -0.65753,
+     0.67037,
+     2.63895,
+     -2.53641
+    ]
+   }
+  },
+  {
+   "id": "r129",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.19295,
+     0.06024,
+     0.06024
+    ],
+    "size_scale": 0.9412,
+    "mass_kg": 0.025745,
+    "friction": 0.604,
+    "true_xyz_m": [
+     0.11615,
+     -0.08738,
+     -0.17038
+    ],
+    "true_xy_base_link": [
+     0.38315,
+     -0.08738
+    ],
+    "yaw_rad": -1.62517,
+    "long_axis_rad": -0.05437
+   },
+   "floor_friction": 0.734,
+   "servo_lag_s": 0.0097,
+   "torque_scale": 0.9905,
+   "error": {
+    "angle_rad": 1.52837,
+    "frame_angles_rad": [
+     -2.46667,
+     -3.04915,
+     -1.58133,
+     -0.82872,
+     -1.01826
+    ]
+   }
+  },
+  {
+   "id": "r130",
+   "seed": 3018,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.08053,
+     0.08053,
+     0.09462
+    ],
+    "size_scale": 1.0066,
+    "mass_kg": 0.017184,
+    "friction": 0.5666,
+    "true_xyz_m": [
+     0.17195,
+     0.02665,
+     -0.15319
+    ],
+    "true_xy_base_link": [
+     0.43895,
+     0.02665
+    ],
+    "yaw_rad": -2.10977,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9561,
+   "servo_lag_s": 0.037,
+   "torque_scale": 0.9245,
+   "error": {
+    "angle_rad": 1.57482,
+    "frame_angles_rad": [
+     0.60586,
+     2.10655,
+     -2.15585,
+     0.25791,
+     -0.85841
+    ]
+   }
+  },
+  {
+   "id": "r131",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.07268,
+     0.07268,
+     0.07268
+    ],
+    "size_scale": 1.038337,
+    "mass_kg": 0.009386,
+    "friction": 1.0532,
+    "true_xyz_m": [
+     0.17709,
+     0.04364,
+     -0.16416
+    ],
+    "true_xy_base_link": [
+     0.44409,
+     0.04364
+    ],
+    "yaw_rad": -1.35944,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.6423,
+   "servo_lag_s": 0.067,
+   "torque_scale": 0.7756,
+   "error": {
+    "angle_rad": -2.53082,
+    "frame_angles_rad": [
+     2.25441,
+     -2.06389,
+     -1.78937,
+     -1.40494,
+     -2.08434
+    ]
+   }
+  },
+  {
+   "id": "r132",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11683,
+     0.07788,
+     0.00389
+    ],
+    "size_scale": 0.973546,
+    "mass_kg": 0.002666,
+    "friction": 0.8311,
+    "true_xyz_m": [
+     0.1749,
+     0.10118,
+     -0.19855
+    ],
+    "true_xy_base_link": [
+     0.4419,
+     0.10118
+    ],
+    "yaw_rad": 0.93007,
+    "long_axis_rad": 0.93007
+   },
+   "floor_friction": 0.4934,
+   "servo_lag_s": 0.089,
+   "torque_scale": 0.8417,
+   "error": {
+    "angle_rad": -0.7559,
+    "frame_angles_rad": [
+     -0.81056,
+     0.94541,
+     -0.41001,
+     -2.91606,
+     2.82956
+    ]
+   }
+  },
+  {
+   "id": "r133",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06873,
+     0.06873,
+     0.126
+    ],
+    "size_scale": 1.041342,
+    "mass_kg": 0.017683,
+    "friction": 0.6349,
+    "true_xyz_m": [
+     0.08574,
+     0.16567,
+     -0.1375
+    ],
+    "true_xy_base_link": [
+     0.35274,
+     0.16567
+    ],
+    "yaw_rad": 2.39839,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.446,
+   "servo_lag_s": 0.0311,
+   "torque_scale": 0.8506,
+   "error": {
+    "angle_rad": -0.12787,
+    "frame_angles_rad": [
+     0.37079,
+     -1.59302,
+     -1.6954,
+     -0.43257,
+     -0.84356
+    ]
+   }
+  },
+  {
+   "id": "r134",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.12414,
+     0.06771,
+     0.06771
+    ],
+    "size_scale": 1.025925,
+    "mass_kg": 0.013253,
+    "friction": 1.1994,
+    "true_xyz_m": [
+     0.15228,
+     0.04437,
+     -0.16664
+    ],
+    "true_xy_base_link": [
+     0.41928,
+     0.04437
+    ],
+    "yaw_rad": -1.41766,
+    "long_axis_rad": 0.15314
+   },
+   "floor_friction": 0.5014,
+   "servo_lag_s": 0.0826,
+   "torque_scale": 0.8985,
+   "error": {
+    "angle_rad": 0.84469,
+    "frame_angles_rad": [
+     -1.32508,
+     -0.64086,
+     -0.35364,
+     2.81587,
+     -2.02486
+    ]
+   }
+  },
+  {
+   "id": "r135",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.08517,
+     0.0511,
+     0.03312
+    ],
+    "size_scale": 0.946324,
+    "mass_kg": 0.008172,
+    "friction": 1.0463,
+    "true_xyz_m": [
+     0.09701,
+     -0.13505,
+     -0.18394
+    ],
+    "true_xy_base_link": [
+     0.36401,
+     -0.13505
+    ],
+    "yaw_rad": -1.33902,
+    "long_axis_rad": -1.33902
+   },
+   "floor_friction": 0.5757,
+   "servo_lag_s": 0.1166,
+   "torque_scale": 0.8668,
+   "error": {
+    "angle_rad": 0.58736,
+    "frame_angles_rad": [
+     -2.86076,
+     -0.28575,
+     2.20031,
+     2.61602,
+     2.41959
+    ]
+   }
+  },
+  {
+   "id": "r136",
+   "seed": 3022,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.21361,
+     0.06669,
+     0.06669
+    ],
+    "size_scale": 1.041986,
+    "mass_kg": 0.032532,
+    "friction": 1.1474,
+    "true_xyz_m": [
+     0.16066,
+     0.07908,
+     -0.16716
+    ],
+    "true_xy_base_link": [
+     0.42766,
+     0.07908
+    ],
+    "yaw_rad": -2.60681,
+    "long_axis_rad": -1.03602
+   },
+   "floor_friction": 0.7525,
+   "servo_lag_s": 0.0036,
+   "torque_scale": 0.9817,
+   "error": {
+    "angle_rad": -3.01292,
+    "frame_angles_rad": [
+     -2.3939,
+     -0.56777,
+     -1.9463,
+     2.48544,
+     1.28333
+    ]
+   }
+  },
+  {
+   "id": "r137",
+   "seed": 3019,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07589,
+     0.07589,
+     0.08917
+    ],
+    "size_scale": 0.948662,
+    "mass_kg": 0.011084,
+    "friction": 0.3384,
+    "true_xyz_m": [
+     0.12173,
+     0.07101,
+     -0.15591
+    ],
+    "true_xy_base_link": [
+     0.38873,
+     0.07101
+    ],
+    "yaw_rad": -1.97108,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8009,
+   "servo_lag_s": 0.0921,
+   "torque_scale": 0.8893,
+   "error": {
+    "angle_rad": 1.56997,
+    "frame_angles_rad": [
+     -2.27174,
+     -2.79569,
+     -1.02822,
+     -3.06882,
+     1.92375
+    ]
+   }
+  },
+  {
+   "id": "r138",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06472,
+     0.06472,
+     0.06472
+    ],
+    "size_scale": 0.924526,
+    "mass_kg": 0.007785,
+    "friction": 0.3388,
+    "true_xyz_m": [
+     0.10394,
+     0.17427,
+     -0.16814
+    ],
+    "true_xy_base_link": [
+     0.37094,
+     0.17427
+    ],
+    "yaw_rad": 2.20438,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9124,
+   "servo_lag_s": 0.0472,
+   "torque_scale": 0.7672,
+   "error": {
+    "angle_rad": -1.67414,
+    "frame_angles_rad": [
+     -2.41314,
+     1.10541,
+     -2.12764,
+     -0.44945,
+     0.53943
+    ]
+   }
+  },
+  {
+   "id": "r139",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.12709,
+     0.08473,
+     0.00424
+    ],
+    "size_scale": 1.059069,
+    "mass_kg": 0.004368,
+    "friction": 1.0983,
+    "true_xyz_m": [
+     0.22928,
+     0.00552,
+     -0.19838
+    ],
+    "true_xy_base_link": [
+     0.49628,
+     0.00552
+    ],
+    "yaw_rad": -0.15498,
+    "long_axis_rad": -0.15498
+   },
+   "floor_friction": 0.6423,
+   "servo_lag_s": 0.0755,
+   "torque_scale": 0.703,
+   "error": {
+    "angle_rad": 0.02853,
+    "frame_angles_rad": [
+     3.13567,
+     -2.05365,
+     -2.977,
+     1.47397,
+     1.24688
+    ]
+   }
+  },
+  {
+   "id": "r140",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.0622,
+     0.0622,
+     0.11404
+    ],
+    "size_scale": 0.942447,
+    "mass_kg": 0.009243,
+    "friction": 0.5578,
+    "true_xyz_m": [
+     0.10363,
+     -0.12501,
+     -0.14348
+    ],
+    "true_xy_base_link": [
+     0.37063,
+     -0.12501
+    ],
+    "yaw_rad": 2.08282,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.8904,
+   "servo_lag_s": 0.0294,
+   "torque_scale": 0.8396,
+   "error": {
+    "angle_rad": -1.75205,
+    "frame_angles_rad": [
+     0.06486,
+     -2.63772,
+     0.82446,
+     -1.65018,
+     -0.13742
+    ]
+   }
+  },
+  {
+   "id": "r141",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.1138,
+     0.06207,
+     0.06207
+    ],
+    "size_scale": 0.940476,
+    "mass_kg": 0.012537,
+    "friction": 0.4651,
+    "true_xyz_m": [
+     0.09014,
+     0.16277,
+     -0.16946
+    ],
+    "true_xy_base_link": [
+     0.35714,
+     0.16277
+    ],
+    "yaw_rad": -0.30975,
+    "long_axis_rad": 1.26104
+   },
+   "floor_friction": 0.6229,
+   "servo_lag_s": 0.0181,
+   "torque_scale": 0.8448,
+   "error": {
+    "angle_rad": -2.90914,
+    "frame_angles_rad": [
+     0.19291,
+     -0.39836,
+     0.51263,
+     -1.42148,
+     2.91594
+    ]
+   }
+  },
+  {
+   "id": "r142",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09323,
+     0.05594,
+     0.03626
+    ],
+    "size_scale": 1.035918,
+    "mass_kg": 0.066061,
+    "friction": 0.4643,
+    "true_xyz_m": [
+     0.0888,
+     -0.10019,
+     -0.18237
+    ],
+    "true_xy_base_link": [
+     0.3558,
+     -0.10019
+    ],
+    "yaw_rad": -1.70389,
+    "long_axis_rad": -1.70389
+   },
+   "floor_friction": 0.4358,
+   "servo_lag_s": 0.049,
+   "torque_scale": 0.9522,
+   "error": {
+    "angle_rad": -1.57012,
+    "frame_angles_rad": [
+     1.21829,
+     -1.125,
+     2.4499,
+     2.06132,
+     2.41974
+    ]
+   }
+  },
+  {
+   "id": "r143",
+   "seed": 3023,
+   "reachable": true,
+   "object": {
+    "bench_name": "bottle_lying",
+    "type": "bottle",
+    "orientation": "lying",
+    "size_m": [
+     0.21601,
+     0.06744,
+     0.06744
+    ],
+    "size_scale": 1.053724,
+    "mass_kg": 0.034329,
+    "friction": 0.5992,
+    "true_xyz_m": [
+     0.13512,
+     -0.03897,
+     -0.16678
+    ],
+    "true_xy_base_link": [
+     0.40212,
+     -0.03897
+    ],
+    "yaw_rad": 1.94482,
+    "long_axis_rad": -2.76757
+   },
+   "floor_friction": 0.904,
+   "servo_lag_s": 0.0197,
+   "torque_scale": 0.7216,
+   "error": {
+    "angle_rad": 2.11474,
+    "frame_angles_rad": [
+     2.93585,
+     -2.62096,
+     2.86316,
+     2.30289,
+     0.18275
+    ]
+   }
+  },
+  {
+   "id": "r144",
+   "seed": 3020,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_cup",
+    "type": "cup",
+    "orientation": "upright",
+    "size_m": [
+     0.07425,
+     0.07425,
+     0.08725
+    ],
+    "size_scale": 0.928166,
+    "mass_kg": 0.009724,
+    "friction": 1.0643,
+    "true_xyz_m": [
+     0.2291,
+     0.08783,
+     -0.15688
+    ],
+    "true_xy_base_link": [
+     0.4961,
+     0.08783
+    ],
+    "yaw_rad": -1.54321,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.9469,
+   "servo_lag_s": 0.017,
+   "torque_scale": 0.8899,
+   "error": {
+    "angle_rad": 0.20472,
+    "frame_angles_rad": [
+     2.62286,
+     -0.12919,
+     2.68291,
+     0.60966,
+     -0.34556
+    ]
+   }
+  },
+  {
+   "id": "r145",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "paper_ball",
+    "type": "paper_ball",
+    "orientation": "unknown",
+    "size_m": [
+     0.06584,
+     0.06584,
+     0.06584
+    ],
+    "size_scale": 0.940601,
+    "mass_kg": 0.008461,
+    "friction": 1.1017,
+    "true_xyz_m": [
+     0.26883,
+     0.09247,
+     -0.16758
+    ],
+    "true_xy_base_link": [
+     0.53583,
+     0.09247
+    ],
+    "yaw_rad": 2.38826,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.728,
+   "servo_lag_s": 0.0463,
+   "torque_scale": 0.7367,
+   "error": {
+    "angle_rad": -2.28796,
+    "frame_angles_rad": [
+     1.29938,
+     2.18276,
+     -2.76315,
+     2.70554,
+     2.17971
+    ]
+   }
+  },
+  {
+   "id": "r146",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "flat_wrapper",
+    "type": "wrapper",
+    "orientation": "flat",
+    "size_m": [
+     0.11655,
+     0.0777,
+     0.00389
+    ],
+    "size_scale": 0.971278,
+    "mass_kg": 0.003259,
+    "friction": 0.9871,
+    "true_xyz_m": [
+     0.09523,
+     -0.06183,
+     -0.19856
+    ],
+    "true_xy_base_link": [
+     0.36223,
+     -0.06183
+    ],
+    "yaw_rad": -0.49703,
+    "long_axis_rad": -0.49703
+   },
+   "floor_friction": 0.9181,
+   "servo_lag_s": 0.0671,
+   "torque_scale": 0.7892,
+   "error": {
+    "angle_rad": -0.1546,
+    "frame_angles_rad": [
+     -2.77731,
+     -0.96212,
+     1.73744,
+     -2.83995,
+     -2.65142
+    ]
+   }
+  },
+  {
+   "id": "r147",
+   "seed": 3022,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_upright",
+    "type": "can",
+    "orientation": "upright",
+    "size_m": [
+     0.06389,
+     0.06389,
+     0.11713
+    ],
+    "size_scale": 0.96799,
+    "mass_kg": 0.015949,
+    "friction": 0.9726,
+    "true_xyz_m": [
+     0.12881,
+     -0.0967,
+     -0.14194
+    ],
+    "true_xy_base_link": [
+     0.39581,
+     -0.0967
+    ],
+    "yaw_rad": 2.54828,
+    "long_axis_rad": null
+   },
+   "floor_friction": 0.4111,
+   "servo_lag_s": 0.0913,
+   "torque_scale": 0.9628,
+   "error": {
+    "angle_rad": 2.0465,
+    "frame_angles_rad": [
+     1.27268,
+     -1.69074,
+     -1.84965,
+     -0.28943,
+     0.73658
+    ]
+   }
+  },
+  {
+   "id": "r148",
+   "seed": 3021,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_lying",
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+     0.11738,
+     0.06402,
+     0.06402
+    ],
+    "size_scale": 0.970046,
+    "mass_kg": 0.015279,
+    "friction": 0.36,
+    "true_xyz_m": [
+     0.1824,
+     0.07409,
+     -0.16849
+    ],
+    "true_xy_base_link": [
+     0.4494,
+     0.07409
+    ],
+    "yaw_rad": -3.07473,
+    "long_axis_rad": -1.50394
+   },
+   "floor_friction": 0.8865,
+   "servo_lag_s": 0.019,
+   "torque_scale": 0.9965,
+   "error": {
+    "angle_rad": 1.78304,
+    "frame_angles_rad": [
+     0.68797,
+     -0.17987,
+     -1.31987,
+     -2.46446,
+     1.33005
+    ]
+   }
+  },
+  {
+   "id": "r149",
+   "seed": 3022,
+   "reachable": true,
+   "object": {
+    "bench_name": "can_crushed",
+    "type": "can_crushed",
+    "orientation": "flat",
+    "size_m": [
+     0.09646,
+     0.05787,
+     0.03751
+    ],
+    "size_scale": 1.071754,
+    "mass_kg": 0.014197,
+    "friction": 0.7538,
+    "true_xyz_m": [
+     0.2281,
+     -0.0856,
+     -0.18174
+    ],
+    "true_xy_base_link": [
+     0.4951,
+     -0.0856
+    ],
+    "yaw_rad": -0.82494,
+    "long_axis_rad": -0.82494
+   },
+   "floor_friction": 0.8974,
+   "servo_lag_s": 0.0764,
+   "torque_scale": 0.7572,
+   "error": {
+    "angle_rad": 1.57986,
+    "frame_angles_rad": [
+     -3.0028,
+     -0.30606,
+     -2.07733,
+     2.81306,
+     -1.55237
+    ]
+   }
+  }
+ ]
+}
