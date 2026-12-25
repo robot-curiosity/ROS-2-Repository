@@ -114,7 +114,9 @@ def his_sim_rows(folder):
     """Rows (dict) of the his-sim CSVs: friction label, n, first, any."""
     out = []
     for path in sorted(glob.glob(os.path.join(folder, PREFIX +
-                                              'his_planner_his_sim_*.csv'))):
+                                              '*_planner_his_sim_*.csv'))):
+        if path.endswith('.rerun'):
+            continue
         with open(path, newline='') as fh:
             r = list(csv.DictReader(fh))
         n = len(r)

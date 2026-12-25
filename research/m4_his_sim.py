@@ -25,17 +25,78 @@ import subprocess
 import sys
 
 
-def run_cases(his, level, friction, cases):
+PLANNERS = ('his', 'his_short', 'ours')
+
+
+def patch_planner(name):
+    """Swap ONLY the planner of his ``run_path`` (his sim, executor and retry rule stay).
+
+    ``his``: his ``runtime.decide`` (hybrid: silhouette search on concave masks).
+    ``his_short``: his ``fuse`` of the plain ``short`` plan (centre and short axis of the
+    minimum-area rectangle), i.e. his planner without the silhouette search.
+    ``ours``: the mean of the 5 mask centroids and the ORACLE closing yaw (the object's
+    own short axis, ``case['yaw']`` wrapped to -90..90 degrees), no shape search: what our
+    ``yaw_aligned`` does in ``grasp_bench``. It has no memory, so a retry repeats the
+    grasp from a fresh mask burst.
+    """
+    import phase3.integrated as integ
+    if name == 'his':
+        return
+    from dataclasses import replace
+    import numpy as np
+    from phase3.planner import Grasp, component
+    from phase3.runtime import select
+    if name == 'his_short':
+        def decide(masks, history, case=None):
+            frames = [select(masks[0])]
+            for mask in masks[1:]:
+                part = component(mask)
+                frames.append(None if part is None
+                              else {'centroid': tuple(part[2].mean(0))})
+            if frames[0] is None:
+                return None
+            newest = frames[0]
+            pos = [f['centroid'] for f in frames if f is not None]
+            delta = np.mean(pos, axis=0) - newest['centroid']
+            g = newest['short']
+            return replace(g, xy=tuple(g.xy + delta)), (0.0, 0.0, 0.0)
+        integ.decide = decide
+        return
+
+    def decide(masks, history, case=None):
+        cents = []
+        for mask in masks:
+            part = component(mask)
+            if part is not None:
+                cents.append(part[2].mean(0))
+        if not cents or component(masks[0]) is None:
+            return None
+        yaw = float((case['yaw_deg'] + 90) % 180 - 90)
+        return (Grasp(tuple(map(float, np.mean(cents, axis=0))), yaw, 0.0, 0.0),
+                (0.0, 0.0, yaw))
+    integ.decide = decide
+
+
+def run_cases(his, level, friction, cases, planner='his'):
     """Rows (dicts) for ``cases``, one after the other in this process."""
     os.chdir(his)
     sys.path.insert(0, his)
     from phase3.integrated import run_path
+    import phase3.integrated as integ
+    patch_planner(planner)
+    if planner != 'his':
+        base = integ.decide
+        holder = {}
+        integ.decide = lambda masks, history: base(
+            masks, history, holder['case'])
     from phase3.world import build
     rows = []
     for case in cases:
         if friction:
             case = dict(case, friction=friction)
         env = build(case)
+        if planner != 'his':
+            holder['case'] = dict(case, yaw_deg=case['yaw'])
         trace = run_path(env, case, level)['trace']
         env.close()
         del env
@@ -66,6 +127,8 @@ def main(argv=None):
     ap.add_argument('--level', default='offset5',
                     help='his camera condition: clean, offset5, shared5, ...')
     ap.add_argument('--friction', type=float, default=0.0)
+    ap.add_argument('--planner', choices=PLANNERS, default='his',
+                    help='his (default), his_short (no silhouette search), ours (oracle yaw)')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=2,
                     help='separate processes, each with its own share of cases')
@@ -86,13 +149,14 @@ def main(argv=None):
     if args.shard:
         k, n = map(int, args.shard.split('/'))
         write_rows(out, run_cases(his, args.level, args.friction,
-                                  cases[k::n]))
+                                  cases[k::n], args.planner))
         return 0
     n = max(1, args.workers)
     procs = []
     for k in range(n):
         cmd = [sys.executable, os.path.abspath(__file__), '--his-dir', his,
                '--level', args.level, '--friction', str(args.friction),
+               '--planner', args.planner,
                '--limit', str(args.limit), '--shard', '%d/%d' % (k, n),
                '--out', '%s.part%d' % (out, k)]
         procs.append(subprocess.Popen(cmd, cwd=cwd))
@@ -108,9 +172,9 @@ def main(argv=None):
     write_rows(out, rows)
     first = sum(int(r['first_try']) for r in rows)
     anyk = sum(int(r['with_retries']) for r in rows)
-    print('his planner in his sim, level %s, friction %s: %d cases, first try '
+    print('planner %s in his sim, level %s, friction %s: %d cases, first try '
           '%d, with retries %d (%d of 209 proposals screened out)' % (
-              args.level, args.friction or 'case', len(rows), first, anyk,
+              args.planner, args.level, args.friction or 'case', len(rows), first, anyk,
               len(rejected)))
     return 0
 
