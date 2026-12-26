@@ -20,6 +20,7 @@ from trash_vision import config_logic as cl
 from trash_vision import drive_logic as dl
 from trash_vision import ground_projection as gp
 from trash_vision import hardware_check_logic as hl
+from trash_vision.pico_direct import PicoMotors
 from trash_vision import sonar_scheduler as ss
 from trash_vision import ultrasonic_logic as ul
 from trash_vision.hardware_check import default_config_path
@@ -176,16 +177,27 @@ def bench_drive(config, args, keys):
     if not args.wheels_off:
         out('Refused: put the robot on a stand and pass --wheels-off.')
         return bl.FAIL
-    params = cl.node_params(config, 'drive')
-    errors = drive_pin_errors(config)
+    node = cl.wheel_node(config)
+    params = cl.node_params(config, node)
+    if node == 'pico_bridge':
+        if cl.is_unset(params.get('pico_pins')) or \
+                cl.is_unset(params.get('serial_port')):
+            out('pico_bridge.pico_pins or serial_port not set')
+            return bl.SKIP
+        errors = hl.check_pico_pins(list(params['pico_pins']))
+    else:
+        errors = drive_pin_errors(config)
     if errors:
         out('\n'.join(errors))
-        return bl.SKIP if params.get('pwm_pins') == [-1, -1] else bl.FAIL
+        return bl.FAIL
     duty = bl.bench_duty(args.duty, params.get('min_duty', 0.0))
-    out('Pi GPIO backend only (not the Pico). Wheels off the ground.')
+    out('Wheels off the ground. Motors on: %s' % node)
     inverted = {s: bool(params.get('invert_' + s)) for s in bl.SIDES}
-    motors = GpioMotors(params)
+    motors = (PicoMotors if node == 'pico_bridge' else GpioMotors)(params)
     try:
+        if node == 'pico_bridge' and not motors.wait_ready():
+            out('No data from the Pico. %s' % '; '.join(motors.events))
+            return bl.FAIL
         return bl.motor_test(motors, duty, inverted, keys, out,
                              time.monotonic, time.sleep)
     finally:

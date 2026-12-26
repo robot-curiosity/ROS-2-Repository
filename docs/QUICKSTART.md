@@ -34,9 +34,9 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 |---|---|---|
 | check `robot.yaml` | `ros2 run trash_vision hardware_check` (or add `sonar`, `drive`, `arm`, `camera`, `imu_gps`) | nothing |
 | test hardware directly | `ros2 run trash_vision bench sonar` (or `arm`, `camera`, `all`) | nodes stopped |
-| test motors | `ros2 run trash_vision bench drive --wheels-off` | nodes stopped, Pi backend |
+| test motors | `ros2 run trash_vision bench drive --wheels-off` | nodes stopped, Pico plugged in |
 | check sonar names and swaps | `ros2 run trash_vision sonar_test` | `bringup_sonar.launch.py` running |
-| get encoder ticks per rev | `ros2 run trash_vision calibrate_encoders --side left` (then `right`) | drive node stopped |
+| get encoder ticks per rev | `ros2 run trash_vision calibrate_encoders --side left` (then `right`) | `pico_bridge` stopped |
 | check driven distance and turn | `ros2 run trash_vision calibrate_drive` | wheel driver running |
 | tune wheel speed gains | `ros2 run trash_vision tune_wheels` | wheels off, driver running, no other `/cmd_vel` |
 | fit camera pitch | `ros2 run trash_vision calibrate_camera --distance 1.0` | detector running |
@@ -45,7 +45,8 @@ from `~/curiosity_ws/src/ROS-2-Repository`.
 | let it move | `ros2 launch trash_vision bringup.launch.py enable_behavior:=true` | BRINGUP steps 0-8 pass |
 | leave a part out | add `use_arm:=false` (also `use_drive`, `use_ultrasonic`, `use_detector`, `use_gps_imu`) | |
 | start one subsystem | `ros2 launch trash_vision bringup_drive.launch.py` (also `bringup_sonar.launch.py`, `bringup_arm.launch.py`, `bringup_camera.launch.py`, `bringup_imu_gps.launch.py`) | filled values |
-| use the Pico wheel loop | add `wheel_backend:=pico` to `bringup.launch.py` or `bringup_drive.launch.py` | `pico_bridge:` values, [PICO_PROTOCOL.md](PICO_PROTOCOL.md) |
+| set up the Pico (runs the wheels) | [PICO_PROTOCOL.md](PICO_PROTOCOL.md) | `pico_bridge:` values. Wheels on Pi pins instead: add `wheel_backend:=pi` |
+| stop the arm where it is | `ros2 service call /arm/stop std_srvs/srv/Trigger` (turning behavior off does it too) | arm node running. The 12 V switch is still the real stop |
 | go/no-go before a rig pick or a drive | `ros2 run trash_vision preflight rig` (or `robot`), run in the repo folder so it finds `docs/HARDWARE_TESTS.md` (or `--tests <file>`) | `robot`: `bringup_sonar.launch.py` running; detector stopped (stream takes one client) |
 | arm and camera on the bench (rig) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision rig_pick` (`--dry-run` plan only, `--auto` no prompt) | `rig:` values in `robot.yaml`, BRINGUP "Arm and camera on the bench" |
 | fit the camera pose to the arm (camera-to-arm calibration) | `ros2 launch trash_vision rig.launch.py`, then `ros2 run trash_vision calibrate_handeye` (`--load <file>.json` re-fits saved samples) | 6+ cans at spots measured from the arm base, BRINGUP "Arm and camera on the bench" |
@@ -110,11 +111,12 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 | GPIO busy | a node still holds the pins | stop the launch, then `bench` or `calibrate_encoders` |
 | `sonar_test` all FAIL | sonar node not running, or echo wiring | `ros2 launch trash_vision bringup_sonar.launch.py`, `ros2 run trash_vision bench sonar` |
 | no `/odom` | wheel driver not running or idle | `ros2 launch trash_vision bringup_drive.launch.py`, read its warnings |
+| log says `stall`, wheels stopped | a driven wheel gave no encoder counts for 1 s | motor stuck, encoder cable, `invert_enc_*`; it clears at zero speed |
 | wheel turns backwards | invert flag | `invert_left` / `invert_right` |
 | no detections | stream down or wrong `model_path` | `ros2 run trash_vision bench camera` |
 | serial port permission denied | user not in `dialout` | `sudo usermod -aG dialout $USER`, log in again |
 | robot will not move | behavior off, or safety stop (no sonars, obstacle) | `ros2 topic echo /behavior/state`, `ros2 topic echo /behavior/safety` |
-| never reaches PICK | camera cannot see the pick zone and the blind approach is off or has no odometry | `hardware_check camera`; `behavior.blind_approach_enabled: true`; drive node running (see BRINGUP.md) |
+| never reaches PICK | camera cannot see the pick zone and the blind approach is off or has no odometry | `hardware_check camera`; `behavior.blind_approach_enabled: true`; wheel driver running (see BRINGUP.md) |
 
 ## 6. Start the robot on boot
 
@@ -126,11 +128,11 @@ sudo deploy/install.sh
 sudo systemctl start curiosity.target
 ```
 
-Each node (`drive`, `ultrasonic`, `detector`, `arm`, `gps_imu`, `behavior`) runs as its own unit
+Each node (`pico_bridge`, `ultrasonic`, `detector`, `arm`, `gps_imu`, `behavior`) runs as its own unit
 `curiosity-node@<name>.service`, restarts after a crash, and starts on every boot. `behavior`
 always starts with `enabled:=false`, so the robot does not move. Enable it by hand:
 `ros2 param set /behavior enabled true`. Stopping (`sudo systemctl stop curiosity.target`) sends
-SIGINT so the drive node sets the motors to zero. Do not run `bringup.launch.py` while the units
+SIGINT so the wheels are set to zero (the Pico also stops by itself after 0.5 s without commands). Do not run `bringup.launch.py` while the units
 are running (GPIO busy).
 
 - Logs: `journalctl -u 'curiosity-node@*' -f` (journal capped at 200 MB; ROS log folders older

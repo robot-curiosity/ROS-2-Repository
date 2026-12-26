@@ -1,9 +1,8 @@
 """Pico bridge node: same interface as the drive node, wheels run on a Pico.
 
 /cmd_vel in, /odom out. The wheel speed loop runs in firmware/pico_wheels on
-a Raspberry Pi Pico connected over USB serial. Option, not the default: start
-it with `wheel_backend:=pico` (see launch files). Do not run it together with
-the `drive` node.
+a Raspberry Pi Pico connected over USB serial. This is the default wheel
+backend. Do not run it together with the `drive` node.
 """
 
 # Imports:

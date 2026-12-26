@@ -39,6 +39,8 @@ def describe_flags(flags):
         names.append('unconfigured')
     if flags & pp.FLAG_FAULT:
         names.append('fault')
+    if flags & pp.FLAG_STALL:
+        names.append('stall (' + dl.STALL_TEXT + ')')
     return names
 
 

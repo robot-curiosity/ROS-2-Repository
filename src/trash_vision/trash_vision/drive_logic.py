@@ -110,6 +110,46 @@ class PIController:
         return max(-self.limit, min(self.limit, out))
 
 
+# Same as firmware/pico_wheels/control.py:
+# A driven wheel with no encoder counts in its direction for this long stops
+# both sides.
+STALL_S = 1.0
+
+STALL_TEXT = ('wheels stopped: a driven wheel gives no encoder counts. Motor '
+              'stuck, encoder unplugged, or invert_enc_* wrong')
+
+
+class StallGuard:
+    """Trips when a driven wheel does not count in the commanded direction.
+
+    Covers a stuck motor, an unplugged encoder and a wrong invert_enc_*. With
+    no counts the speed loop would keep adding power (a runaway wheel). Stays
+    tripped until the command is zero or changes direction.
+    """
+
+    def __init__(self):
+        """Start not tripped."""
+        self.quiet = [0.0, 0.0]
+        self.asked = None
+        self.tripped = False
+
+    def update(self, target, applied, ticks, dt):
+        """Feed one control step; return True while the wheels must stop."""
+        asked = [(t > 0.0) - (t < 0.0) for t in target]
+        if asked != self.asked or not any(asked):
+            self.asked = asked
+            self.quiet = [0.0, 0.0]
+            self.tripped = False
+        for i in range(2):
+            if applied[i] == 0.0 or applied[i] * ticks[i] > 0.0:
+                self.quiet[i] = 0.0
+            else:
+                self.quiet[i] += dt
+        if max(self.quiet) > STALL_S:
+            self.tripped = True
+        return self.tripped
+
+
 # Differential-drive odometry from encoder tick deltas:
 class DiffDriveOdometry:
     def __init__(self, ticks_per_rev: float, wheel_radius: float,

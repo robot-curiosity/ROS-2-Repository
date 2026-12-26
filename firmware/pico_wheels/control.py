@@ -15,6 +15,11 @@ _QUAD_TABLE = (
 )
 
 
+# A driven wheel with no encoder counts in its direction for this long stops
+# both sides.
+STALL_S = 1.0
+
+
 class QuadratureDecoder:
     """Counts encoder edges from the A and B levels."""
 
@@ -83,6 +88,37 @@ class PIController:
         return max(-self.limit, min(self.limit, out))
 
 
+class StallGuard:
+    """Trips when a driven wheel does not count in the commanded direction.
+
+    Covers a stuck motor, an unplugged encoder and a wrong invert_enc_*. With
+    no counts the speed loop would keep adding power (a runaway wheel). Stays
+    tripped until the command is zero or changes direction.
+    """
+
+    def __init__(self):
+        """Start not tripped."""
+        self.quiet = [0.0, 0.0]
+        self.asked = None
+        self.tripped = False
+
+    def update(self, target, applied, ticks, dt):
+        """Feed one control step; return True while the wheels must stop."""
+        asked = [(t > 0.0) - (t < 0.0) for t in target]
+        if asked != self.asked or not any(asked):
+            self.asked = asked
+            self.quiet = [0.0, 0.0]
+            self.tripped = False
+        for i in range(2):
+            if applied[i] == 0.0 or applied[i] * ticks[i] > 0.0:
+                self.quiet[i] = 0.0
+            else:
+                self.quiet[i] += dt
+        if max(self.quiet) > STALL_S:
+            self.tripped = True
+        return self.tripped
+
+
 class WheelController:
     """Closed-loop speed control of the left and right side."""
 
@@ -95,6 +131,7 @@ class WheelController:
         self.speeds = [0.0, 0.0]
         self.ticks = [0, 0]
         self.watchdog = False
+        self.guard = StallGuard()
         self._pi = [PIController(0.0, 0.0), PIController(0.0, 0.0)]
         self._cmd_ms = None
         self._last_raw = None
@@ -158,6 +195,12 @@ class WheelController:
             self.watchdog = True
         if self.watchdog:
             target = [0.0, 0.0]
+
+        # Open loop (kp = ki = 0, the motor bench test) cannot run away.
+        if (cfg['kp'] or cfg['ki']) and self.guard.update(
+                target, self.applied, d, dt):
+            target = [0.0, 0.0]
+            self.applied = [0.0, 0.0]
 
         inv = [bool(cfg['invert_left']), bool(cfg['invert_right'])]
         out = []

@@ -14,6 +14,7 @@ VERSION = 1
 FLAG_WATCHDOG = 1        # no velocity command arrived in time, wheels stopped
 FLAG_UNCONFIGURED = 2    # PINS and/or CFG not received yet, wheels stopped
 FLAG_FAULT = 4           # hardware setup failed (see the ERR line)
+FLAG_STALL = 8           # a driven wheel gave no encoder counts, wheels stopped
 
 # The Pico's time counter wraps; timestamps are sent modulo this value.
 MS_MODULO = 1 << 30

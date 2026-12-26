@@ -42,23 +42,25 @@ let `hardware_check` catch duplicates.
 
 ## 2. Motors (wheels off the ground)
 
-- Wire: 2x MDD10A, one PWM and one DIR pin per side; motors on the driver outputs.
-- Fill in: `drive.pwm_pins`, `drive.dir_pins`, `drive.invert_left`, `drive.invert_right`.
-- Run: `ros2 launch trash_vision bringup_drive.launch.py`, then in a second terminal `ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}}"`.
+- The wheels run on the Raspberry Pi Pico (decided Dec 25). Put the firmware on it first: [PICO_PROTOCOL.md](PICO_PROTOCOL.md).
+- Wire: 2x MDD10A, one PWM and one DIR pin per side **to the Pico**; motors on the driver outputs; Pico to the Pi by USB; Pico ground to the driver ground.
+- Fill in: `pico_bridge.serial_port`, the first four of `pico_bridge.pico_pins`, `invert_left`, `invert_right`. Give the four encoder pins their planned numbers too, even if nothing is wired yet.
+- First run: `ros2 run trash_vision bench drive --wheels-off` (one side at a time at low power, works without encoders).
+- With encoders (step 3) done: `ros2 launch trash_vision bringup_drive.launch.py`, then in a second terminal `ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}}"`.
 - PASS: both wheels turn forward slowly; Ctrl-C or stopping the publisher stops them within 0.5 s.
-- Common failure: a wheel turns backwards (flip its `invert_*`); a wheel does not start (raise `min_duty`).
+- Common failure: a wheel turns backwards (flip its `invert_*`); a wheel does not start (raise `min_duty`); the log says `stall` (the wheel was driven for 1 s without encoder counts: stuck, unplugged, or `invert_enc_*` wrong; it clears when the command goes to zero).
 
 ## 3. Encoders
 
-- Wire: A and B channel per wheel to GPIO (encoders usually need 3.3 V supply, not 5 V).
-- Fill in: `drive.enc_a_pins`, `drive.enc_b_pins`, then `drive.ticks_per_rev` from the tool below.
+- Wire: A and B channel per side to the Pico (3.3 V signals only).
+- Fill in: the last four of `pico_bridge.pico_pins`, then `pico_bridge.ticks_per_rev` from the tool below.
 - Run: `ros2 run trash_vision calibrate_encoders` (spin each wheel exactly 10 turns by hand; paste the printed line into the yaml). Then `ros2 run trash_vision hardware_check drive`.
 - PASS: `[PASS] drive`; with the wheels spinning forward (step 2 command) `ros2 topic echo /odom` shows x increasing.
 - Common failure: odom x decreases when the wheel rolls forward (set `invert_enc_left` / `invert_enc_right`); ticks look 4x off (count after the gearbox, per wheel rev).
 
 ## 4. Drive calibration
 
-- Fill in: `drive.wheel_radius_m`, `drive.track_width_m` (CAD 0.045 for the 90 mm wheels and 0.481 are not measured), `kp`, `ki` if the speed oscillates (`ros2 run trash_vision tune_wheels`, wheels off the ground, measures the response; see `docs/HARDWARE_TESTS.md`).
+- Fill in: `pico_bridge.wheel_radius_m`, `pico_bridge.track_width_m` (CAD 0.045 for the 90 mm wheels and 0.481 are not measured), `kp`, `ki` if the speed oscillates (`ros2 run trash_vision tune_wheels`, wheels off the ground, measures the response; see `docs/HARDWARE_TESTS.md`).
 - Run: `ros2 run trash_vision calibrate_drive`, put the robot on the floor only when the tool asks, clear 2 m ahead, hand on the power. Paste the printed corrections.
 - PASS: commanded distance matches the tape measure within about 5 %, and a commanded 360 degree turn comes back within about 10 degrees.
 - Common failure: drives a curve (one wheel radius or one invert flag is wrong); turns too little or too much (track width).

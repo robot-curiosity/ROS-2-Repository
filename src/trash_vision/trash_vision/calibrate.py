@@ -19,6 +19,7 @@ import time
 import yaml
 
 from trash_vision import calibration_logic as cl
+from trash_vision import config_logic as cfgl
 from trash_vision import ground_projection as gp
 from trash_vision import hardware_check_logic as hl
 from trash_vision import ultrasonic_logic as ul
@@ -66,6 +67,8 @@ def encoders(argv=None):
     p.add_argument('--side', choices=['left', 'right'], default='left')
     p.add_argument('--config', default=None)
     a = p.parse_args(argv)
+    if cfgl.wheel_node(_config(a.config)) == 'pico_bridge':
+        return _pico_encoders(a)
     from trash_vision.drive_logic import QuadratureDecoder
     from gpiozero import DigitalInputDevice  # lazy: Pi only
     drive = _params(_config(a.config), 'drive')
@@ -90,12 +93,36 @@ def encoders(argv=None):
 
     dev_a.when_activated = dev_a.when_deactivated = on_edge
     dev_b.when_activated = dev_b.when_deactivated = on_edge
+    return _count_turns(a, lambda: state['ticks'])
+
+
+def _pico_encoders(a):
+    """Count through the Pico (the motors stay off)."""
+    from trash_vision.pico_direct import PicoMotors
+    params = _params(_config(a.config), 'pico_bridge')
+    if cfgl.is_unset(params.get('serial_port')) or \
+            cfgl.is_unset(params.get('pico_pins')):
+        print('Set pico_bridge.serial_port and pico_pins in robot.yaml.')
+        return 2
+    print('Stop the pico_bridge node first (it owns the serial port).')
+    pico = PicoMotors(dict(params, invert_enc_left=False,
+                           invert_enc_right=False))
+    try:
+        if not pico.wait_ready():
+            print('No data from the Pico. %s' % '; '.join(pico.events))
+            return 1
+        return _count_turns(a, lambda: pico.counts(a.side))
+    finally:
+        pico.close()
+
+
+def _count_turns(a, read_ticks):
     input('Mark the %s wheel. Turn it exactly %g turns in the forward '
           'direction by hand, then press Enter. Press Enter to start. '
           % (a.side, a.turns))
-    state['ticks'] = 0
+    start = read_ticks()
     input('Counting... press Enter when done. ')
-    total = state['ticks']
+    total = read_ticks() - start
     try:
         tpr = cl.ticks_per_rev(total, a.turns)
     except ValueError as exc:
@@ -104,7 +131,8 @@ def encoders(argv=None):
     print('counted %d ticks in %g turns' % (total, a.turns))
     if cl.spin_direction(total) < 0:
         print('Counts went DOWN for forward: set invert_enc_%s: true' % a.side)
-    print('Paste into drive: ' + cl.yaml_line('ticks_per_rev', round(tpr, 1)))
+    print('Paste into %s: ' % cfgl.wheel_node(_config(a.config))
+          + cl.yaml_line('ticks_per_rev', round(tpr, 1)))
     return 0
 
 
@@ -121,11 +149,13 @@ def drive(argv=None):
     a = p.parse_args(argv)
     from geometry_msgs.msg import Twist
     from nav_msgs.msg import Odometry
-    drive_p = _params(_config(a.config), 'drive')
+    section = cfgl.wheel_node(_config(a.config))
+    drive_p = _params(_config(a.config), section)
     radius = float(drive_p.get('wheel_radius_m', 0.0))
     track = float(drive_p.get('track_width_m', 0.0))
     if radius <= 0 or track <= 0:
-        print('Set drive.wheel_radius_m and drive.track_width_m first.')
+        print('Set wheel_radius_m and track_width_m under %s: first.'
+              % section)
         return 2
     node = _ros_node('calibrate_drive')
     pub = node.create_publisher(Twist, 'cmd_vel', 10)
@@ -141,7 +171,7 @@ def drive(argv=None):
     node.create_subscription(Odometry, 'odom', on_odom, 10)
     _spin_for(node, 1.0)
     if 'pose' not in last:
-        print('No /odom: is the drive node running? Wheels OFF the ground '
+        print('No /odom: is the wheel driver running? Wheels OFF the ground '
               'is fine for this check but then measured values are not real.')
         return 1
 
@@ -171,7 +201,7 @@ def drive(argv=None):
     except ValueError as exc:
         print('FAIL: %s' % exc)
         return 1
-    print('Paste into drive: ' + cl.yaml_line('wheel_radius_m', new_r))
+    print('Paste into %s: ' % section + cl.yaml_line('wheel_radius_m', new_r))
     input('Now mark the robot heading and press Enter to spin in place at '
           '%g rad/s for %g s. ' % (a.turn_speed, a.seconds))
     _, _, yaw_odom = run(0.0, a.turn_speed)
@@ -183,7 +213,7 @@ def drive(argv=None):
     except ValueError as exc:
         print('FAIL: %s' % exc)
         return 1
-    print('Paste into drive: ' + cl.yaml_line('track_width_m', new_t))
+    print('Paste into %s: ' % section + cl.yaml_line('track_width_m', new_t))
     print('Note: fix wheel_radius first, then re-run to check the track.')
     return 0
 

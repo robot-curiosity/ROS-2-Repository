@@ -1,4 +1,7 @@
-# Pin budget (options only, the choice is Bryan's)
+# Pin budget
+
+**Decided Dec 25, 2026: option D, the wheels go on the Pico.** That leaves 6 spare pins on the Pi. The rest of this page is the
+comparison that led to it.
 
 Written by the agent for TODO item 23. No pins in `robot.yaml` were changed.
 Counts are from `robot.yaml` and `docs/TODO.md` (sensor layout). Header facts

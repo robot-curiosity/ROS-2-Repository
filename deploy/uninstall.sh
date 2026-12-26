@@ -1,7 +1,7 @@
 #!/bin/bash
 # Remove the Curiosity auto-start units. Usage: sudo deploy/uninstall.sh
 set -uo pipefail
-NODES="drive ultrasonic detector arm gps_imu behavior"
+NODES="pico_bridge ultrasonic detector arm gps_imu behavior"
 if [ "$(id -u)" -ne 0 ]; then
     echo "Run with sudo." >&2
     exit 1

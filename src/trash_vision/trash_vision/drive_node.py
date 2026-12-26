@@ -60,6 +60,7 @@ class DriveNode(Node):
         self._target = (0.0, 0.0)
         self._cmd_time = self.get_clock().now()
         self._cmd_applied = [0.0, 0.0]
+        self._guard = dl.StallGuard()
         self._dec = [dl.QuadratureDecoder(), dl.QuadratureDecoder()]
         self._pwm = [None, None]
         self._dir = [None, None]
@@ -152,6 +153,13 @@ class DriveNode(Node):
         # Command timeout -> stop:
         if age > p('cmd_timeout_s').value:
             target = (0.0, 0.0)
+
+        was_stalled = self._guard.tripped
+        if self._guard.update(target, self._cmd_applied, d, dt):
+            target = (0.0, 0.0)
+            self._cmd_applied = [0.0, 0.0]
+            if not was_stalled:
+                self.get_logger().error(dl.STALL_TEXT)
 
         max_speed = p('max_wheel_speed_mps').value
         inv = [p('invert_left').value, p('invert_right').value]

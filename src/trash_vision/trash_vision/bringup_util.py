@@ -10,7 +10,7 @@ from launch_ros.actions import Node
 
 from trash_vision.config_logic import SUBSYSTEMS
 
-# Wheel backends: the Pi drive node (default) or the Pico bridge (option).
+# Wheel backends: the Pico bridge (default) or the drive node on Pi pins.
 WHEEL_BACKENDS = {'pi': 'drive', 'pico': 'pico_bridge'}
 
 
@@ -23,11 +23,11 @@ def backend_condition(backend, extra=None):
 
 
 def wheel_backend_argument():
-    """Launch argument wheel_backend:=pi|pico (default pi)."""
+    """Launch argument wheel_backend:=pi|pico (default pico)."""
     return DeclareLaunchArgument(
-        'wheel_backend', default_value='pi',
-        description='pi = drive node on the Pi (default), '
-                    'pico = pico_bridge node, wheel loop on a Pico')
+        'wheel_backend', default_value='pico',
+        description='pico = pico_bridge node, wheel loop on a Pico '
+                    '(default), pi = drive node on Pi pins')
 
 
 def subsystem_launch(subsystem):
