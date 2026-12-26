@@ -54,7 +54,7 @@ jobs:
           timeout -s INT 90 ros2 launch trash_vision sim.launch.py > sim.log 2>&1 || true
           cat sim.log
           ! grep -q "process has died.*exit code 1" sim.log
-          grep -q "arm/pick" sim.log
+          grep -q "arm/pick: item held" sim.log
 
   # Agent PRs into dev merge themselves once the build and tests pass.
   # master is never touched here: it is promoted from dev by hand after a hardware test.

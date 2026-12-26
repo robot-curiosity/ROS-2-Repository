@@ -12,7 +12,9 @@ from geometry_msgs.msg import PointStamped, Twist
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import SetParametersResult
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.signals import SignalHandlerOptions
 from sensor_msgs.msg import Range
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
@@ -298,11 +300,13 @@ class BehaviorNode(Node):
 # Main:
 def main(args=None) -> None:
     """Run the behavior node."""
-    rclpy.init(args=args)
+    # Python handles Ctrl-C itself: ROS would close the publisher before the
+    # last stop command below is sent.
+    rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     node = BehaviorNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node._cmd_pub.publish(Twist())

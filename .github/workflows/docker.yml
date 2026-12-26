@@ -36,7 +36,8 @@ jobs:
           docker/run.sh timeout 20 ros2 topic echo --once /behavior/state && seen=yes
           wait || true
           tail -40 sim.log
-          grep "arm/pick" sim.log
+          grep "arm/pick: item held" sim.log
+          ! grep "publisher's context is invalid" sim.log
           [ "$seen" = yes ]
 
       - name: Every robot node starts and stays up
@@ -46,6 +47,9 @@ jobs:
           docker/run.sh ros2 node list | tee nodes.txt
           docker stop curiosity
           cat up.log
-          for n in pico_bridge ultrasonic detector arm gps_imu behavior; do
+          for n in pico_bridge ultrasonic arm gps_imu behavior; do
             grep -q "^/$n$" nodes.txt || { echo "$n is not running"; exit 1; }
           done
+          # The litter model is only on the Pi; the detector must get that far.
+          grep -q "Loading YOLO model" up.log
+          grep -q "best_ncnn_model' does not exist" up.log

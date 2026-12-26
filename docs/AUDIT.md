@@ -21,6 +21,9 @@ required settings are empty. Field trials are planned from Dec 30.
 | H5 | **The wiring plan does not fit.** 28 GPIO needed, 26 usable | read | Decision D3 |
 | H6 | **No software stop for the arm.** Turning behavior off stops the wheels; an arm move already running finishes (up to 26 s). Only the 12 V switch stops it | read | Keep a hand on the switch; add a stop with D2 |
 
+**Missed by this audit, found hours later by the first container test:** the `behavior` node, the robot's main program, crashed as soon as
+it ran under real ROS (since Nov 13). The audit trusted the unit tests, which replace ROS. CI now runs the real nodes.
+
 ## Fixed in this audit
 
 | # | Bug | Effect |

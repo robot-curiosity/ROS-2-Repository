@@ -5,6 +5,8 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 ## Dec 25, 2026
 
+- **Fixed: the `behavior` node could not run under ROS** since it was written on Nov 13. It overwrote `_clients`, a name ROS uses itself.
+  Hundreds of tests passed because they run the logic without ROS. CI now starts the real nodes and waits for a simulated pickup.
 - **ROS runs in Docker on the Pi** (`docker/run.sh`, decision D1). The image is built and started on an ARM machine by GitHub.
   Not run on the Pi yet: it needs the bigger SD card.
 - **The Pico runs the wheels** (#120, D3). `bench`, `calibrate_encoders`, `calibrate_drive` and `hardware_check` work through it.

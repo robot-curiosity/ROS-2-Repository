@@ -21,8 +21,8 @@ guards handle publishers services subscriptions timers waitables
 '''.split())
 METHODS = set('''
 _wake_executor add_waitable create_client create_publisher create_service
-create_subscription create_timer declare_parameter destroy_node get_clock
-get_logger get_name get_parameter get_parameters set_parameters
+create_subscription create_timer declare_parameter get_clock get_logger
+get_name get_parameter get_parameters set_parameters
 '''.split())
 
 

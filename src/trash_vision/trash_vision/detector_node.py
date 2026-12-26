@@ -7,6 +7,7 @@ import time
 
 import cv2
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 import requests
 from std_msgs.msg import Float32, String
@@ -939,7 +940,7 @@ def main(arguments=None) -> None:
 
         # Spin:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except Exception as error:
         # Validation:
@@ -960,7 +961,7 @@ def main(arguments=None) -> None:
 
         # Shutdown:
         if rclpy.ok():
-            rclpy.shutdown()
+            rclpy.try_shutdown()
 
 
 # Node:
