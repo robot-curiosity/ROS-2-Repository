@@ -65,20 +65,21 @@ ultrasonic:
     fault_limit: 3            # wiring faults in a row (echo never rises or stuck high) before a sonar is published as blocked (0.0 m); 0 = off
 arm:
   ros__parameters:
-    port: ""                  # serial port of the SO101 follower, e.g. /dev/ttyACM0 (ls /dev/ttyACM*)
+    so101_pickup_dir: ""      # folder of Christopher's motor code, e.g. ~/curiosity_ws/src/ROS-2-Repository/so101_pickup (the code that moved the real arm Dec 24; it checks his motor lock, [physical] settings and calibration). Empty = LeRobot on `port`
+    port: ""                  # only for LeRobot: serial port of the SO101 follower, e.g. /dev/ttyACM0 (ls /dev/ttyACM*)
     robot_id: "curiosity_follower"  # LeRobot calibration id
     use_degrees: true         # joint units in degrees
     dry_run: true             # true = log the planned joint targets and send NOTHING to the servos; set false only when the arm is clear and a hand is on its power
     joint_min: [-110.0, -100.0, -96.83, -95.0, -157.21, -10.0]  # lower limit per joint, degrees, from SO-101 URDF (URDF-arm branch so101_arm_macro.xacro). TODO: Bryan to check vs calibrated arm
     joint_max: [110.0, 100.0, 96.83, 95.0, 162.79, 100.0]       # upper limit per joint, same source. A pose outside these is refused, not clamped
-    gripper_open: 50.0        # gripper value when open (calibrate)
+    gripper_open: 100.0       # gripper value when open; wide open, as in the hand-taught grab of Aug 4
     gripper_closed: 0.0       # gripper value when closed (calibrate)
-    grasp_min_gap: 5.0        # gripper must stay open at least this much when holding a can
+    grasp_min_gap: 2.2        # gripper must stay open at least this much when holding an item (Dec 24: 2.5 to 3 with a paper ball, 1.6 empty; one session, check again)
     max_speed: 30.0           # deg/s for the fastest-moving joint (agent default, not measured; TODO: Bryan to tune)
     max_accel: 60.0           # deg/s^2 (agent default, not measured; TODO: Bryan to tune)
     step_period_s: 0.05       # seconds between commanded poses
     move_timeout_s: 10.0      # s allowed for one waypoint (move + settle); on timeout or error the arm goes back to stow
-    reach_tolerance: 4.0      # deg, the arm counts as at a waypoint when every joint but the gripper is this close
+    reach_tolerance: 6.0      # deg, the arm counts as at a waypoint when every joint but the gripper is this close (Dec 24: 4.2 off at rest over its head)
     stow_tolerance: 5.0       # deg, a pose this close to pose_stow counts as stow (moves from/to stow go via pose_hover)
     pick_requires_target: true  # true = arm/pick is refused without a fresh /vision/target inside the ik_zone_* pick zone (set false only for bench tests without the detector)
     state_rate_hz: 10.0       # joint state publish rate
@@ -86,8 +87,8 @@ arm:
     ik_mount_x: 0.267         # m, arm base ahead of base_link (CAD per docs/ROBOT_GEOMETRY.md, not measured). TODO: Bryan to measure
     ik_mount_y: 0.0           # m, arm base left of base_link. TODO: Bryan to measure
     ik_mount_height: 0.2005   # m, arm base above floor (shelf top, CAD 215.5 mm minus 15 mm for the 90 mm wheels, per docs/ROBOT_GEOMETRY.md, not measured)
-    ik_grasp_height: 0.03     # m, gripper tip height above ground when grasping a can. TODO: Bryan to tune
-    ik_clearance: 0.06        # m, pre-grasp/lift height above the grasp point
+    ik_grasp_height: 0.012    # m, gripper tip height above ground when grasping (best in the grasp sim). TODO: Bryan to tune
+    ik_clearance: 0.10        # m, pre-grasp/lift height above the grasp point
     ik_zone_min_x: 0.36       # m, nearest accepted target ahead of base_link (STATE.md 0.35 raised: shelf front edge 0.3245 + 33 mm can radius; not measured)
     ik_zone_max_x: 0.56       # m, farthest accepted target ahead of base_link (pick zone from STATE.md)
     ik_zone_max_abs_y: 0.30   # m, max sideways offset accepted. TODO: Bryan to confirm
@@ -99,7 +100,8 @@ arm:
     pose_pre_grasp: [0.0, -30.0, 60.0, 30.0, 0.0, 50.0]  # placeholder pose, calibrate
     pose_grasp: [0.0, 0.0, 45.0, 20.0, 0.0, 50.0]        # placeholder pose, calibrate
     pose_lift: [0.0, -40.0, 60.0, 30.0, 0.0, 0.0]        # placeholder pose, calibrate
-    pose_deposit: [90.0, -30.0, 60.0, 30.0, 0.0, 50.0]   # placeholder pose, calibrate
+    pose_carry: [-6.3, -40.3, 45.6, 5.1, 7.3, 0.0]       # in front and up, item held; taught by hand Aug 4 (pose "mid" in repo arm-sim), teach again after calibration
+    pose_deposit: [-16.0, -78.5, -78.4, -75.0, 7.4, 98.3]  # over its head, about 25 cm behind the base; taught by hand Aug 4 (pose "drop"), teach again with the bag in place
     pose_hover: [0.0, -90.0, 45.0, 60.0, 0.0, 0.0]       # raised waypoint between stow and any other pose (pan and gripper ignored). TODO: Bryan to set clear of the bag hoop and camera mast
 gps_imu:
   ros__parameters:
@@ -174,7 +176,7 @@ behavior:
     blind_trigger_floor_y: 0.90   # normalized image y of the target at which the blind stretch starts (1.0 = bottom edge)
     blind_lost_floor_y: 0.75      # a target that vanished after being seen at least this low also starts it
     blind_lost_after: 0.5         # s a target must be missing before the lost rule applies
-    blind_pick_x: 0.40            # m ahead of base_link where the target is put before the pick; inside the pick zone 0.36-0.56 (ROBOT_GEOMETRY.md). TODO: Bryan to calibrate with the arm
+    blind_pick_x: 0.48            # m ahead of base_link where the target is put before the pick; inside the pick zone 0.36-0.56 (ROBOT_GEOMETRY.md). TODO: Bryan to calibrate with the arm
     blind_tolerance: 0.03         # m, forward error that counts as arrived
     blind_lateral_tolerance: 0.05  # m, sideways error allowed to start the pick
     blind_speed: 0.12             # m/s during the blind stretch (working value)

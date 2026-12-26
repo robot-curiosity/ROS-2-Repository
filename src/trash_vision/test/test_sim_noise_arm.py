@@ -62,15 +62,15 @@ def test_pick_outside_pick_zone_fails_with_arm_model():
 
 
 def test_pick_unreachable_by_arm_fails():
-    # Inside the zone (x 0.50 m) but 0.25 m to the side: beyond the reach of
+    # Inside the zone (x 0.55 m) but 0.28 m to the side: beyond the reach of
     # the arm mounted as in docs/ROBOT_GEOMETRY.md.
-    w = sl.SimWorld(litter=[(2.5, 2.25)], x=2.0, y=2.0, arm=al.PickConfig())
+    w = sl.SimWorld(litter=[(2.55, 2.28)], x=2.0, y=2.0, arm=al.PickConfig())
     ok, msg = w.pick()
     assert not ok and 'reachable' in msg
 
 
 def test_pick_in_reach_succeeds_without_noise():
-    w = sl.SimWorld(litter=[(2.38, 2.0, 'bottle')], x=2.0, y=2.0,
+    w = sl.SimWorld(litter=[(2.46, 2.0, 'bottle')], x=2.0, y=2.0,
                     arm=al.PickConfig())
     ok, _ = w.pick()
     assert ok and w.held_type == 'bottle'
@@ -81,7 +81,7 @@ def test_pick_in_reach_succeeds_without_noise():
 def test_grasp_probability_zero_never_picks_and_one_always_does():
     for prob, expect in ((0.0, False), (1.0, True)):
         nz = sl.SimNoise(seed=4, grasp_prob={'can': prob})
-        w = sl.SimWorld(litter=[(2.38, 2.0)], x=2.0, y=2.0, noise=nz,
+        w = sl.SimWorld(litter=[(2.46, 2.0)], x=2.0, y=2.0, noise=nz,
                         arm=al.PickConfig())
         assert w.pick()[0] is expect
         assert w.grasp_stats['can'] == [1, int(expect)]

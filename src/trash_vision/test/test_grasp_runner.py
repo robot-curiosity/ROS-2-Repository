@@ -188,7 +188,7 @@ def test_gripper_command_is_kept_while_the_jaws_are_stalled(tmp_path):
 def test_gripper_outside_open_closed_is_refused(tmp_path):
     ctx = make_ctx(tmp_path)
     with pytest.raises(gr.RunnerError):
-        gr.move_gripper(ctx, 80.0)
+        gr.move_gripper(ctx, 110.0)
     with pytest.raises(gr.RunnerError):
         gr.move_gripper(ctx, -5.0)
     assert ctx.backend.writes == []

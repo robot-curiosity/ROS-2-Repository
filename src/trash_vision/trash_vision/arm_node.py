@@ -1,6 +1,7 @@
-"""Arm node: SO101 pick service with a dry-run or LeRobot backend."""
+"""Arm node: SO101 pick service; motor code from so101_pickup or LeRobot."""
 
 # Imports:
+from dataclasses import replace
 import threading
 import time
 
@@ -17,6 +18,7 @@ from std_srvs.srv import Trigger
 # Logic:
 from trash_vision import arm_logic as al
 from trash_vision import arm_safety as asf
+from trash_vision import pickup_backend as pb
 
 
 # Backend that only logs (used when no serial port is set):
@@ -45,13 +47,21 @@ class LeRobotBackend:
 
     def __init__(self, port, robot_id, use_degrees) -> None:
         """Connect to the arm."""
-        # TODO: Bryan to verify against the installed LeRobot version.
-        from lerobot.robots.so101_follower import (
-            SO101Follower, SO101FollowerConfig)
+        try:                    # LeRobot 0.4.4 and newer
+            from lerobot.robots.so_follower import (
+                SO101Follower, SO101FollowerConfig)
+        except ImportError:     # older versions
+            from lerobot.robots.so101_follower import (
+                SO101Follower, SO101FollowerConfig)
+        # Their default lets the arm fall when the program closes.
         cfg = SO101FollowerConfig(
-            port=port, id=robot_id, use_degrees=use_degrees)
+            port=port, id=robot_id, use_degrees=use_degrees,
+            disable_torque_on_disconnect=False)
         self._robot = SO101Follower(cfg)
-        self._robot.connect()
+        # calibrate=True would wait for keys nobody can press in a node.
+        self._robot.connect(calibrate=False)
+        if not self._robot.is_calibrated:
+            raise RuntimeError('arm not calibrated; run lerobot-calibrate')
 
     def read(self):
         """Return the joint positions."""
@@ -93,6 +103,8 @@ class ArmNode(Node):
         super().__init__('arm')
         # TODO: Bryan to fill in the serial port (e.g. /dev/ttyACM0).
         self.declare_parameter('port', '')
+        # Folder of Christopher's motor code; empty = use LeRobot on `port`.
+        self.declare_parameter('so101_pickup_dir', '')
         self.declare_parameter('robot_id', 'curiosity_follower')
         self.declare_parameter('use_degrees', True)
         # dry_run true: plan and log joint targets, never open the servos.
@@ -103,15 +115,15 @@ class ArmNode(Node):
         self.declare_parameter('joint_min', urdf_min)
         self.declare_parameter('joint_max', urdf_max)
         # TODO: Bryan to calibrate gripper values and poses.
-        self.declare_parameter('gripper_open', 50.0)
+        self.declare_parameter('gripper_open', 100.0)
         self.declare_parameter('gripper_closed', 0.0)
-        self.declare_parameter('grasp_min_gap', 5.0)
+        self.declare_parameter('grasp_min_gap', 2.2)
         # Speed limits (agent defaults, not measured). TODO: Bryan to tune.
         self.declare_parameter('max_speed', 30.0)
         self.declare_parameter('max_accel', 60.0)
         self.declare_parameter('step_period_s', 0.05)
         self.declare_parameter('move_timeout_s', 10.0)
-        self.declare_parameter('reach_tolerance', 4.0)
+        self.declare_parameter('reach_tolerance', 6.0)
         self.declare_parameter('stow_tolerance', 5.0)
         self.declare_parameter('pick_requires_target', True)
         self.declare_parameter('state_rate_hz', 10.0)
@@ -121,8 +133,8 @@ class ArmNode(Node):
         self.declare_parameter('ik_mount_x', 0.267)
         self.declare_parameter('ik_mount_y', 0.0)
         self.declare_parameter('ik_mount_height', 0.2005)
-        self.declare_parameter('ik_grasp_height', 0.03)
-        self.declare_parameter('ik_clearance', 0.06)
+        self.declare_parameter('ik_grasp_height', 0.012)
+        self.declare_parameter('ik_clearance', 0.10)
         self.declare_parameter('ik_zone_min_x', 0.36)
         self.declare_parameter('ik_zone_max_x', 0.56)
         self.declare_parameter('ik_zone_max_abs_y', 0.30)
@@ -150,6 +162,8 @@ class ArmNode(Node):
         self._dry_run = bool(self.get_parameter('dry_run').value)
 
         self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._not_ready = None      # why the real arm could not be opened
         self._backend = self._open_backend()
         self._busy = False
         self._target = None
@@ -170,10 +184,20 @@ class ArmNode(Node):
                 Trigger, 'arm/' + seq,
                 lambda req, res, s=seq: self._run(s, res),
                 callback_group=group)
+        self.create_service(
+            Trigger, 'arm/stop', self._on_stop, callback_group=group)
         rate = float(self.get_parameter('state_rate_hz').value)
         self.create_timer(
             1.0 / max(rate, 0.1), self._publish_state,
             callback_group=group)
+
+    # Stop the running move and hold (arm/stop):
+    def _on_stop(self, req, res):
+        self._stop.set()
+        res.success = True
+        res.message = 'arm stopping, it holds where it is'
+        self.get_logger().warning(res.message)
+        return res
 
     # Latest detector target (base_x/base_y in base_link):
     def _on_target(self, msg) -> None:
@@ -190,7 +214,7 @@ class ArmNode(Node):
             self._stored_time = time.monotonic()
 
     # Build the pose table for one pick (IK if enabled and target fresh):
-    def _pick_poses(self):
+    def _pick_poses(self, name='pick'):
         """Return (poses, error). error is None when poses can be used."""
         g = self.get_parameter
         ik = bool(g('ik_enabled').value)
@@ -225,6 +249,8 @@ class ArmNode(Node):
             joint_sign=tuple(g('ik_joint_sign').value),
             joint_offset=tuple(g('ik_joint_offset').value),
             gripper_open=float(g('gripper_open').value))
+        if name == 'touch':       # point AT the target, not beside it
+            cfg = replace(cfg, jaw_offset=0.0)
         poses, why = al.plan_pick_poses(xy[0], xy[1], cfg)
         if poses is None:
             return None, why
@@ -239,6 +265,14 @@ class ArmNode(Node):
                 'arm dry_run: planned joint targets are logged, nothing is '
                 'sent to the servos. Set dry_run: false to move the arm.')
             return DryRunBackend(self._poses['stow'])
+        folder = str(self.get_parameter('so101_pickup_dir').value).strip()
+        if folder:
+            try:
+                return pb.PickupBackend.open(folder)
+            except Exception as exc:
+                self._not_ready = str(exc)
+                self.get_logger().error('%s; picks will be refused' % exc)
+                return DryRunBackend(self._poses['stow'])
         port = self.get_parameter('port').value
         if not port:
             self.get_logger().warning(
@@ -250,8 +284,9 @@ class ArmNode(Node):
                 port, self.get_parameter('robot_id').value,
                 bool(self.get_parameter('use_degrees').value))
         except Exception as exc:
-            self.get_logger().error(
-                'Cannot open arm on %s: %s; using dry-run' % (port, exc))
+            self._not_ready = 'cannot open arm on %s: %s' % (port, exc)
+            self.get_logger().error('%s; picks will be refused'
+                                    % self._not_ready)
             return DryRunBackend(self._poses['stow'])
 
     # Publish joint state:
@@ -275,20 +310,26 @@ class ArmNode(Node):
                 res.success = False
                 res.message = 'arm busy'
                 return res
+            if self._not_ready:
+                res.success = False
+                res.message = self._not_ready
+                return res
+            self._stop.clear()
             self._busy = True
         try:
             grip_open = float(self.get_parameter('gripper_open').value)
             grip_closed = float(self.get_parameter('gripper_closed').value)
             poses = self._poses
             if name in al.TARGET_SEQUENCES:
-                poses, error = self._pick_poses()
+                poses, error = self._pick_poses(name)
                 if error:
                     res.success = False
                     res.message = name + ' rejected: ' + error
                     return res
             targets = al.plan_sequence(
                 name, poses, grip_open, grip_closed)
-            ok, message = self._execute(targets)
+            ok, message = self._execute(
+                targets, poses['grasp'] if name == 'pick' else None)
             res.success = ok
             if ok:
                 res.message = name + ' ' + message
@@ -312,6 +353,9 @@ class ArmNode(Node):
                 res.success = held
                 res.message = ('item held' if held
                                else 'pick finished, nothing in gripper')
+                if not held:      # do not drive with the arm out in front
+                    self._execute(al.plan_sequence(
+                        'stow', self._poses, grip_open, grip_closed))
         except Exception as exc:
             res.success = False
             res.message = 'arm error: %s' % exc
@@ -324,7 +368,7 @@ class ArmNode(Node):
         return res
 
     # Execute targets with limits, hover, speed profile and stow-on-error:
-    def _execute(self, targets):
+    def _execute(self, targets, touch_pose=None):
         g = self.get_parameter
         cfg = asf.MotionConfig(
             limits=self._limits,
@@ -338,7 +382,8 @@ class ArmNode(Node):
             stow_tolerance=float(g('stow_tolerance').value))
         return asf.run_moves(
             _LockedBackend(self._backend, self._lock), targets, cfg,
-            self._dry_run, self.get_logger().info)
+            self._dry_run, self.get_logger().info,
+            touch_pose=touch_pose, should_stop=self._stop.is_set)
 
     # Shutdown:
     def close(self) -> None:
