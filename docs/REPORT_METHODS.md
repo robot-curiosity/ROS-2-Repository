@@ -53,7 +53,7 @@ real trials.
 ## 3. Obstacle sensing
 
 HC-SR04 modules hear each other's pings, so the 8 sonars are fired one at a
-time with a settle gap. Front sensors are fired twice as often (the
+time with a settle gap. Each front sensor is fired six times as often as each other sensor (the
 `front_priority` order). A median filter over the last 3 readings removes
 single spikes. Each ping is classified: no echo within range means no
 obstacle and is reported at maximum range; a sensor whose echo never rises or

@@ -6,6 +6,7 @@ inferred from the recorded state changes. Live parameter changes made during
 the run are not replayed, and a recording that starts mid-mission differs
 until the states line up.
 """
+from collections import deque
 import json
 import math
 
@@ -35,6 +36,7 @@ def replay(events, params=None):
     cfg = machine.p
     ranges, stamps = {}, {}
     target = target_stamp = pose = pose_stamp = None
+    poses = deque(maxlen=150)
     recorded_cmd = None
     out = []
     for event in sorted(events, key=lambda e: e['t']):
@@ -45,8 +47,12 @@ def replay(events, params=None):
             stamps[name] = t
         elif topic == '/vision/target':
             target, target_stamp = _parse_target(data['data']), t
+            age = target.get('frame_age_s') if isinstance(target, dict) else 0
+            if isinstance(age, (int, float)) and age > 0:
+                target['seen_pose'] = bl.pose_at(poses, t - age)
         elif topic == '/odom':
             pose, pose_stamp = (data['x'], data['y'], data['yaw']), t
+            poses.append((t, pose))
         elif topic == '/cmd_vel':
             recorded_cmd = (data['linear'], data['angular'])
         if topic != '/behavior/state':

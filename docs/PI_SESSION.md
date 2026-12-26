@@ -110,7 +110,7 @@ correct and repeat. First a paper ball, then a crushed bottle, then a whole bott
 
 | Item | Result |
 |---|---|
-| Paper ball | **1 of 1.** Rose about 27 cm, more than 10 cm up for 3.7 s on photos, so it meets our rule. It hung by a fold of paper |
+| Paper ball | **1 of 1.** Rose about 27 cm, more than 10 cm up for 3.7 s on photos, so it meets our rule. It hung by a fold of paper, and fell behind the arm when the jaws opened |
 | Crushed bottle, round end past the book | **0 of 1.** The moving jaw pushed that end down and it tipped off |
 
 Claude chose each target by looking at photos and Christopher placed the items. The detector did not aim anything.

@@ -3,6 +3,8 @@
 No ROS needed. Gives a repeatable "collected fraction" for CI and for
 tracking the 80% pickup target in software (not a real-robot number).
 """
+from collections import deque
+
 from trash_vision import behavior_logic as bl
 from trash_vision import safety_logic as sfl
 from trash_vision import search_pattern as sp
@@ -85,7 +87,8 @@ BLIND_PARAMS = {'blind_approach_enabled': True}
 
 def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
                 params=None, recorder_sink=None, search_only=False,
-                noise=None, arm=None, safety=None, camera=None):
+                noise=None, arm=None, safety=None, camera=None,
+                camera_delay_s=0.0):
     """Simulate one mission; return a dict of results.
 
     Keys: total, collected, fraction, duration, states (visit counts),
@@ -101,6 +104,9 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
     its real floor footprint (near limit included) and picks use the position
     the behavior hands the arm. Without ``blind_approach_enabled`` in params
     that exposes the item 54 bug (the pick zone is never visible).
+    camera_delay_s: detections arrive this much later than the picture was
+    taken (about 0.26 s measured on the Pi), with the pose of that moment, as
+    the behavior node adds it.
     The odometry pose is the world pose relative to the start (centre).
     """
     if camera is not None:
@@ -118,6 +124,7 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
     cov_params.update(params or {})
     coverage = CoverageGrid(world, cov_params)
     pending = None  # (action, finish_time)
+    views = deque()  # (time, detection) still on their way (camera_delay_s)
     pick_xy = None   # target position handed to the arm with the request
     visits = {}
     last_state = None
@@ -140,12 +147,19 @@ def run_mission(litter, duration=600.0, dt=0.05, width=4.0, height=4.0,
             if recorder:
                 recorder.update(now)
         r = world.ranges()
+        pose = (world.x - width / 2, world.y - height / 2, world.yaw)
         target = world.target(frame)
+        if camera_delay_s > 0.0:
+            views.append((now, dict(target, seen_pose=pose)))
+            while len(views) > 1 and now - views[1][0] >= camera_delay_s:
+                views.popleft()
+            late = now - views[0][0] >= camera_delay_s
+            target = views[0][1] if late else {'detected': False}
         cmd = machine.step(
             now, target,
             [r['front_1'], r['front_2']], [r['rear_1'], r['rear_2']],
             [r['left_1'], r['left_2']], [r['right_1'], r['right_2']],
-            pose=(world.x - width / 2, world.y - height / 2, world.yaw))
+            pose=pose)
         if recorder:
             recorder.update(now, target)
         if cmd.arm_action and pending is None:

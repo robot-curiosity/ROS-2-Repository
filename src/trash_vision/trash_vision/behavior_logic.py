@@ -157,6 +157,18 @@ def to_base(pose, wx, wy):
     return dx * c + dy * s, -dx * s + dy * c
 
 
+def pose_at(history, stamp, max_error=0.15):
+    """Return the pose recorded closest to stamp, or None.
+
+    history holds (time, (x, y, yaw)), oldest first. None if nothing was
+    recorded within max_error seconds of stamp.
+    """
+    best = min(history, key=lambda h: abs(h[0] - stamp), default=None)
+    if best is None or abs(best[0] - stamp) > max_error:
+        return None
+    return best[1]
+
+
 def valid_target(target, min_confidence):
     """Return True if a /vision/target dict is a usable detection.
 
@@ -432,7 +444,10 @@ class BehaviorMachine:
         x, y = _finite(target.get('base_x')), _finite(target.get('base_y'))
         if self._pose is None or x is None or y is None:
             return
-        self._target_world = to_world(self._pose, x, y)
+        # base_x/base_y are true for where the robot was when the picture was
+        # taken (seen_pose, set by the node), not for where it is now.
+        self._target_world = to_world(
+            target.get('seen_pose') or self._pose, x, y)
 
     def _blind_due(self, now):
         """True when the target is low enough in the image (or just left it)."""

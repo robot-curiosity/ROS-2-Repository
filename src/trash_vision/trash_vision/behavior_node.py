@@ -1,6 +1,7 @@
 """Behavior node: mission state machine and safety output stage."""
 
 # Imports:
+from collections import deque
 import json
 import math
 import os
@@ -66,6 +67,7 @@ class BehaviorNode(Node):
         self._target_stamp = None
         self._pose = None
         self._pose_stamp = None
+        self._poses = deque(maxlen=150)   # recent (time, pose), 3 s at 50 Hz
         self._ranges = {}
         self._range_stamps = {}
         self._stale_after = float(
@@ -162,6 +164,8 @@ class BehaviorNode(Node):
         pos = msg.pose.pose.position
         self._pose = (pos.x, pos.y, yaw)
         self._pose_stamp = self._now()
+        if all(math.isfinite(v) for v in self._pose):
+            self._poses.append((self._pose_stamp, self._pose))
 
     # Target callback:
     def _on_target(self, msg) -> None:
@@ -172,6 +176,13 @@ class BehaviorNode(Node):
         if not isinstance(self._target, dict):
             self._target = None
         self._target_stamp = self._now()
+        if self._target is not None:
+            # Where the robot was when the picture was taken:
+            age = self._target.get('frame_age_s')
+            self._target['seen_pose'] = (
+                bl.pose_at(self._poses, self._target_stamp - age)
+                if isinstance(age, (int, float)) and math.isfinite(age)
+                else None)
 
     # Main loop:
     def _tick(self) -> None:

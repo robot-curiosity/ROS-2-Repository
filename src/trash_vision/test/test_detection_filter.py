@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from trash_vision.detection_filter import (
     Candidate, DetectionFilter, in_region, parse_regions)
 
@@ -114,3 +116,12 @@ def test_payload_returned():
     c = cand()
     c.payload = 7
     assert f.update([c]).payload == 7
+
+
+def test_detector_node_feeds_empty_frames_to_the_filter():
+    # Item: single false hits many frames apart must not add up (audit Dec 25).
+    node = Path(__file__).resolve().parents[1] / 'trash_vision'
+    text = (node / 'detector_node.py').read_text()
+    empty = text.split('if num_boxes == 0:', 1)[1].split('return', 1)[0]
+    assert 'self.detection_filter.update([])' in empty
+

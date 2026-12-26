@@ -306,3 +306,29 @@ def test_blind_state_is_part_of_the_logged_approach():
     rec.update(3.0)
     assert records and records[0]['approached'] and records[0]['picked']
     assert records[0]['success']
+
+
+# --- camera delay (audit, Dec 25) -----------------------------------------
+
+def test_pose_at_picks_the_pose_of_the_picture():
+    history = [(1.0, (0.0, 0.0, 0.0)), (1.1, (0.02, 0.0, 0.0)),
+               (1.2, (0.04, 0.0, 0.0))]
+    assert bl.pose_at(history, 1.11) == (0.02, 0.0, 0.0)
+    assert bl.pose_at(history, 0.5) is None
+    assert bl.pose_at([], 1.0) is None
+
+
+def test_stored_target_uses_the_pose_of_the_picture():
+    machine = bl.BehaviorMachine(BLIND_ON)
+    late = dict(_target(0.9, floor_y=0.7), seen_pose=(0.0, 0.0, 0.0))
+    machine.step(0.0, late, CLEAR, CLEAR, pose=(0.07, 0.0, 0.0))
+    assert machine._target_world == (0.9, 0.0)      # not 0.97
+
+
+def test_mission_still_works_with_the_measured_camera_delay(monkeypatch):
+    # 2 cm: a loose jaw tolerance. Without the pose of the picture the arm
+    # aimed 5 to 7 cm too far and collected 2 of 8.
+    monkeypatch.setattr(sl, 'GRASP_TOLERANCE', 0.02)
+    result = sm.run_mission(sm.OPEN_LITTER, duration=600.0, camera=CAD,
+                            arm=al.PickConfig(), camera_delay_s=0.3)
+    assert result['collected'] == result['total']

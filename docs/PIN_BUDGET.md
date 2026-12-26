@@ -43,6 +43,8 @@ Pin counts are the Pi GPIOs used for the affected signals only.
 | A. Sonar trig via 3-to-8 decoder (e.g. 74HC138), echoes OR-ed into one input | 3 trig + 1 echo = 4 | 8 | 16 | 0 (10 spare) | Needs 2 small ICs, a diode/OR stage and level shifting; works because sonars fire one at a time anyway; echo OR means the node must know which sensor it fired (it does, round-robin); node code change needed |
 | B. Shared trigger line, 8 echoes | 1 trig + 8 echo = 9 | 8 | 21 | 0 (5 spare) | Not compatible with the "one at a time" rule: all sensors would ping together and hear each other. Only usable with a per-sensor enable, which costs pins again. Not recommended |
 | C. I2C GPIO expander (e.g. MCP23017) for the 8 trig lines, echo stays on Pi GPIO | 8 echo (trig on expander, 0 GPIO) | 8 | 20 | 0 (6 spare) | One board on the I2C bus the IMU already uses. Putting echo on the expander too would save 8 more pins but I2C timing (about 100 us steps, ~1.7 cm, plus jitter) is too coarse, so echo stays on the Pi |
+| D. Wheel loop on the Pico over USB (`wheel_backend:=pico`, firmware is in `firmware/pico_wheels`) | 16 | 0 | 20 | 0 (6 spare) | A Pico is available. Also avoids encoder counts lost by Python on the Pi. Not yet run on a real Pico |
+| E. Wheels and sonars on the Pico | 0 | 0 | 4 | 0 (22 spare) | Pico has 26 usable pins and needs 24. The sonar firmware does not exist |
 
 Note on C: with the hybrid, the sonar needs 8 echo GPIOs on the Pi plus the
 existing I2C bus. Total = 8 (echo) + 8 (wheels) + 2 (I2C, shared with IMU)

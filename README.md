@@ -8,6 +8,10 @@ Clone `dev` to try new work, `master` for the tested version.
 
 ## Quick start on the Pi
 
+**These steps need Ubuntu 24.04. The project's Pi runs Debian 13 (checked Dec 25), where the ROS packages below
+cannot be installed; Docker is on it, ROS 2 is not. How ROS will run there is an open decision, see
+[docs/AUDIT.md](docs/AUDIT.md).**
+
 Run each block on the Pi 5 (Ubuntu 24.04). Pins and hardware values are not set yet,
 so every node idles with a warning until you fill in `config/robot.yaml`.
 
