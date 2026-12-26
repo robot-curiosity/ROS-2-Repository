@@ -32,3 +32,5 @@ no hoop (`hoop_rise` 0); the payload is a sphere. **TODO: Bryan (or Christopher'
 floor, bin position along x, hoop height and position, whether the 110 degree pan limit is the real one.**
 
 `grasp_bench.scene.build` got an optional `extra` callback (default None, v2 episodes unchanged).
+
+Run 2: `reach_map.py` maps which release points are reachable per shelf height without any bin position (see RESULTS.md M6 run 2); `best_rail_x` there is grid-edge limited.
