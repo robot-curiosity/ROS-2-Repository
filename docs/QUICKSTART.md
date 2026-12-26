@@ -7,23 +7,16 @@ One page for the Pi. Details: [README.md](../README.md), [BRINGUP.md](BRINGUP.md
 
 ## 1. Setup
 
-Install the ROS 2 Jazzy apt source first ([README.md](../README.md), step 1), then:
+The Pi runs ROS in Docker. As user `christopherg`, with the bigger SD card in:
 
 ```bash
-sudo apt update
-sudo apt install ros-jazzy-ros-base python3-colcon-common-extensions python3-rosdep \
-    python3-pip python3-pytest python3-gpiozero python3-lgpio python3-serial \
-    python3-yaml python3-opencv python3-requests python3-numpy python3-smbus2
-pip install --break-system-packages ultralytics lerobot
-mkdir -p ~/curiosity_ws/src && cd ~/curiosity_ws/src
 git clone -b dev https://github.com/robot-curiosity/ROS-2-Repository.git
-cd ~/curiosity_ws
-source /opt/ros/jazzy/setup.bash
-colcon build --packages-select trash_vision
-source install/setup.bash
+cd ROS-2-Repository
+docker/run.sh ros2 run trash_vision hardware_check      # the first time builds the image
 ```
 
-In every new terminal run the two `source` lines from `~/curiosity_ws`.
+**Put `docker/run.sh` in front of every `ros2 ...` command below.** Camera stream and arm folder:
+[README.md](../README.md), which also has the steps for a computer with Ubuntu 24.04 and no Docker.
 
 ## 2. I want to... / run this
 
@@ -90,13 +83,10 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 
 ## 4. Where values go and where results go
 
-- Values: only `~/curiosity_ws/src/ROS-2-Repository/src/trash_vision/config/robot.yaml`.
-  Pins are BCM numbers. After editing, from `~/curiosity_ws`:
-  `colcon build --packages-select trash_vision && source install/setup.bash`, then restart nodes.
+- Values: only `src/trash_vision/config/robot.yaml`. Sonar pins are Pi BCM numbers, wheel pins are Pico GPIO numbers.
+  After editing, stop and start the nodes (`docker/run.sh` builds at every start).
 - Calibration tools only print lines; paste them into `robot.yaml` yourself.
-  With the Pico, put `ticks_per_rev`, radius and track in `pico_bridge:`. `calibrate_drive`
-  still checks radius and track in `drive:`, and `calibrate_encoders` only reads encoders
-  wired to the Pi (`drive:` pins).
+  Wheel values go in `pico_bridge:`.
 - Pickup logs: `~/curiosity_trials`. Recordings: `~/curiosity_runs`.
   Wheel tuning CSV and plot: `~/curiosity_logs/wheel_tune`.
 - Test results: [HARDWARE_TESTS.md](HARDWARE_TESTS.md). Commit and push it so the agent sees it.
@@ -107,7 +97,7 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 |---|---|---|
 | node warns it is idle | a value it needs is unset | `ros2 run trash_vision hardware_check`, fill it |
 | `[FAIL]` from the check | wrong or duplicate pin or value | read the reason, see [PIN_BUDGET.md](PIN_BUDGET.md) |
-| edits have no effect | not rebuilt | rebuild and source (section 4), restart |
+| edits have no effect | nodes not restarted | stop and start them |
 | GPIO busy | a node still holds the pins | stop the launch, then `bench` or `calibrate_encoders` |
 | `sonar_test` all FAIL | sonar node not running, or echo wiring | `ros2 launch trash_vision bringup_sonar.launch.py`, `ros2 run trash_vision bench sonar` |
 | no `/odom` | wheel driver not running or idle | `ros2 launch trash_vision bringup_drive.launch.py`, read its warnings |
@@ -118,7 +108,7 @@ Single nodes (the launch files start these for you): `ros2 run trash_vision driv
 | robot will not move | behavior off, or safety stop (no sonars, obstacle) | `ros2 topic echo /behavior/state`, `ros2 topic echo /behavior/safety` |
 | never reaches PICK | camera cannot see the pick zone and the blind approach is off or has no odometry | `hardware_check camera`; `behavior.blind_approach_enabled: true`; wheel driver running (see BRINGUP.md) |
 
-## 6. Start the robot on boot
+## 6. Start the robot on boot (not for Docker)
 
 After `colcon build`, once `robot.yaml` is filled in and the checks pass:
 

@@ -2,6 +2,9 @@
 
 Updated Dec 25, 2026. Short on purpose: who is doing what, and which numbers can be trusted.
 
+**Decided Dec 25:** ROS in Docker, Christopher's motor code for the arm, wheels on the Pico. Open problems: [PROBLEMS.md](PROBLEMS.md).
+Changes: [CHANGELOG.md](CHANGELOG.md).
+
 **First pickup aimed from photos: Dec 24.** Claude aimed the real arm by reading photos: paper ball 1 of 1, crushed bottle 0 of 1. **The
 robot's own detector has not aimed a pickup yet**, which needs the camera calibration. Lessons and next steps: `PI_SESSION.md`. Every
 powered move still needs a person at the switch.
@@ -86,12 +89,13 @@ Christopher held the camera over one wood floor indoors. What was in view was ch
 |---|---|---|
 | Jaw friction (can tilt test), bag drop test, jaw opening | Bryan and Christopher, by hand | open, rows in `HARDWARE_TESTS.md` |
 | Push the CAD study script and logs to a branch | Christopher | open |
-| Merge PR #87 (planner) and #88 (camera code) | Christopher | both pass CI |
+| Merge PR #87 (planner) | Christopher | passes CI. #88 (camera code) was merged Dec 25 |
+| Bigger SD card for the Pi (64 GB or more) | Bryan, Christopher | open, needed before ROS can run there |
 | Camera calibration, Saturday Dec 26 | Christopher | planned |
 | Detector failure photos, list below | Christopher | started |
 | Pi power: 5 V 5 A supply, active cooler, free disk space | Christopher | open |
 | Bench sessions on the Pi, see `PI_SESSION.md` | Bryan, Christopher, Bryan's Claude over SSH | first one done Dec 24; next: bottle, ball 5 to 10 times, 9 dots |
-| Benchmark with correct contacts, friction sweep, both planners on real litter sizes | Bryan's agent (M0-M4) | queued |
+| Benchmark with correct contacts, friction sweep, both planners on real litter sizes | Bryan's agent (M0-M4) | done, on `research` |
 | Shelf height tolerance, drop into the bag, collisions by part | Bryan's agent (M6, M7) | queued |
 | Reinforcement learning | nobody | paused until the sims match measurements |
 | Gripper redesign | nobody | paused until rubber or TPU pads are tested |

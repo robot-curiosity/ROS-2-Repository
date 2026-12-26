@@ -3,6 +3,9 @@
 Scope: `dev` in full, `research` results, every branch, open pull requests, CI, the git history (secrets), and a read-only look
 at the Pi. "Run" means it was reproduced by running code; "read" means found by reading. Nothing here was tested on the robot.
 
+**After the audit (same day):** D1, D2 and D3 are decided. H3, H4, H5 and H6 have a fix in the code, H2 too, and M1 and M6 are done. None of the
+fixes has run on the robot. H1 is still open. What is left is kept in [PROBLEMS.md](PROBLEMS.md); the tables below are as found.
+
 **In one paragraph:** the code is tidy and well tested, but the tests check it against a simulator that is kinder than the world. As it
 stands the robot would probably collect nothing, for reasons that do not show in CI. Of 83 hardware tests, 0 have a result, and 12
 required settings are empty. Field trials are planned from Dec 30.
@@ -55,7 +58,7 @@ No secrets in any commit. 752 tests pass. PRs #87, #88, #33 and #3 merge without
 document link is dead. Every setting in `robot.yaml` is used. The robot dashboard refuses public addresses and is read-only by
 default. Research results are labelled as simulation and give intervals.
 
-## Decisions needed
+## Decisions (all three taken Dec 25, as recommended)
 
 | # | Question | Recommendation |
 |---|---|---|

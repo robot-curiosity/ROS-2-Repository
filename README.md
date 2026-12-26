@@ -8,12 +8,27 @@ Clone `dev` to try new work, `master` for the tested version.
 
 ## Quick start on the Pi
 
-**These steps need Ubuntu 24.04. The project's Pi runs Debian 13 (checked Dec 25), where the ROS packages below
-cannot be installed; Docker is on it, ROS 2 is not. How ROS will run there is an open decision, see
-[docs/AUDIT.md](docs/AUDIT.md).**
+The project's Pi runs Debian 13, which has no ROS 2 Jazzy packages, so ROS runs in Docker (decided Dec 25). The image
+is built and tested by GitHub on an ARM machine; **it has not run on the Pi yet**. It needs about 6 GB free, and the
+Pi had 2.9 GB on Dec 25, so put in the bigger SD card (64 GB or more) first.
 
-Run each block on the Pi 5 (Ubuntu 24.04). Pins and hardware values are not set yet,
-so every node idles with a warning until you fill in `config/robot.yaml`.
+    git clone -b dev https://github.com/robot-curiosity/ROS-2-Repository.git
+    cd ROS-2-Repository
+    docker/run.sh ros2 launch trash_vision sim.launch.py     # no hardware needed; the first time builds the image
+    docker/run.sh ros2 run trash_vision hardware_check
+
+Put `docker/run.sh` in front of every `ros2 ...` command in these docs. `docker/run.sh` alone opens a shell. Run it as the
+user `christopherg`, who is in the `docker` group. Edits to `robot.yaml` count at the next start; nothing to rebuild.
+
+- Camera: the container reads the stream at `detector.camera_source`. Start it outside the container:
+  `rpicam-vid -t 0 -n --width 1280 --height 720 --framerate 15 --codec mjpeg --autofocus-mode manual --lens-position 1.0 --listen -o tcp://127.0.0.1:8888`.
+  (The focus is fixed at 1 m so the calibration stays valid.) Only one program can use the camera, so stop Christopher's vision page first.
+- Arm: set `arm.so101_pickup_dir: "/repo/so101_pickup"`. Christopher's calibration is mounted read-only.
+- Starting on boot (`deploy/`) is for a Pi with ROS installed directly, not for Docker.
+
+Pins and hardware values are not set yet, so every node idles with a warning until you fill in `config/robot.yaml`.
+
+## Without Docker (Ubuntu 24.04 only)
 
 1. Install ROS 2 Jazzy (see https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html), then:
 
@@ -59,6 +74,8 @@ After editing `robot.yaml`, run `colcon build --packages-select trash_vision` an
 ## Where to find things
 
 - `docs/QUICKSTART.md`: one page with the command for every task.
+- [`docs/PROBLEMS.md`](docs/PROBLEMS.md): open problems and decisions needed. [`docs/CHANGELOG.md`](docs/CHANGELOG.md): what changed.
+  [`docs/AUDIT.md`](docs/AUDIT.md): the full check of Dec 25.
 - `docs/BRINGUP.md`: the order to bring the robot up, step by step. Start here.
 - `src/trash_vision/config/robot.yaml`: the only file with hardware values (pins, ports, dimensions).
 - Calibration tools (each prints a line to paste into `robot.yaml`):

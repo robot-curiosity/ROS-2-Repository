@@ -36,7 +36,7 @@ class TrashDetector(Node):
                 # Model:
                 (
                     'model_path',
-                    '/home/christopherg/best_ncnn_model',
+                    '/home/christopherg/cleaning-robot/models/best_ncnn_model',
                 ),
 
                 # Camera:
