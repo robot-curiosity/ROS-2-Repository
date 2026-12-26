@@ -22,7 +22,7 @@ Bag variants (agent's assumptions, not measured):
   then only means it landed inside the mouth footprint.
 """
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy as np
@@ -31,7 +31,7 @@ from dev_snapshot import arm_logic as al
 from grasp_bench import ik
 from grasp_bench import scene
 from grasp_bench import scripted as sc
-from grasp_bench.sim import GraspSim, HARD_FLOOR_N
+from grasp_bench.sim import GraspSim, HARD_FLOOR_N, HELD_DIST
 
 PARK_Z = -5.0              # the bag body waits this far below the floor until used
 CONTACT_EVERY = 2          # drop contacts are checked every 4 ms
@@ -72,6 +72,8 @@ class DropParams:
     aim_dx: float = 0.0         # release point offset from the mouth centre (m, x)
     open_units_s: float = 100.0  # gripper opening speed, units per second
     open_to: float = 100.0       # gripper value after opening
+    carry_deg_s: float = sc.MOVE_DEG_S  # arm joint speed during the carry (run 2)
+    via_up: float = 0.0          # m: go over the mouth this much higher first (run 2)
 
 
 def bag_geoms(layout):
@@ -129,6 +131,8 @@ class DropSim(GraspSim):
         self.entered = False        # item went below the rim inside the mouth
         self.part = {}
         self.unstable = False       # MuJoCo reset itself after a NaN
+        self.arm_links = {}         # 'linkA|linkB' -> [peak N, count] (run 2)
+        self.lost_at = None         # carry progress (0-1) when the item let go (run 2)
         super().__init__(ep, stow, contact_scale=contact_scale,
                          extra=make_extra(layout, variant))
         m = self.model
@@ -200,6 +204,12 @@ class DropSim(GraspSim):
             key = '-'.join(sorted((a, b)))
             if c.geom1 in self.arm_geoms and c.geom2 in self.arm_geoms:
                 key = 'arm-arm'
+                names = sorted(
+                    m.body(m.geom_bodyid[g]).name for g in (c.geom1, c.geom2))
+                mujoco.mj_contactForce(m, d, i, force)
+                lk = self.arm_links.setdefault('|'.join(names), [0.0, 0])
+                lk[0] = max(lk[0], float(force[0]))
+                lk[1] += 1
             mujoco.mj_contactForce(m, d, i, force)
             rec = self.pairs.setdefault(key, [0.0, 0.0, 0])
             rec[0] = max(rec[0], float(force[0]))
@@ -236,6 +246,28 @@ def release_pose(layout, params, guess=None):
     return None
 
 
+def carry_move(sim, pose, deg_s):
+    """Joint-space move like ``Scripted._move`` that also notes when the item lets go.
+
+    ``sim.lost_at`` becomes the progress (0 to 1, over ALL carry moves so far
+    counted per move) of the first step at which the item is more than the
+    held distance from the gripper site. The default speed gives the same
+    commands as ``Scripted._move`` (run 1).
+    """
+    cur = np.array(sim.last_command(), float)
+    goal = np.array(pose, float)
+    goal[5] = cur[5]
+    n = max(1, int(math.ceil(
+        np.max(np.abs(goal[:5] - cur[:5])) / deg_s / sc.STEP_S)))
+    for i in range(1, n + 1):
+        sim.write(list(cur + (goal - cur) * i / n))
+        sim.sleep(sc.STEP_S)
+        if sim.lost_at is None:
+            gap = np.linalg.norm(sim.object_pos() - sim.data.site_xpos[sim.site])
+            if gap > HELD_DIST:
+                sim.lost_at = round(i / n, 2)
+
+
 def classify_miss(sim, over_mouth_at_release):
     """Why an item is not in the bag: a short word."""
     if not over_mouth_at_release:
@@ -265,7 +297,11 @@ def run_drop(sim, policy, params):
     if not lift['success']:
         return out
     sim.start_log()
-    sc.Scripted._move(sim, list(q_rel) + [0.0], grip=None)
+    if params.via_up > 0.0:
+        q_via = release_pose(lay, replace(params, above=params.above + params.via_up))
+        if q_via is not None:
+            carry_move(sim, list(q_via) + [0.0], params.carry_deg_s)
+    carry_move(sim, list(q_rel) + [0.0], params.carry_deg_s)
     sim.show_bag()
     sim.sleep(0.3)
     carry = sim.score()
@@ -286,6 +322,9 @@ def run_drop(sim, policy, params):
             and 'bag' not in k and 'litter' not in k and 'floor' not in k]
     out['hard_pairs'] = ';'.join(sorted(hard))
     out['no_hard'] = int(not hard)
+    out['lost_at'] = sim.lost_at
+    out['arm_links'] = {k: [round(f, 2), n]
+                        for k, (f, n) in sorted(sim.arm_links.items())}
     out['pairs'] = {k: [round(f, 2), round(dep, 4), n]
                     for k, (f, dep, n) in sorted(sim.pairs.items())}
     out['time_s'] = round(sim.clock(), 2)

@@ -13,6 +13,7 @@ ILLUSTRATIVE, and RESULTS.md (M7) for the protocol.
 """
 import argparse
 import csv
+import itertools
 import json
 import multiprocessing as mp
 import sys
@@ -28,7 +29,7 @@ COLUMNS = ('variant', 'above', 'aim_dx', 'open_units_s', 'open_to', 'object',
            'err_cm', 'seed', 'obj_mu', 'route', 'held_lift', 'held_carry',
            'in_bag', 'no_hard', 'miss', 'hard_pairs', 'released_x',
            'released_y', 'final_x', 'final_y', 'final_z', 'time_s', 'reason',
-           'pairs_json')
+           'lost_at', 'arm_links_json', 'carry_deg_s', 'via_up', 'pairs_json')
 
 
 def run_one(job):
@@ -53,6 +54,9 @@ def run_one(job):
         'released_x': rel[0], 'released_y': rel[1], 'final_x': fin[0],
         'final_y': fin[1], 'final_z': fin[2], 'time_s': res.get('time_s', ''),
         'reason': res['reason'],
+        'lost_at': res.get('lost_at', ''),
+        'arm_links_json': json.dumps(res.get('arm_links', {}), sort_keys=True),
+        'carry_deg_s': params.carry_deg_s, 'via_up': params.via_up,
         'pairs_json': json.dumps(res.get('pairs', {}), sort_keys=True)}
 
 
@@ -66,16 +70,17 @@ def build_jobs(args, seeds):
     mus = parse_floats(args.friction) or [None]
     layout = drop.DropLayout()
     jobs = []
-    for variant in args.variants.split(','):
-        for above in parse_floats(args.above):
-            for dx in parse_floats(args.aim_dx):
-                for spd in parse_floats(args.open_speed):
-                    for to in parse_floats(args.open_to):
-                        p = drop.DropParams(variant, above, dx, spd, to)
-                        jobs += [(p, layout, n, e, s, mu)
-                                 for n in ob.OBJECT_NAMES
-                                 for e in ob.POSITION_ERRORS_CM
-                                 for s in seeds for mu in mus]
+    grid = itertools.product(
+        args.variants.split(','), parse_floats(args.above),
+        parse_floats(args.aim_dx), parse_floats(args.open_speed),
+        parse_floats(args.open_to), parse_floats(args.carry_speed),
+        parse_floats(args.via_up))
+    for variant, above, dx, spd, to, cs, via in grid:
+        p = drop.DropParams(variant, above, dx, spd, to, cs, via)
+        jobs += [(p, layout, n, e, s, mu)
+                 for n in ob.OBJECT_NAMES
+                 for e in ob.POSITION_ERRORS_CM
+                 for s in seeds for mu in mus]
     return jobs
 
 
@@ -91,6 +96,8 @@ def main(argv=None):
     ap.add_argument('--aim-dx', default='0.0')
     ap.add_argument('--open-speed', default='100')
     ap.add_argument('--open-to', default='100')
+    ap.add_argument('--carry-speed', default=str(sc.MOVE_DEG_S))
+    ap.add_argument('--via-up', default='0.0')
     ap.add_argument('--out', required=True)
     ap.add_argument('--workers', type=int, default=2)
     args = ap.parse_args(argv)

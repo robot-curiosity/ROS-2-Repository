@@ -698,7 +698,7 @@ Reachable share of a 420 mm bin mouth (90 grid points) with the front rail at th
 * **Not done, and why:** tolerance in mm per step, contact map, parking distance (all need the real layout: Bryan's tape measurement of bin position, rail height and hoop, or Christopher's CAD); real can as payload; dynamic hold (that is M7). The run-1 note on `ik.solve` pan seeding still stands.
 * **Proposal for Bryan (not for dev):** measure bin mouth centre x, rail top height above the floor and hoop position; with those, `shelf_tolerance.run` gives the tolerance in one rerun.
 
-## M7: drop into the bag (grasp_bench v2 + `drop.py`, SIM ONLY, run 1 of 3, NOT finished)
+## M7: drop into the bag (grasp_bench v2 + `drop.py`, SIM ONLY, run 2 of 3, NOT finished)
 
 Code `research/grasp_bench/drop.py`, `drop_run.py`, `drop_table.py` (README of `grasp_bench`, section "Drop into the bag"); data
 `research/results/grasp_bench_v2_m7_{tune_*,test_*}.csv`; reproduce with `bash research/m7_sweep.sh tune` and `bash research/m7_sweep.sh test`
@@ -731,3 +731,31 @@ Stages are cumulative and out of ALL 1680 requests of a row (a request that neve
   (0.12 m: 71 bounced out, 64 released outside the mouth; 0.16 m: all 149 released outside the footprint). The mouth half-width is 0.15 m, yet a release 0.08 m off centre already loses 21 items over the wall, so the usable part of the mouth is much smaller than its width (item length and the roll after the fall were not examined separately). No setting beat the default, so the TEST rows use the default; nothing was tuned on TEST.
 * **Not done (continue from here, run 2):** (1) the real bag layout from Bryan (mouth centre, rim height, hoop) or Christopher's CAD; until then these numbers describe an invented bag; (2) the frame, rail and hoop as obstacles during the carry, and the bag present during the carry; (3) why 19 percent of held items are lost between the lift and the release pose (a slower carry, wrist roll kept, a path with a lift first) and which two arm links touch; (4) jaw friction 0.2 and 0.8 (only 0.3, 0.6, 1.0 were run); (5) `docs/HARDWARE_TESTS.md` on dev has no drop-test counts (checked Dec 26), so no comparison with the real robot; (6) deformable bag, bounce (the v2 contacts are critically damped, so bouncing out is probably understated), non-rigid litter.
 * **Needs on the real robot:** the bag mouth position and rim height measured; a gripper calibration that matches the 0-100 mapping; a yaw estimate for the grasp. Pi 5 compute: none (fixed waypoints). Biggest sim-to-real risk: rigid litter and critically damped contacts, which make a drop into a wide mouth look easier than a floppy bag with a swinging liner.
+
+### M7 run 2 (Dec 26): why held items are lost on the way, and jaw friction 0.2 and 0.8 (SIM ONLY)
+
+Code: `drop.carry_move`, `--carry-speed` and `--via-up` in `drop_run`, `research/m7_run2_sweep.sh tune|test` (about 10 and 9 minutes on 2 cores); data
+`research/results/grasp_bench_v2_m7r2_*.csv`. Same illustrative bag as run 1 (the real layout is still on no branch; dev's `ROBOT_GEOMETRY.md` and `HARDWARE_TESTS.md` hold
+no bag position or drop counts, checked Dec 26). The default settings reproduce run 1 on the TUNE seeds (150 of 560 held at release at friction 1.0), so no row of run 1 changes.
+
+* **Carry speed decides the loss, and slower is worse.** TUNE seeds, friction 1.0, `hard` bag, stages out of 560 (185 held after the lift in every row), held at release (Wilson 95 percent):
+  10 deg/s 84 (0.123-0.182), 15 deg/s 112 (0.169-0.235), 30 deg/s (default) 150, 60 deg/s 166 (0.260-0.336). 10 against 60 do not overlap; 30 against 60 overlap, so faster than the default is
+  not shown to help. The loss grows with the time the item hangs in the jaws, which looks like slow slip under gravity, not a jolt from the motion. At 10 deg/s the 101 lost items are spread over the
+  whole path (`lost_at` column, progress 0-1 of the carry move). I did not vary the grip force, so "slip" is the reading that fits, not a proven cause.
+* **Lifting higher first does not help:** via point 0.10 m / 0.20 m above the release point gave 141 / 134 held at release (against 150), no clear difference, and it adds time.
+* **Which items:** at 10 deg/s the lost items are `paper_ball` 30, `can_lying` 23, `can_crushed` 23, `bottle_lying` 16, `paper_cup` 9 (same order of kinds as run 1).
+* **The arm-arm contact of run 1 is the gripper link against the shoulder link** (`gripper|shoulder`, above 5 N in 19 of the 560 base requests; `lower_arm|shoulder` in 1). So the release pose folds the wrist back against the shoulder. A different release pitch or a higher release point would avoid it; not tried. It does not change whether the item reaches the bag.
+* **Jaw friction 0.2 and 0.8, TEST seeds, run once, 1120 requests per bag variant (560 per friction), held at release = in the bag, all stages out of ALL requests:**
+
+| Bag | friction 0.2 held after lift / in bag / no hard contact | friction 0.8 held after lift / in bag / no hard contact | both |
+|---|---|---|---|
+| `hard` | 31 / 26 (0.032-0.067) / 24 | 171 / 143 (0.221-0.293) / 135 | 169 of 1120 in the bag (0.131-0.173), 159 with no hard contact |
+| `soft` | 31 / 26 / 24 | 171 / 143 / 135 | 169 (0.131-0.173), 159 |
+| `none` | 31 / 25 / 23 | 171 / 143 / 135 | 168 (0.130-0.172), 158 |
+
+  Together with run 1 (0.3, 0.6, 1.0) the success rises steeply with friction up to about 0.6 and the bag variants never differ: hard, soft and none have overlapping intervals at every friction, so NO CLEAR
+  DIFFERENCE between them. At friction 0.2 almost nothing is lifted (31 of 560), so a smooth jaw pad is the first thing to fix, not the bag. `hard` had 3 unstable simulations at friction 0.8 (counted as failures).
+  Of 202 items held after the lift, 33 (16 percent) were not held at the release pose, against 19 percent in run 1.
+* **Not done (run 3 closes M7 with what exists):** the real bag layout; frame, rail and hoop as obstacles during the carry and the bag present during the carry; grip force or a squeeze-hold during the carry
+  as the way to stop the slip (not varied); a release pitch that avoids the gripper-shoulder contact; deformable bag, bounce, non-rigid litter. Every number above is SIM ONLY and nothing was measured.
+
