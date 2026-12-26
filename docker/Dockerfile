@@ -15,7 +15,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # --ignore-installed: pip cannot replace packages that came from apt.
 RUN pip install --no-cache-dir --break-system-packages --ignore-installed \
         --extra-index-url https://download.pytorch.org/whl/cpu \
-        torch torchvision ultralytics ncnn "numpy<2" "opencv-python<4.12"
+        torch torchvision ultralytics ncnn "numpy<2" "opencv-python<4.12" \
+        "setuptools<80"
 
 ENV PYTHONDONTWRITEBYTECODE=1 GPIOZERO_PIN_FACTORY=lgpio
 COPY entrypoint.sh /entrypoint.sh

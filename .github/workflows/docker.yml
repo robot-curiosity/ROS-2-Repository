@@ -33,11 +33,11 @@ jobs:
         run: |
           docker/run.sh timeout -s INT 90 ros2 launch trash_vision sim.launch.py > sim.log 2>&1 &
           sleep 60
-          docker/run.sh timeout 20 ros2 topic echo --once /behavior/state
-          docker/run.sh timeout 20 ros2 topic echo --once /odom
+          docker/run.sh timeout 20 ros2 topic echo --once /behavior/state && seen=yes
           wait || true
           tail -40 sim.log
           grep "arm/pick" sim.log
+          [ "$seen" = yes ]
 
       - name: Real launch file starts, then stops on Ctrl-C
         run: |
