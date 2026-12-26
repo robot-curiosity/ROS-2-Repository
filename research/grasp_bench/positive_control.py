@@ -70,7 +70,8 @@ class PlacedInGripper:
         centre = window_center(name, self.height)
         if centre is None:
             return {'attempted': 0, 'reason': 'no pinch window from above'}
-        cfg = replace(al.PickConfig(), grasp_height=self.height)
+        cfg = replace(al.PickConfig(), grasp_height=self.height,
+                      jaw_offset=0.0, clearance=0.06)   # the Dec 24 dev values
         poses, _ = al.plan_pick_poses(GRASP_X, 0.0, cfg)
         merged = dict(al.DEFAULT_POSES)
         merged.update(poses)

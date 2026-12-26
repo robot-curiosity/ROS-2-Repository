@@ -73,8 +73,11 @@ def test_scene_compiles_and_arm_reaches_dev_ik_point():
     data.qpos[:6] = np.radians(poses['grasp'])
     mujoco.mj_forward(model, data)
     site = data.site_xpos[model.site('gripperframe').id]
-    assert site[0] == pytest.approx(0.40, abs=0.005)
-    assert site[2] == pytest.approx(0.03, abs=0.005)
+    # Dev (22d5af4): the frame goes jaw_offset (5 cm) short of the target, at
+    # ik_grasp_height 0.012 m.
+    cfg = al.PickConfig()
+    assert site[0] == pytest.approx(0.40 - cfg.jaw_offset, abs=0.005)
+    assert site[2] == pytest.approx(cfg.grasp_height, abs=0.005)
 
 
 @needs_model

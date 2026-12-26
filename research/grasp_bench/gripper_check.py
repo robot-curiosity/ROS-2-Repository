@@ -58,7 +58,8 @@ def pinch_window(name, open_deg=DEV_OPEN_DEG, site_z=SITE_Z):
     model = scene.build(ep)
     data = mujoco.MjData(model)
     from dataclasses import replace as _replace
-    cfg = _replace(al.PickConfig(), grasp_height=site_z)
+    cfg = _replace(al.PickConfig(), grasp_height=site_z,
+                   jaw_offset=0.0, clearance=0.06)   # the Dec 24 dev values
     poses, _ = al.plan_pick_poses(0.40, 0.0, cfg)
     if poses is None:
         return None      # dev's IK cannot put the fingertip that low here

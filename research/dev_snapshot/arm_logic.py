@@ -17,7 +17,12 @@ DEFAULT_POSES = {
     'pre_grasp': [0.0, -30.0, 60.0, 30.0, 0.0, 50.0],
     'grasp': [0.0, 0.0, 45.0, 20.0, 0.0, 50.0],
     'lift': [0.0, -40.0, 60.0, 30.0, 0.0, 0.0],
-    'deposit': [90.0, -30.0, 60.0, 30.0, 0.0, 50.0],
+# Taught by hand by Bryan on the real arm (Aug 4, 2026, repo arm-sim, poses
+    # "mid" and "drop"): in front and up, then over its head to about 25 cm
+    # behind the base. The arm was calibrated again since, so expect a few
+    # degrees of difference until they are taught again.
+    'carry': [-6.3, -40.3, 45.6, 5.1, 7.3, 0.0],
+    'deposit': [-16.0, -78.5, -78.4, -75.0, 7.4, 98.3],
     # Raised waypoint used when leaving or returning to stow (see
     # arm_safety.route_via_hover); its pan and gripper values are ignored.
     # TODO: Bryan to set it clear of the bag hoop and camera mast.
@@ -26,10 +31,13 @@ DEFAULT_POSES = {
 
 # Sequences of (pose name, gripper override or None).
 SEQUENCES = {
-    'pick': [('pre_grasp', None), ('grasp', None), ('grasp', 'close'),
-             ('lift', 'close'), ('stow', 'close')],
+    # Open the jaws while still high up, not on the way down to the item.
+    'pick': [('hover', 'open'), ('pre_grasp', 'open'), ('grasp', 'open'),
+             ('grasp', 'close'),
+             ('lift', 'close'), ('carry', 'close')],
+    # Never fold to stow while holding something: that knocks it loose.
     'deposit': [('deposit', 'close'), ('deposit', 'open'),
-                ('stow', 'close')],
+                ('carry', 'close'), ('stow', 'close')],
     'stow': [('stow', None)],
     # arm_touch_test (item 47): hover at pre_grasp above the current target
     # (IK, like pick) and stay there; call stow afterwards.
@@ -174,8 +182,11 @@ class PickConfig:
     mount_x: float = 0.267     # arm base ahead of base_link (m), CAD, not measured
     mount_y: float = 0.0       # arm base left of base_link (m) TODO: Bryan
     mount_height: float = 0.2005   # arm base above floor (m), CAD, not measured
-    grasp_height: float = 0.03     # gripper tip height at grasp (m) TODO
-    clearance: float = 0.06    # lift above the grasp point for pre-grasp (m)
+    grasp_height: float = 0.012    # gripper tip height at grasp (m)
+    # The tip is on the FIXED jaw. It goes down this far on the arm's side of
+    # the object, so the object ends up between the jaws, not under the tip.
+    jaw_offset: float = 0.05
+    clearance: float = 0.10    # lift above the grasp point for pre-grasp (m)
     zone_min_x: float = 0.36   # pick zone ahead of base_link (m), see docstring
     zone_max_x: float = 0.56
     zone_max_abs_y: float = 0.30   # sideways limit (m) TODO: Bryan
@@ -185,7 +196,7 @@ class PickConfig:
     # TODO: Bryan to calibrate against the real arm (LeRobot calibration).
     joint_sign: tuple = (1.0, 1.0, 1.0, 1.0)
     joint_offset: tuple = (0.0, 0.0, 0.0, 0.0)
-    gripper_open: float = 50.0
+    gripper_open: float = 100.0
 
 
 def _to_backend(rad, sign, offset, use_degrees):
@@ -215,6 +226,12 @@ def plan_pick_poses(base_x, base_y, cfg=None):
         return None, 'outside pick zone (y %.2f m)' % base_y
     dx = base_x - cfg.mount_x
     dy = base_y - cfg.mount_y
+    pan_x = ak.SO101.axis_xy[0]
+    far = math.hypot(dx - pan_x, dy)
+    if far <= cfg.jaw_offset:
+        return None, 'target too close to the arm'
+    scale = (far - cfg.jaw_offset) / far
+    dx, dy = pan_x + (dx - pan_x) * scale, dy * scale
     z_grasp = cfg.grasp_height - cfg.mount_height
     grasp = (dx, dy, z_grasp)
     above = (dx, dy, z_grasp + cfg.clearance)

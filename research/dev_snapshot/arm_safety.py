@@ -184,6 +184,13 @@ def target_problem(target, age, max_age, zone_min_x, zone_max_x,
     return None
 
 
+TOUCH_WAIT_S = 0.7   # still this long short of a touch pose = resting on something
+
+
+class StopRequested(Exception):
+    """Someone asked the arm to stop: hold here, do not go to stow."""
+
+
 class MoveError(Exception):
     """A move did not finish (timeout or arm not reaching the pose)."""
 
@@ -226,7 +233,7 @@ def plan_waypoints(current, targets, cfg):
     return waypoints, None
 
 
-def _move(backend, waypoint, cfg, clock, sleep, commanded=None):
+def _move(backend, waypoint, cfg, clock, sleep, commanded=None, touch=False):
     """Move to waypoint and return it (the last COMMANDED pose).
 
     The profile starts from the measured joints, but its gripper value is the
@@ -234,6 +241,10 @@ def _move(backend, waypoint, cfg, clock, sleep, commanded=None):
     object measures more open than it was told to close; starting from the
     measured value would command it back to the stall position and drop the
     squeeze at the start of every move (item 56).
+
+    touch: the arm may be stopped by the object or the floor here (going down
+    to grasp). It then stops pushing and carries on from where it is, as on
+    the real arm on Dec 24. Anywhere else that is an error.
     """
     start = backend.read()
     if commanded is not None:
@@ -246,7 +257,13 @@ def _move(backend, waypoint, cfg, clock, sleep, commanded=None):
                             % cfg.move_timeout_s)
         backend.write(pose)
         sleep(cfg.period)
+    sent = clock()
     while not near(backend.read(), waypoint, cfg.reach_tolerance):
+        if touch and clock() - sent > TOUCH_WAIT_S:
+            rest = list(backend.read())
+            rest[-1] = waypoint[-1]
+            backend.write(rest)
+            return rest
         if clock() - t0 > cfg.move_timeout_s:
             raise MoveError('arm did not reach %s within %.1f s'
                             % (_fmt(waypoint), cfg.move_timeout_s))
@@ -275,14 +292,24 @@ def stow(backend, cfg, clock=time.monotonic, sleep=time.sleep,
 
 
 def run_moves(backend, targets, cfg, dry_run, log,
-              clock=time.monotonic, sleep=time.sleep):
+              clock=time.monotonic, sleep=time.sleep, touch_pose=None,
+              should_stop=None):
     """Plan and execute targets. Return (ok, message).
 
     Nothing moves if any waypoint is outside the limits. With dry_run the
     planned waypoints are only passed to log and nothing is written to
     the backend. If a move fails or times out, the arm is sent to stow
     (stow-on-error) and the message says whether that worked.
+    touch_pose (the grasp pose): contact there is expected, see _move. If the
+    arm rests on something, the jaws close where it stopped.
+    should_stop() is asked before every step. Once it is true the arm holds
+    where it is, the jaws keep their last command, and nothing else moves.
     """
+    def step(seconds):
+        if should_stop is not None and should_stop():
+            raise StopRequested()
+        sleep(seconds)
+
     try:
         current = backend.read()
     except Exception as exc:
@@ -298,13 +325,28 @@ def run_moves(backend, targets, cfg, dry_run, log,
                       % len(waypoints))
     commanded = None      # last commanded pose; keeps a held grip closed
     try:
+        rest = None       # where the arm stopped short of touch_pose, if it did
         for wp in waypoints:
-            commanded = _move(backend, wp, cfg, clock, sleep, commanded)
+            touch = touch_pose is not None and list(wp[:-1]) == list(
+                touch_pose[:-1])
+            if touch and rest is not None:
+                wp = rest[:-1] + [wp[-1]]       # close there, do not push on
+            commanded = _move(backend, wp, cfg, clock, step, commanded, touch)
+            if touch and rest is None and commanded != list(wp):
+                rest = commanded
+    except StopRequested:
+        held = list(backend.read())
+        if commanded is not None:
+            held[-1] = commanded[-1]
+        backend.write(held)
+        return False, 'stopped, holding here'
     except Exception as exc:
         message = 'arm error: %s' % exc
         try:
-            stow(backend, cfg, clock, sleep, commanded)
+            stow(backend, cfg, clock, step, commanded)
             message += '; stowed'
+        except StopRequested:
+            message += '; stopped on the way to stow, holding here'
         except Exception as stow_exc:
             message += '; stow failed: %s' % stow_exc
         return False, message

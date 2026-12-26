@@ -29,6 +29,14 @@ def make_method(name):
     if name == 'dev_baseline':
         from grasp_bench.baseline_dev import DevBaseline
         return DevBaseline(), ob.POSITION_ERRORS_CM, ob.OBJECT_NAMES
+    if name.startswith('dev_wrist_'):
+        from grasp_bench import dev_wrist
+        text = name[len('dev_wrist_'):]
+        offset = 'closing'
+        if text.endswith('_radial'):
+            text, offset = text[:-len('_radial')], 'radial'
+        return (dev_wrist.DevWrist(text, offset), ob.POSITION_ERRORS_CM,
+                ob.OBJECT_NAMES)
     if name == 'control_placed':
         from grasp_bench.positive_control import PlacedInGripper
         return PlacedInGripper(), (0,), ob.OBJECT_NAMES

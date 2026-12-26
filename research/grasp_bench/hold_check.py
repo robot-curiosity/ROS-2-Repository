@@ -33,7 +33,8 @@ SITE_HEIGHT = 0.20      # arm pose with the fingertip well above the floor
 def held_placements(name):
     """Return the list of (height, offset, distance) placements that held."""
     out = []
-    cfg = replace(al.PickConfig(), grasp_height=SITE_HEIGHT, zone_max_x=0.9)
+    cfg = replace(al.PickConfig(), grasp_height=SITE_HEIGHT, zone_max_x=0.9,
+                  jaw_offset=0.0, clearance=0.06)   # the Dec 24 dev values
     poses, _ = al.plan_pick_poses(0.40, 0.0, cfg)
     for dz in HEIGHTS:
         for dx in OFFSETS:
