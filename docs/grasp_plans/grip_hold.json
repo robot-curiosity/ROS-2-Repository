@@ -1,0 +1,22 @@
+{
+  "_comment": "EXAMPLE. Coordinates are metres in the arm base frame (docs/GRASP_LOG_FORMAT.md); z -0.1675 is a lying can on a table 0.2005 m below the arm base (CAD value per docs/ROBOT_GEOMETRY.md, not measured: TODO: Bryan to measure).",
+  "type": "grip_hold",
+  "object": {
+    "type": "can",
+    "orientation": "lying",
+    "size_m": [
+      0.121,
+      0.066,
+      0.066
+    ],
+    "mass_kg": null
+  },
+  "spot": [
+    0.2,
+    0.0,
+    -0.1675
+  ],
+  "repeats": 3,
+  "hold_s": 10,
+  "max_attempts": 2
+}

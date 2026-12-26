@@ -1,0 +1,35 @@
+[
+ {
+  "size": [
+   640,
+   480
+  ],
+  "fps": 56.0,
+  "newest_ms": 25.0,
+  "third_ms_median": 60.7,
+  "fifth_ms_median": 96.4,
+  "fifth_ms_p95": 97.4
+ },
+ {
+  "size": [
+   2304,
+   1296
+  ],
+  "fps": 56.0,
+  "newest_ms": 28.2,
+  "third_ms_median": 63.9,
+  "fifth_ms_median": 99.7,
+  "fifth_ms_p95": 101.6
+ },
+ {
+  "size": [
+   1536,
+   864
+  ],
+  "fps": 100.2,
+  "newest_ms": 15.3,
+  "third_ms_median": 35.3,
+  "fifth_ms_median": 55.2,
+  "fifth_ms_p95": 56.5
+ }
+]

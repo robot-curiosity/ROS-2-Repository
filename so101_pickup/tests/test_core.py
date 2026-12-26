@@ -1,0 +1,217 @@
+"""Software tests: no hardware needed. Run: ~/robot-arm/.venv/bin/python -m pytest -q tests"""
+import math
+import threading
+import time
+
+import numpy as np
+import pytest
+
+from so101_pickup import feetech as ft
+from so101_pickup.arm_io import SimIO
+from so101_pickup.camera_calib import apply_homography, build_calibration, fit_homography
+from so101_pickup.config import ARM_JOINTS, JOINT_ORDER, load_config
+from so101_pickup.executor import Executor
+from so101_pickup.joints import ArmCalibration, GripperCal, JointCal, hypothesis_from_eeprom
+from so101_pickup.kinematics import SO101Kinematics
+from so101_pickup.planner import PlanError, plan_pickup
+from so101_pickup.selection import Detection, TargetSelector
+
+CFG = load_config()
+
+
+@pytest.fixture(scope="module")
+def kin():
+    return SO101Kinematics(CFG["paths"]["urdf"])
+
+
+def make_cal(validated=True):
+    joints = {n: JointCal(n, i + 1, 2048, +1, 900, 3200, validated) for i, n in enumerate(ARM_JOINTS)}
+    return ArmCalibration(joints, GripperCal(6, 1800, 3100, validated), "test", "now")
+
+
+def cfg_with_deposit():
+    import copy
+    c = copy.deepcopy(CFG)
+    c["deposit"] = {"x_m": 0.15, "y_m": -0.10, "z_m": 0.04}
+    return c
+
+
+# ---------------------------------------------------------------- protocol / units
+def test_packet_checksum_and_sign():
+    pkt = ft.build_packet(1, ft.INST_READ, bytes([56, 2]))
+    assert pkt == bytes([0xFF, 0xFF, 1, 4, 2, 56, 2, (~(1 + 4 + 2 + 56 + 2)) & 0xFF])
+    assert ft.decode_signed(0x8005, 15) == -5 and ft.decode_signed(5, 15) == 5
+    assert ft.decode_signed(0x0800 | 12, 11) == -12
+
+
+def test_ticks_angle_roundtrip_and_sign():
+    j = JointCal("x", 1, 2000.0, -1, 0, 4095)
+    assert j.to_rad(2000) == 0
+    assert j.to_rad(2000 + 1024) == pytest.approx(-math.pi / 2)
+    for t in (100, 2000, 3999):
+        assert j.to_ticks(j.to_rad(t)) == t
+
+
+def test_eeprom_hypothesis_is_unvalidated():
+    snaps = {n: {"id": i + 1, "min_angle_limit": 800, "max_angle_limit": 3200} for i, n in enumerate(JOINT_ORDER)}
+    cal = hypothesis_from_eeprom(snaps)
+    assert not cal.fully_validated and cal.joints["shoulder_pan"].zero_ticks == 2000
+
+
+# ---------------------------------------------------------------- kinematics
+def test_fk_zero_and_ik_roundtrip(kin):
+    p0 = kin.tcp_position(np.zeros(5))
+    assert np.allclose(p0, [0.3914, 0.0, 0.2265], atol=2e-3)  # upstream URDF, mid-range pose
+    for p in [(0.2, 0.0, 0.03), (0.15, -0.1, 0.05), (0.25, 0.1, 0.02)]:
+        r = kin.solve_with_tilt_fallback(p)
+        assert r.ok, r.message
+        assert np.linalg.norm(kin.tcp_position(r.q) - p) < 2e-3
+        assert kin.within_limits(r.q)
+
+
+def test_ik_rejects_unreachable(kin):
+    assert not kin.solve_with_tilt_fallback((0.8, 0.0, 0.0)).ok
+
+
+# ---------------------------------------------------------------- selection / staleness
+def D(cx, cy, conf=0.9):
+    return Detection(cx - 10, cy - 10, cx + 10, cy + 10, conf)
+
+
+def test_selection_needs_consecutive_stable_frames():
+    s = TargetSelector(min_stable_frames=3, max_jitter_px=5, min_confidence=0.5, max_frame_age_s=0.5)
+    now = 100.0
+    assert not s.update([D(100, 100)], now, now).stable
+    assert not s.update([D(101, 100)], now, now).stable
+    assert s.update([D(102, 101)], now, now).stable
+
+
+def test_stale_frame_resets_and_is_rejected():
+    s = TargetSelector(2, 5, 0.5, 0.5)
+    s.update([D(100, 100)], 10.0, 10.0)
+    sel = s.update([D(100, 100)], 10.0, 11.0)   # 1 s old
+    assert not sel.stable and sel.detection is None and "stale" in sel.reason
+    assert not s.update([D(100, 100)], 11.0, 11.0).stable  # counting restarted
+
+
+def test_jump_and_low_confidence_restart():
+    s = TargetSelector(2, 5, 0.5, 0.5)
+    s.update([D(100, 100)], 1, 1)
+    assert not s.update([D(200, 100)], 1, 1).stable       # jumped
+    assert not s.update([D(200, 100, conf=0.2)], 1, 1).stable  # below confidence
+
+
+# ---------------------------------------------------------------- camera calibration
+def _synthetic(H_true, pts_px):
+    return [[u, v, *apply_homography(H_true, u, v)] for u, v in pts_px]
+
+
+def test_homography_fit_and_holdout_validation():
+    H_true = np.array([[0.0, -0.0005, 0.35], [-0.0005, 0.0, 0.16], [0.0, 0.00001, 1.0]])
+    rng = np.random.default_rng(0)
+    fit = _synthetic(H_true, rng.uniform(50, 600, (8, 2)))
+    hold = _synthetic(H_true, rng.uniform(50, 600, (4, 2)))
+    cal = build_calibration(fit, hold, plane_z_m=0.02)
+    assert cal.validated and cal.holdout_rms_m < 1e-6
+    H = fit_homography(np.array(fit)[:, :2], np.array(fit)[:, 2:])
+    assert np.allclose(H, H_true / H_true[2, 2], atol=1e-6)
+
+
+def test_calibration_rejected_when_holdout_disagrees_or_too_few():
+    H_true = np.array([[0.0, -0.0005, 0.35], [-0.0005, 0.0, 0.16], [0.0, 0.0, 1.0]])
+    rng = np.random.default_rng(1)
+    fit = _synthetic(H_true, rng.uniform(50, 600, (8, 2)))
+    hold = _synthetic(H_true, rng.uniform(50, 600, (3, 2)))
+    hold[0][2] += 0.05  # camera bumped / bad measurement: 5 cm off
+    assert not build_calibration(fit, hold, 0.02).validated
+    assert not build_calibration(fit[:4], hold, 0.02).validated  # too few fit points
+
+
+# ---------------------------------------------------------------- planning bounds
+def test_plan_requires_deposit(kin):
+    with pytest.raises(PlanError, match="deposit"):
+        plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, make_cal(), CFG)
+
+
+def test_plan_rejects_target_outside_workspace(kin):
+    with pytest.raises(PlanError, match="outside the workspace"):
+        plan_pickup((0.40, 0.0, 0.015), np.zeros(5), 0.0, kin, make_cal(), cfg_with_deposit())
+
+
+def test_plan_rejects_ticks_outside_soft_limits(kin):
+    cal = make_cal()
+    cal.joints["wrist_flex"].max_ticks = 2100  # pretend wrist flex range is tiny
+    with pytest.raises(PlanError, match="soft limits"):
+        plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg_with_deposit())
+
+
+def test_plan_ok_and_every_waypoint_in_bounds(kin):
+    cfg = cfg_with_deposit()
+    plan = plan_pickup((0.2, 0.05, 0.015), np.zeros(5), 0.0, kin, make_cal(), cfg)
+    assert [leg.name for leg in plan.legs][:4] == ["open", "approach", "descend", "close"]
+    for leg in plan.legs:
+        assert leg.waypoints_ticks
+        for wp in leg.waypoints_ticks:
+            assert set(wp) == set(JOINT_ORDER)
+
+
+# ---------------------------------------------------------------- execution / cancellation
+def _sim_for(plan, cal, **kw):
+    ids = {n: i + 1 for i, n in enumerate(JOINT_ORDER)}
+    start = dict(plan.legs[0].waypoints_ticks[0])
+    io = SimIO(ids, start, tau_s=0.02, **kw)
+    io.engage()
+    return io
+
+
+def fast_cfg():
+    cfg = cfg_with_deposit()
+    cfg["motion"] = dict(cfg["motion"], max_vel_deg_s=400.0, max_accel_deg_s2=4000.0, max_jerk_deg_s3=40000.0,
+                         command_rate_hz=200.0)
+    return cfg
+
+
+def test_engage_adopts_measured_position():
+    ids = {n: i + 1 for i, n in enumerate(JOINT_ORDER)}
+    io = SimIO(ids, {n: 1500 + i for i, n in enumerate(JOINT_ORDER)})
+    io.goal = {n: 0.0 for n in JOINT_ORDER}  # like the real servos: stale goal 0
+    present = io.engage()
+    time.sleep(0.05)
+    assert io.read_ticks() == present  # did not move toward the stale goal
+
+
+def test_cancel_stops_and_holds_without_releasing_torque(kin):
+    cfg = fast_cfg()
+    cal = make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    io = _sim_for(plan, cal, gripper_block_ticks=2300)
+    cancel = threading.Event()
+    threading.Timer(0.15, cancel.set).start()
+    res = Executor(io, cal, cfg, cancel, log=lambda *_: None).run(plan)
+    assert res.stopped_in is not None and "Cancelled" in res.reason
+    assert all(io.torque_enabled().values())
+    n_before = len(io.log)
+    time.sleep(0.1)
+    assert len(io.log) == n_before            # no further commands after cancel
+
+
+def test_tracking_fault_on_stuck_joint(kin):
+    cfg = fast_cfg()
+    cal = make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    io = _sim_for(plan, cal, stuck_joint="shoulder_lift")
+    res = Executor(io, cal, cfg, log=lambda *_: None).run(plan)
+    assert "TrackingFault" in res.reason and all(io.torque_enabled().values())
+
+
+def test_grip_classification_empty_vs_stalled(kin):
+    cfg = fast_cfg()
+    cal = make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    stop_after_close = lambda leg, res: leg.name != "close"  # noqa: E731
+    io = _sim_for(plan, cal)  # nothing in the jaws
+    res = Executor(io, cal, cfg, on_leg_done=stop_after_close, log=lambda *_: None).run(plan)
+    assert res.grasp == "empty"
+    io = _sim_for(plan, cal, gripper_block_ticks=2300)  # object stops the jaw
+    res = Executor(io, cal, cfg, on_leg_done=stop_after_close, log=lambda *_: None).run(plan)
+    assert res.grasp == "stalled"
