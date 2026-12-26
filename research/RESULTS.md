@@ -35,6 +35,7 @@
 | M8 | `dev_wrist_oracle` (dev's new grab, wrist turned across the item's long axis from the TRUE yaw) | grasp_bench v2 | same 1680 TEST episodes | 249 of 1680 = 0.148 (0.132-0.166); common set 34 of 150 first try (0.167-0.300). ORACLE, the detector gives no yaw. SIM ONLY | detector yaw, wrist-roll calibration | `bash research/m8_sweep.sh test closing` |
 | M8 | `dev_wrist_s10`, `dev_wrist_s20` (same with a 10 / 20 degree Gaussian yaw error) | grasp_bench v2 | same | s10 242 of 1680 = 0.144 (0.128-0.162); s20 208 = 0.124 (0.109-0.140); common set 34 and 33 of 150 | a yaw estimate good to 20 degrees | same |
 | M8 | `dev_wrist_box` (long axis snapped to x or y from the bounding-box sides only; no yaw) | grasp_bench v2 | same | 193 of 1680 = 0.115 (0.101-0.131), overlaps the baseline; common set 26 of 150 first try (0.121-0.242) against 27 for the baseline: NO CLEAR DIFFERENCE. SIM ONLY | detector box in base_link coordinates | same |
+| M7 (unfinished) | `scripted_yaw_aligned` (ORACLE yaw) then carry to a bag mouth, release, 2 s settle; bag `none` / `hard` / `soft` | grasp_bench v2 + drop (ILLUSTRATIVE bag layout, not from the CAD) | 1680 requests per bag variant (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), default release settings, run once | held at release 323 of 1680 = 0.192 (0.174-0.212); in the bag 323 hard, 323 soft, 319 none (no clear difference); in the bag with no hard contact 306 / 306 / 302 (0.182, 0.164-0.201). Of 400 items held after the lift, 77 were lost on the way to the release pose. SIM ONLY | bag mouth position, rim height and hoop (Bryan to measure), gripper calibration, yaw from the detector | `bash research/m7_sweep.sh test` |
 
 ## M8: dev's new grab, and the wrist turned to the item (grasp_bench v2, SIM ONLY, dev commit 22d5af4, run 1)
 
@@ -696,3 +697,37 @@ Reachable share of a 420 mm bin mouth (90 grid points) with the front rail at th
 * **Caveat:** a bin whose mouth spans x about 0.16 to 0.58 stands in the 0.35-0.56 m pick zone (the layout-C/D inconsistency from run 1). The numbers say how far the arm can reach for a given rim, not where the bag is. A real rail, hoop or wall only removes points, so all counts are upper bounds. One deterministic grid, no dynamics.
 * **Not done, and why:** tolerance in mm per step, contact map, parking distance (all need the real layout: Bryan's tape measurement of bin position, rail height and hoop, or Christopher's CAD); real can as payload; dynamic hold (that is M7). The run-1 note on `ik.solve` pan seeding still stands.
 * **Proposal for Bryan (not for dev):** measure bin mouth centre x, rail top height above the floor and hoop position; with those, `shelf_tolerance.run` gives the tolerance in one rerun.
+
+## M7: drop into the bag (grasp_bench v2 + `drop.py`, SIM ONLY, run 1 of 3, NOT finished)
+
+Code `research/grasp_bench/drop.py`, `drop_run.py`, `drop_table.py` (README of `grasp_bench`, section "Drop into the bag"); data
+`research/results/grasp_bench_v2_m7_{tune_*,test_*}.csv`; reproduce with `bash research/m7_sweep.sh tune` and `bash research/m7_sweep.sh test`
+(about 10 minutes each on 2 cores). The grasp is `scripted_yaw_aligned` (oracle yaw, unchanged); then carry, release over the mouth, 2 s settle.
+**The bag position, rim height and hoop are NOT in the CAD notes on any branch, so the layout is illustrative** (mouth centre x 0.55 m, 0.30 m wide, rim 0.22 m,
+0.18 m deep; chosen so the reach map of M6 says the arm can be there and the rear wall stays clear of the shelf). It lies in the pick zone, so the bag is parked
+until the carry ends (arm contacts with the bag while carrying are NOT seen). Every number is SIM ONLY, rigid litter, nothing measured.
+
+Stages are cumulative and out of ALL 1680 requests of a row (a request that never reaches the bag counts as a failure at the stage where it stopped):
+
+| Bag | route found | held after lift | held at release | in the bag | in bag, no hard contact |
+|---|---|---|---|---|---|
+| `hard` | 1512 = 0.900 (0.885-0.913) | 400 = 0.238 (0.218-0.259) | 323 = 0.192 (0.174-0.212) | 323 = 0.192 (0.174-0.212) | 306 = 0.182 (0.164-0.201) |
+| `soft` liner | same | same | 323 | 323 = 0.192 | 306 = 0.182 |
+| `none` (floor) | same | same | 323 | 319 = 0.190 (0.172-0.209) | 302 = 0.180 (0.162-0.199) |
+
+* **The bag does not decide the outcome here.** With the release point at the mouth centre, every item that is still held at the release pose lands inside the mouth in
+  `hard` and `soft` (0 misses), and in `none` only 4 of 323 roll off the footprint. Hard against soft against none: overlapping intervals, NO CLEAR DIFFERENCE in success.
+  (The `hard` row also has 3 unstable simulations, MuJoCo reset after a NaN, counted as failures; `soft` and `none` have none.)
+* **The loss is on the way, not in the bag.** Of 400 items held after the lift, 77 (19 percent) were no longer held at the release pose: `can_crushed` 29 of 81, `paper_ball` 15 of 56,
+  `bottle_lying` 15 of 106, `can_lying` 14 of 90, `paper_cup` 4 of 67; by jaw friction 15 of 47 (0.3), 26 of 166 (0.6), 36 of 187 (1.0). I have not looked at why. "Held after lift" is
+  judged 0.5 s after the lift, so it is higher than the 361 of 1680 of R4, which holds the last command for 2 s.
+  `can_upright` and `flat_wrapper` are never held (as in R4), so they stop at stage 2.
+* **Contact by pair** (items held at release, `hard`; peak force and deepest penetration over the carry and the drop, solver values for a rigid, position-controlled arm, not loads on real parts):
+  bag-item 111 N / 5.2 mm (`none`: floor-item 113 N / 6.6 mm); `soft` bag-item 23 N / 16 mm, so the liner cuts the peak force by about five times and lets the item sink 11 mm further; arm-item 34 N (the grip);
+  **arm-arm 17 of 323 requests, peak 38 N, 0.1 mm** (two arm links touching at the release pose; that is the whole difference between stage 4 and stage 5, and I did not identify the link pair); arm-shelf and arm-mast none;
+  item-shelf 4 requests, 16 N. Touching the bag is not counted as a crash.
+* **Sweeps on the TUNE seeds** (560 requests each, jaw friction 1.0, `hard`, one factor at a time; stages in the bag out of 560, base 150): release height above the rim 0.04 / 0.08 / 0.12 m: 150 / 153 / 158 (overlapping,
+  no clear difference); gripper opening speed 25 / 100 / 400 units per second: 150 / 150 / 150 (no effect); opening to 50 instead of 100: 130 (20 `bounced_out`, so open fully); release point shifted toward the far wall by 0.08 / 0.12 / 0.16 m: 129 / 18 / 0
+  (0.12 m: 71 bounced out, 64 released outside the mouth; 0.16 m: all 149 released outside the footprint). The mouth half-width is 0.15 m, yet a release 0.08 m off centre already loses 21 items over the wall, so the usable part of the mouth is much smaller than its width (item length and the roll after the fall were not examined separately). No setting beat the default, so the TEST rows use the default; nothing was tuned on TEST.
+* **Not done (continue from here, run 2):** (1) the real bag layout from Bryan (mouth centre, rim height, hoop) or Christopher's CAD; until then these numbers describe an invented bag; (2) the frame, rail and hoop as obstacles during the carry, and the bag present during the carry; (3) why 19 percent of held items are lost between the lift and the release pose (a slower carry, wrist roll kept, a path with a lift first) and which two arm links touch; (4) jaw friction 0.2 and 0.8 (only 0.3, 0.6, 1.0 were run); (5) `docs/HARDWARE_TESTS.md` on dev has no drop-test counts (checked Dec 26), so no comparison with the real robot; (6) deformable bag, bounce (the v2 contacts are critically damped, so bouncing out is probably understated), non-rigid litter.
+* **Needs on the real robot:** the bag mouth position and rim height measured; a gripper calibration that matches the 0-100 mapping; a yaw estimate for the grasp. Pi 5 compute: none (fixed waypoints). Biggest sim-to-real risk: rigid litter and critically damped contacts, which make a drop into a wide mouth look easier than a floppy bag with a swinging liner.

@@ -113,6 +113,36 @@ benchmark is wrong, fix it, bump `VERSION` and rerun every row.
 Methods: `scripted_{top_down,angled,side,yaw_aligned,yaw_aligned_s20,sweep,ground_push}`.
 Needs `scipy` (IK). Details and results: RESULTS.md, section R4.
 
+## Drop into the bag (M7, run 1)
+
+    bash research/m7_sweep.sh tune     # one-factor-at-a-time sweep, TUNE seeds, jaw friction 1.0
+    bash research/m7_sweep.sh test     # TEST seeds, default settings, run once, 3 bag variants
+    PYTHONPATH=research python3 -m grasp_bench.drop_table research/results/grasp_bench_v2_m7_test_*.csv
+
+`drop.py` (scene and carry), `drop_run.py` (batch), `drop_table.py` (tables). The grasp is the
+tuned `scripted_yaw_aligned`, unchanged; after the lift the arm carries the item to a release pose
+over a bag mouth, opens the gripper at a set speed and the item gets 2 s to settle. Every request
+counts, also those that never reach the bag. Cumulative stages: route found (IK for the grasp and
+the release pose), held after the lift, still held at the release pose, in the bag, and no hard
+contact (arm-arm, arm-shelf or arm-mast above 5 N; bag, floor and item contacts do not count).
+
+* **The bag layout is ILLUSTRATIVE** (`drop.DropLayout`: mouth centre x 0.55 m, 0.30 m wide, rim
+  0.22 m above the floor, 0.18 m deep). No bag position, rim height or hoop is in the CAD notes on
+  any branch. TODO: Bryan to measure them. The mouth lies in the pick zone, so the bag is a MuJoCo
+  mocap body parked 5 m below the floor and moved into place when the carry ends; arm contacts with
+  the bag DURING the carry are therefore not seen. (First attempt: static geoms moved after
+  compile never collided, because MuJoCo fixes their bounds at compile time; a regression test
+  covers it. A 1 cm plate also let the item tunnel through, so the bottom is a solid slab.)
+* Variants (assumptions, not measured): `hard` rigid slab and walls with the v2 contacts, friction
+  0.5; `soft` the same geometry with a thin soft liner (contact time constant 0.03 s against 0.004 s,
+  friction 0.8); `none` nothing under the arm, the item falls to the floor and "in the bag" only
+  means it landed inside the mouth footprint.
+* The mast (CAD x 0.248, y -0.1575, 0.627 m high, 20 mm post and 40 mm camera cube) is in the scene
+  for these runs only. No rail, hoop or frame bars (no real positions).
+* MuJoCo resets its state after a NaN; `DropSim.unstable` catches that and the request is a miss
+  with miss reason `unstable`.
+* `sim.GraspSim` got an optional `extra` argument (default None); v2 episodes are unchanged.
+
 ## Shared-format records (M1)
 
 `run --jsonl FILE` also writes one `curiosity.grasp_trial/1` line per episode
