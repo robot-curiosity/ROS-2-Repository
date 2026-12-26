@@ -75,8 +75,28 @@ def test_job_list_is_all_requests():
         aim_dx = '0.0'
         open_speed = '100'
         open_to = '100'
+        carry_speed = '30'
+        via_up = '0.0'
     jobs = drop_run.build_jobs(Args, ob.TEST_SEEDS[:2])
     assert len(jobs) == 2 * 2 * 7 * 4 * 2 * 2
+
+
+def test_carry_options_multiply_the_jobs_and_default_to_run_1():
+    from grasp_bench import scripted as sc
+
+    class Args:
+        friction = '1.0'
+        variants = 'hard'
+        above = '0.04'
+        aim_dx = '0.0'
+        open_speed = '100'
+        open_to = '100'
+        carry_speed = '10,30,60'
+        via_up = '0.0,0.1'
+    jobs = drop_run.build_jobs(Args, ob.TEST_SEEDS[:1])
+    assert len(jobs) == 3 * 2 * 7 * 4
+    assert drop.DropParams().carry_deg_s == sc.MOVE_DEG_S
+    assert drop.DropParams().via_up == 0.0
 
 
 @needs_model
@@ -126,3 +146,15 @@ def test_one_full_request_runs_and_reports_every_stage():
         assert res[key] in (0, 1)
     assert res['held_lift'] == 1       # fixed seed, a known holder
     assert res['in_bag'] == 1
+
+
+@needs_model
+def test_carry_move_notes_when_the_item_lets_go_and_keeps_the_arm_link_pairs():
+    """Run 2: a ball placed far from the gripper is 'lost' on the first step."""
+    ep = ob.sample_episode(2001, 'paper_ball', 0)
+    sim = drop.DropSim(ep, drop.stow_pose(), drop.DropLayout(), 'hard')
+    sim.set_object([0.9, 0.5, 0.5], [1.0, 0.0, 0.0, 0.0])
+    cur = list(sim.last_command())
+    drop.carry_move(sim, cur, 30.0)
+    assert sim.lost_at is not None and 0.0 < sim.lost_at <= 1.0
+    assert isinstance(sim.arm_links, dict)
