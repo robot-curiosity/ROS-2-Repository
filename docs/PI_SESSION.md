@@ -99,23 +99,40 @@ camera still needs the calibration.
 or below the base that is normal: it holds, stops pushing and carries on, which is how it finds the table. Anywhere else
 it waits for the operator. It also stops at 55 C or on any servo fault. Speed is at most 25 deg/s, 12 deg/s when low, and
 sideways moves happen only 6 cm or more above the base. It may reach below the base, so it ignores `z_min_m` in
-`settings.toml`; the rest of that box and the torque limits still apply. The contact limits have not been tried on the real
-arm yet, so the first touch is with a person watching closely.
+`settings.toml`; the rest of that box and the torque limits still apply. On Dec 24 the lag limit
+tripped twice, both times while lifting from a folded shoulder, not on a real touch.
 
 **What it is used for:** touch known table points with the jaws to link camera pixels to table positions, then grab, look at the photo,
 correct and repeat. First a paper ball, then a crushed bottle, then a whole bottle, 20 tries at most before a review.
 
-**First grab, Dec 24, 3:20 PM:** paper ball on top of the book, aimed by reading photos, no calibration. Held 7 cm up for more than
-10 s. The jaws had caught a fold, not the whole ball, and it was one try. Learned: the photos showed the joint zeros about 1.5, 5.5 and
-4.5 deg off (shoulder, elbow, wrist); with that corrected the tips landed within about 5 mm. The shoulder lags when it is folded
-fully back, so start a lift with the elbow, and keep litter about 20 cm or more from the pan axis.
+**First session, Dec 24.** The arm stood on a book, the camera on the desk looked at it from its right side. Both tries are logged in
+`docs/real_logs/2026-12-24-desk.jsonl`. Photos are only on the Pi (`/home/bryan/bryan-bench/runs/grab1`): people are in some of them.
 
-**Second item, 3:35 PM:** crushed water bottle, one try, missed. Its round end hung past the book. The moving jaw comes down from above
-as it closes, pushed that end down, and the bottle tipped off. Next time: the round part fully on the book, tips about 1 cm above it.
-Score so far: paper ball 1 of 1, crushed bottle 0 of 1.
+| Item | Result |
+|---|---|
+| Paper ball | **1 of 1.** Rose about 27 cm, more than 10 cm up for 3.7 s on photos, so it meets our rule. It hung by a fold of paper |
+| Crushed bottle, round end past the book | **0 of 1.** The moving jaw pushed that end down and it tipped off |
 
-**Also seen:** the shoulder lagged up to 8 deg (limit 12) carrying only the paper ball over the arm's head. A stop or a contact sets the
-jaw goal to where the jaw is, so the squeeze is lost: close again before lifting. Two motors each gave one false temperature reading.
+Claude chose each target by looking at photos and Christopher placed the items. The detector did not aim anything.
+
+**What we learned**
+
+- **Aim:** the reported joint angles were off by about 1.5 (shoulder), 5.5 (elbow) and 4.5 deg (wrist). Corrected, the tips landed within
+  about 5 mm. `tools/arm_aim.py` does this. The 9-dot calibration (`verify_fk.py`) replaces it, and the detector needs it.
+- **Where to put the item:** its middle 12 to 14 cm in front of the base's front edge, fully on a surface. Nearer than about 10 cm
+  the wrist cannot bend enough. A bottle points away from the arm, because the jaws close from its sides.
+- **Jaws:** the moving jaw swings down from above as it closes. The gap was about 8 cm at opening 0.54 and 9 cm at 0.68, with its tip 1.5 to
+  3 cm higher than the fixed one. Put the fixed tip about 1 cm above the surface.
+- **Do not trust "stalled" alone:** the program said nothing was stalled both times, holding the ball (opening 0.03) and empty (0.02).
+  Look at a photo.
+- **Lifting:** the shoulder is weak folded fully back, so lift with the elbow and wrist first. Carrying only the ball over its
+  head it lagged 8 deg (limit 12). Try nothing heavy that way, such as a full bottle.
+- **After any stop or contact,** the jaw relaxes to where it is: close again before lifting.
+- **Start pose:** the first move is refused if the wrist is turned past about 162 deg. Turn it back by hand.
+- **False heat:** two motors each gave one false reading (70 and 74 C). Three in a row are now needed.
+- **People:** press Enter before reaching in. Look at a new photo before every move, and wait while a hand is near the jaws.
+
+**Next:** the bottle fully on the book, the ball 5 to 10 more times to get a real rate, then the 9 dots.
 
 **Dropping behind:** `/behind` carries the item over the arm's own head, about 27 cm behind the base. It leaves the usual box in front, so
 the person must not stand behind the arm.

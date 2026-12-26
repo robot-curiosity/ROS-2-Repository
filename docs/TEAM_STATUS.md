@@ -1,10 +1,10 @@
 # Team status and split of work
 
-Updated Dec 24, 2026. Short on purpose: who is doing what, and which numbers can be trusted.
+Updated Dec 25, 2026. Short on purpose: who is doing what, and which numbers can be trusted.
 
-**No camera-guided pickup has been done yet.** The arm picked up a paper ball once along a hand-taught path
-(Dec 6). Bryan is fine with moving the arm (Dec 24); every powered move still needs a person at the switch, see
-`PI_SESSION.md`.
+**First pickup aimed from photos: Dec 24.** Claude aimed the real arm by reading photos: paper ball 1 of 1, crushed bottle 0 of 1. **The
+robot's own detector has not aimed a pickup yet**, which needs the camera calibration. Lessons and next steps: `PI_SESSION.md`. Every
+powered move still needs a person at the switch.
 
 ## CAD study (reported by Christopher, Dec 24; code and logs not in the repo yet)
 
@@ -90,7 +90,7 @@ Christopher held the camera over one wood floor indoors. What was in view was ch
 | Camera calibration, Saturday Dec 26 | Christopher | planned |
 | Detector failure photos, list below | Christopher | started |
 | Pi power: 5 V 5 A supply, active cooler, free disk space | Christopher | open |
-| Bench sessions on the Pi, see `PI_SESSION.md` | Bryan, Christopher, Bryan's Claude over Tailscale | waiting for access |
+| Bench sessions on the Pi, see `PI_SESSION.md` | Bryan, Christopher, Bryan's Claude over SSH | first one done Dec 24; next: bottle, ball 5 to 10 times, 9 dots |
 | Benchmark with correct contacts, friction sweep, both planners on real litter sizes | Bryan's agent (M0-M4) | queued |
 | Shelf height tolerance, drop into the bag, collisions by part | Bryan's agent (M6, M7) | queued |
 | Reinforcement learning | nobody | paused until the sims match measurements |
