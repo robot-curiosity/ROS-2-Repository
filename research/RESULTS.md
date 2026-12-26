@@ -31,6 +31,84 @@
 | M3 | `scripted_angled`, `scripted_side`, `scripted_sweep`, `scripted_ground_push` | grasp_bench v2, common set | same | 0 to 1 of 150 in every setting (angled 10 attempted, side 0, sweep 13-14, ground_push 23-24); the one success is `ground_push` per trial | same | same |
 | M4 (unfinished) | `christopher_mask` (Christopher's mask planner picks point and closing axis from a perfect top-down mask; our tuned `yaw_aligned` motion executes) | grasp_bench v2, M3 common set + new small-box set (`research/cases/small_150_reachable.json`), run once | 150 full-size and 150 small cases, 3 attempts, 5 mm per frame (x5) | full-size 54 of 150 first try (0.29-0.44), 56 with retries; ours (oracle yaw) 60 (0.33-0.48) and 63: no clear difference. Small boxes 75 against 76 (0.42-0.58 / 0.43-0.59). SIM ONLY | a segmentation MASK (the detector gives a box), arm mount and jaw opening calibration | `bash research/m4_sweep.sh`, then `python3 -m grasp_bench.m4_table research/results` |
 | M4 | his planner in HIS simulator (his `phase3.integrated.run_path`, unchanged, mujoco 3.3.7, table level with the arm base, 18-30 mm boxes) | his `library(33401, 150)`, level `offset5` (5 mm per frame) | 150 cases, 59 of 209 proposals screened out by his IK check | 139 of 150 first try (0.87-0.96), 144 with retries (0.92-0.98): his reported numbers reproduced. Jaw and object friction 0.4: 137 / 142, 0.3: 118 / 125, 0.2: 89 / 97. His success rule (30 mm, 0.5 s), NOT the shared rule. SIM ONLY | same as his own report | `research/m4_his_sim.py` (header has the setup) |
+| M8 | `dev_baseline` with dev's NEW grab (dev commit 22d5af4: jaws open going down, item between the jaws, contact closes, `carry`; `robot.yaml` values) | grasp_bench v2 | 1680 episodes (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), 1464 attempted | 146 of 1680 = 0.087 (0.074-0.101); common set, 5 mm per trial: 27 of 150 first try (0.127-0.249), 32 with retries. The old grab scored 0 of 1680 and 0 of 150. SIM ONLY | arm mount, joint and gripper calibration, jaw friction (0.3: 7 of 560, 1.0: 83 of 560) | `bash research/m8_sweep.sh common closing`; `PYTHONPATH=research python3 -m grasp_bench.run --method dev_baseline --seeds test --friction 0.3,0.6,1.0 --out ...` |
+| M8 | `dev_wrist_oracle` (dev's new grab, wrist turned across the item's long axis from the TRUE yaw) | grasp_bench v2 | same 1680 TEST episodes | 249 of 1680 = 0.148 (0.132-0.166); common set 34 of 150 first try (0.167-0.300). ORACLE, the detector gives no yaw. SIM ONLY | detector yaw, wrist-roll calibration | `bash research/m8_sweep.sh test closing` |
+| M8 | `dev_wrist_s10`, `dev_wrist_s20` (same with a 10 / 20 degree Gaussian yaw error) | grasp_bench v2 | same | s10 242 of 1680 = 0.144 (0.128-0.162); s20 208 = 0.124 (0.109-0.140); common set 34 and 33 of 150 | a yaw estimate good to 20 degrees | same |
+| M8 | `dev_wrist_box` (long axis snapped to x or y from the bounding-box sides only; no yaw) | grasp_bench v2 | same | 193 of 1680 = 0.115 (0.101-0.131), overlaps the baseline; common set 26 of 150 first try (0.121-0.242) against 27 for the baseline: NO CLEAR DIFFERENCE. SIM ONLY | detector box in base_link coordinates | same |
+
+## M8: dev's new grab, and the wrist turned to the item (grasp_bench v2, SIM ONLY, dev commit 22d5af4, run 1)
+
+Result in two sentences: with dev's new grab (#119) the baseline picks 146 of 1680 on the TEST seeds (0.087, 0.074-0.101) and
+27 of 150 on the common set, where the old grab scored 0 of 1680 and 0 of 150. Turning the wrist across the item's long axis
+raises it to 0.148 (0.132-0.166) with the true yaw and 0.124 (0.109-0.140) with a 20 degree error, but from the bounding box
+alone (0.115, 0.101-0.131; 26 of 150 on the common set) there is no clear difference from no turn, so nothing is proposed for dev.
+
+**What changed.** `research/dev_snapshot` was refreshed from dev 22d5af4 (`refresh_dev_snapshot.sh`). `baseline_dev.DevBaseline` now
+follows `arm_node._run`: `plan_pick_poses` with `jaw_offset` 5 cm and the `ik_*`/`arm` values read from the snapshot of `robot.yaml`
+(open 100, reach tolerance 6, `ik_grasp_height` 0.012), the new `pick` sequence ending in `carry`, and `run_moves(...,
+touch_pose=grasp)`. Old constants stay in `baseline_dev` only for `positive_control`, `hold_check` and `gripper_check`, whose
+placement is pinned to the Dec 24 values (`jaw_offset` 0, clearance 0.06), so the control rows are unchanged (checked: 21 of 21
+`control_placed` episodes equal the committed rows). One test that expected the old IK point was updated. The `nav_bench` rows
+still say dev 8c10a67 and were NOT rerun; `behavior_logic.py` in the snapshot changed (19 lines), so rerun them before citing a
+`nav_bench` baseline against the new snapshot.
+
+**Part 1, baseline (TEST seeds, run once; common set: M3's 150 reachable cases, 5 mm per trial, up to 3 attempts).**
+
+| Objects (TEST, 240 each) | upright can | lying can | crushed can | bottle | cup | ball | wrapper | all (of 1680) |
+|---|---|---|---|---|---|---|---|---|
+| old grab (R2 v2, dev 8c10a67) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| new grab, `dev_baseline` | 30 | 31 | 9 | 29 | 22 | 25 | 0 | 146 (0.087, 0.074-0.101) |
+| + wrist, true yaw | 30 | 69 | 18 | 85 | 22 | 25 | 0 | 249 (0.148, 0.132-0.166) |
+| + wrist, yaw error 10 degrees | 30 | 68 | 27 | 70 | 22 | 25 | 0 | 242 (0.144, 0.128-0.162) |
+| + wrist, yaw error 20 degrees | 30 | 56 | 19 | 56 | 22 | 25 | 0 | 208 (0.124, 0.109-0.140) |
+| + wrist, bounding box only | 27 | 57 | 4 | 58 | 22 | 25 | 0 | 193 (0.115, 0.101-0.131) |
+
+By position error (0, 1, 2, 3 cm): baseline 62, 54, 19, 11; true yaw 103, 82, 35, 29. By jaw friction the baseline gets 7, 56 and 83
+of 560 at 0.3, 0.6 and 1.0 (see the CSV; jaw pad friction is a large lever, not measured on the robot). Attempted: 1464 of 1680
+(dev's IK has no solution for the other 216).
+
+| Common set, 150 reachable cases, 5 mm per trial | first try (Wilson) | with retries (Wilson) | lying can | bottle |
+|---|---|---|---|---|
+| `dev_baseline` | 27 (0.127-0.249) | 32 (0.155-0.286) | 3 | 4 |
+| wrist, true yaw | 34 (0.167-0.300) | 39 (0.196-0.336) | 6 | 8 |
+| wrist, 10 degrees | 34 (0.167-0.300) | 39 (0.196-0.336) | 5 | 9 |
+| wrist, 20 degrees | 33 (0.161-0.293) | 37 (0.185-0.321) | 5 | 8 |
+| wrist, box only | 26 (0.121-0.242) | 29 (0.138-0.264) | 3 | 5 |
+
+On the 150 common cases every interval overlaps (150 is too few per object to separate them); the TEST-seed table has 1680 episodes
+and is the stronger evidence. **The queue's one-off figure of 37 of 150 was not reproduced: this run gives 27 of 150** (per object:
+upright can 7, cup 5, ball 8, bottle 4, lying can 3, crushed can 0, wrapper 0). I do not know what that run differed in; the
+likeliest causes are the motion config (this run reads `reach_tolerance` 6 and speeds from `robot.yaml`) or the grasp height. The
+27 stands for this code. The wrapper is never picked (0 in every row, as with the scripted families in R4) and the crushed can almost never.
+
+**Part 2, the wrist.** `grasp_bench/dev_wrist.py`. Only wrist_roll in `pre_grasp`, `grasp` and `lift` changes; the jaws close along
+`pan + roll` (checked against forward kinematics: within 2.8 degrees, a constant offset that is corrected for). Where dev's 5 cm
+`jaw_offset` goes matters: dev puts it toward the arm, which is right only at roll 0. With the wrist turned, putting it along the
+closing axis (fixed jaw before the item, the other side of it moving in) is better on the TUNE seeds, 262 of 1680 (0.156,
+0.139-0.174) against 225 (0.134, 0.118-0.151) when the radial offset is kept; baseline 150 (0.089, 0.077-0.104). The closing-axis
+version is used for every TEST row. Choice made on TUNE seeds only, TEST run once per variant. `box` takes the footprint of the
+true shape in base_link x and y, each side times 1 plus a 8 percent Gaussian error (an assumption, seeded), and turns only when
+one side is at least 1.3 times the other; a bounding box cannot tell +30 from -30 degrees, so it snaps to the nearer axis, which is
+wrong by up to 45 degrees for items on the diagonal. The upright can scored 27 against 30, probably because noise made some round items look elongated (not checked), and the box
+method hurt the crushed can (4 against 9), where the long side is only 1.7 times the short one.
+
+**What it means.**
+* The new grab is a real improvement over the old one in this sim, but 9 percent is still low, and the flat wrapper and crushed
+  can are almost never picked. This run did not analyse why the other attempts fail.
+* The part that matters for dev is yaw. Long items go from 13 percent (lying can) and 12 percent (bottle) to 29 and 35 percent with the true
+  yaw, and about half of that gain stays with a 20 degree error (both 23 percent). The detector gives a box, not a yaw: a rotated box or the mask's principal
+  axis would be needed. Nothing here shows that a box alone is enough, so this is NOT proposed for dev. Dev is under the feature
+  freeze in any case; Bryan decides.
+* On the real robot the shortest test is: lying bottle on the floor at three headings, with `wrist_roll` set by hand to the heading.
+  This needs the wrist-roll calibration (zero and direction) first; the sim assumes roll 0 closes along the arm.
+
+**Reproduce.** `bash research/refresh_dev_snapshot.sh`, then `bash research/m8_sweep.sh tune`, `... test closing`,
+`... common closing` (about 35 minutes on 2 cores in total). Tests: `research/tests/test_dev_wrist.py`. Files:
+`research/results/grasp_bench_v2_m8_*.csv`, `research/results/grasp_log/m8_*.jsonl.gz`.
+
+**Not done.** No friction sweep per variant beyond the three levels; no per-frame error form; `s10`/`s20` use one yaw draw per
+episode (the same draw `scripted.est_yaw` gives); the box model's 8 percent noise is a guess; the 37-of-150 difference is not
+explained.
 
 ## M3: common test set, 5 mm error in two forms, first try and retries (grasp_bench v2, SIM ONLY, held-out cases, run once)
 

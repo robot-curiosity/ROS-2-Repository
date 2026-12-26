@@ -1,0 +1,267 @@
+method,bench_version,case,reachable,object,error_mm,error_form,attempt,attempted,success,reason,lifted,floor_hard,moved_m,time_s,obj_mu,stop
+dev_wrist_box,2,r000,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [44.8, 31.1, 80.2, -24.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0062,26.0,0.853,retry
+dev_wrist_box,2,r000,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [51.1, 30.6, 79.8, -23.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0066,26.25,0.853,retry
+dev_wrist_box,2,r000,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [52.8, 31.5, 80.5, -24.8, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0071,26.4,0.853,out_of_attempts
+dev_wrist_box,2,r001,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,1.7218,22.3,0.359,tipped
+dev_wrist_box,2,r002,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0009,22.4,0.338,retry
+dev_wrist_box,2,r002,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0008,20.25,0.338,retry
+dev_wrist_box,2,r002,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0009,20.25,0.338,out_of_attempts
+dev_wrist_box,2,r003,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,2.655,21.75,1.116,tipped
+dev_wrist_box,2,r004,1,paper_cup,5.0,per_trial,1,1,1,ok,1,0,0.3251,22.55,0.64,success
+dev_wrist_box,2,r005,1,paper_ball,5.0,per_trial,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.95,not_attempted
+dev_wrist_box,2,r006,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0004,22.1,1.042,retry
+dev_wrist_box,2,r006,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0004,19.95,1.042,retry
+dev_wrist_box,2,r006,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0004,19.95,1.042,out_of_attempts
+dev_wrist_box,2,r007,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.2343,22.65,0.721,success
+dev_wrist_box,2,r008,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.7651,21.85,0.314,tipped
+dev_wrist_box,2,r009,1,can_crushed,5.0,per_trial,1,1,0,"arm error: arm did not reach [-58.3, 30.1, 79.2, -22.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0,26.6,0.91,retry
+dev_wrist_box,2,r009,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0003,22.7,0.91,retry
+dev_wrist_box,2,r009,1,can_crushed,5.0,per_trial,3,1,0,"arm error: arm did not reach [-58.2, 30.4, 79.5, -22.7, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0,24.45,0.91,out_of_attempts
+dev_wrist_box,2,r010,1,bottle_lying,5.0,per_trial,1,1,1,ok,1,0,0.0998,21.5,1.123,success
+dev_wrist_box,2,r011,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0238,22.25,0.487,retry
+dev_wrist_box,2,r011,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0132,20.05,0.487,retry
+dev_wrist_box,2,r011,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0097,20.0,0.487,out_of_attempts
+dev_wrist_box,2,r012,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.205,22.0,0.927,success
+dev_wrist_box,2,r013,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0003,21.8,0.666,retry
+dev_wrist_box,2,r013,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0003,19.65,0.666,retry
+dev_wrist_box,2,r013,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0003,19.55,0.666,out_of_attempts
+dev_wrist_box,2,r014,1,can_upright,5.0,per_trial,1,1,0,ok,0,0,0.0953,21.8,0.948,tipped
+dev_wrist_box,2,r015,1,can_lying,5.0,per_trial,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.738,not_attempted
+dev_wrist_box,2,r016,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0021,22.6,0.923,retry
+dev_wrist_box,2,r016,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0024,20.55,0.923,retry
+dev_wrist_box,2,r016,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0047,20.4,0.923,out_of_attempts
+dev_wrist_box,2,r017,1,bottle_lying,5.0,per_trial,1,1,0,ok,1,0,0.7685,21.8,0.467,tipped
+dev_wrist_box,2,r018,1,paper_cup,5.0,per_trial,1,1,0,ok,1,0,0.1971,21.95,0.369,tipped
+dev_wrist_box,2,r019,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.1629,21.8,0.706,success
+dev_wrist_box,2,r020,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0006,22.3,0.79,retry
+dev_wrist_box,2,r020,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0009,20.35,0.79,retry
+dev_wrist_box,2,r020,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0006,20.2,0.79,out_of_attempts
+dev_wrist_box,2,r021,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.2195,22.1,0.829,success
+dev_wrist_box,2,r022,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,1.0729,23.05,0.857,tipped
+dev_wrist_box,2,r023,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0007,22.1,0.887,retry
+dev_wrist_box,2,r023,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0007,20.0,0.887,retry
+dev_wrist_box,2,r023,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0009,20.0,0.887,out_of_attempts
+dev_wrist_box,2,r024,1,bottle_lying,5.0,per_trial,1,0,0,outside pick zone (x 0.56 m),0,0,0.0,0.0,0.65,not_attempted
+dev_wrist_box,2,r025,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0097,22.45,0.738,retry
+dev_wrist_box,2,r025,1,paper_cup,5.0,per_trial,2,1,1,ok,1,0,0.1931,20.25,0.738,success
+dev_wrist_box,2,r026,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.7483,21.85,0.774,tipped
+dev_wrist_box,2,r027,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0,21.85,0.67,retry
+dev_wrist_box,2,r027,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0,19.75,0.67,retry
+dev_wrist_box,2,r027,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0,19.75,0.67,out_of_attempts
+dev_wrist_box,2,r028,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [31.1, 29.7, 46.2, 11.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0062,25.5,1.089,retry
+dev_wrist_box,2,r028,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [30.9, 29.2, 47.7, 10.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0063,25.5,1.089,retry
+dev_wrist_box,2,r028,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [31.1, 30.2, 44.7, 12.3, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0064,25.6,1.089,out_of_attempts
+dev_wrist_box,2,r029,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,0.2229,22.55,0.63,tipped
+dev_wrist_box,2,r030,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0034,21.65,0.379,retry
+dev_wrist_box,2,r030,1,can_crushed,5.0,per_trial,2,1,1,ok,1,0,0.1154,19.65,0.379,success
+dev_wrist_box,2,r031,1,bottle_lying,5.0,per_trial,1,1,1,ok,1,0,0.2701,22.05,0.73,success
+dev_wrist_box,2,r032,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.07,22.05,1.082,tipped
+dev_wrist_box,2,r033,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.0842,22.65,0.737,success
+dev_wrist_box,2,r034,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0003,22.65,0.475,retry
+dev_wrist_box,2,r034,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0003,20.55,0.475,retry
+dev_wrist_box,2,r034,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0003,20.55,0.475,out_of_attempts
+dev_wrist_box,2,r035,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.1393,22.15,1.043,success
+dev_wrist_box,2,r036,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,0.5112,22.35,0.914,tipped
+dev_wrist_box,2,r037,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.031,22.1,0.587,retry
+dev_wrist_box,2,r037,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0342,20.05,0.587,retry
+dev_wrist_box,2,r037,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0405,20.5,0.587,out_of_attempts
+dev_wrist_box,2,r038,1,bottle_lying,5.0,per_trial,1,1,1,ok,1,0,0.2045,21.65,0.943,success
+dev_wrist_box,2,r039,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0098,22.2,0.39,retry
+dev_wrist_box,2,r039,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0137,20.3,0.39,retry
+dev_wrist_box,2,r039,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.026,20.7,0.39,out_of_attempts
+dev_wrist_box,2,r040,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.1771,21.75,0.966,success
+dev_wrist_box,2,r041,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0006,21.75,0.495,retry
+dev_wrist_box,2,r041,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0005,19.65,0.495,retry
+dev_wrist_box,2,r041,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0006,19.7,0.495,out_of_attempts
+dev_wrist_box,2,r042,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.272,21.8,0.813,success
+dev_wrist_box,2,r043,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.0106,21.55,1.092,tipped
+dev_wrist_box,2,r044,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.004,21.75,0.342,retry
+dev_wrist_box,2,r044,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0003,19.5,0.342,retry
+dev_wrist_box,2,r044,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0005,19.5,0.342,out_of_attempts
+dev_wrist_box,2,r045,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.5723,22.55,1.081,tipped
+dev_wrist_box,2,r046,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0032,22.2,0.929,retry
+dev_wrist_box,2,r046,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0101,20.0,0.929,retry
+dev_wrist_box,2,r046,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0021,19.95,0.929,out_of_attempts
+dev_wrist_box,2,r047,1,paper_ball,5.0,per_trial,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.914,not_attempted
+dev_wrist_box,2,r048,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0011,21.85,1.189,retry
+dev_wrist_box,2,r048,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.001,19.55,1.189,retry
+dev_wrist_box,2,r048,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0009,19.55,1.189,out_of_attempts
+dev_wrist_box,2,r049,1,can_upright,5.0,per_trial,1,1,0,ok,1,0,0.2404,21.8,0.718,tipped
+dev_wrist_box,2,r050,1,can_lying,5.0,per_trial,1,1,1,ok,1,0,0.1324,22.0,0.864,success
+dev_wrist_box,2,r051,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0021,21.75,0.433,retry
+dev_wrist_box,2,r051,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0019,19.6,0.433,retry
+dev_wrist_box,2,r051,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0019,19.65,0.433,out_of_attempts
+dev_wrist_box,2,r052,1,bottle_lying,5.0,per_trial,1,1,0,ok,1,0,0.4935,21.75,0.331,tipped
+dev_wrist_box,2,r053,1,paper_cup,5.0,per_trial,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.749,not_attempted
+dev_wrist_box,2,r054,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.8117,21.65,1.035,tipped
+dev_wrist_box,2,r055,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0001,22.25,0.429,retry
+dev_wrist_box,2,r055,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0001,20.05,0.429,retry
+dev_wrist_box,2,r055,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0001,20.1,0.429,out_of_attempts
+dev_wrist_box,2,r056,1,can_upright,5.0,per_trial,1,1,0,ok,0,0,0.0758,22.65,0.771,tipped
+dev_wrist_box,2,r057,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.5922,21.7,0.756,tipped
+dev_wrist_box,2,r058,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0022,22.0,0.737,retry
+dev_wrist_box,2,r058,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0022,19.8,0.737,retry
+dev_wrist_box,2,r058,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0023,19.75,0.737,out_of_attempts
+dev_wrist_box,2,r059,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.6392,22.0,0.37,tipped
+dev_wrist_box,2,r060,1,paper_cup,5.0,per_trial,1,1,0,"arm error: arm did not reach [53.9, 45.2, 85.9, -43.9, 56.7, 100.0] within 10.0 s; stowed",0,0,0.0,26.95,0.773,retry
+dev_wrist_box,2,r060,1,paper_cup,5.0,per_trial,2,1,0,"arm error: arm did not reach [49.3, 44.4, 85.7, -42.9, 52.1, 0.0] within 10.0 s; stowed",0,0,1.6895,37.25,0.773,tipped
+dev_wrist_box,2,r061,1,paper_ball,5.0,per_trial,1,1,0,ok,0,0,0.9859,22.2,0.305,tipped
+dev_wrist_box,2,r062,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0038,22.3,1.143,retry
+dev_wrist_box,2,r062,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0034,20.05,1.143,retry
+dev_wrist_box,2,r062,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.004,20.2,1.143,out_of_attempts
+dev_wrist_box,2,r063,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [56.7, 41.3, 85.0, -39.1, 0.0, 0.0] within 10.0 s; stowed",0,0,0.1084,40.95,0.45,tipped
+dev_wrist_box,2,r064,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.0184,21.4,0.787,tipped
+dev_wrist_box,2,r065,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0064,21.9,1.128,retry
+dev_wrist_box,2,r065,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0306,19.75,1.128,retry
+dev_wrist_box,2,r065,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0417,19.55,1.128,out_of_attempts
+dev_wrist_box,2,r066,1,bottle_lying,5.0,per_trial,1,1,1,ok,1,0,0.1855,21.7,0.771,success
+dev_wrist_box,2,r067,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0083,22.65,0.478,retry
+dev_wrist_box,2,r067,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.009,20.3,0.478,retry
+dev_wrist_box,2,r067,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0131,20.35,0.478,out_of_attempts
+dev_wrist_box,2,r068,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.7901,22.3,1.098,tipped
+dev_wrist_box,2,r069,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0008,22.35,0.802,retry
+dev_wrist_box,2,r069,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0009,20.45,0.802,retry
+dev_wrist_box,2,r069,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0009,20.25,0.802,out_of_attempts
+dev_wrist_box,2,r070,1,can_upright,5.0,per_trial,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.472,not_attempted
+dev_wrist_box,2,r071,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.0053,21.55,0.978,retry
+dev_wrist_box,2,r071,1,can_lying,5.0,per_trial,2,1,0,ok,0,0,0.0048,19.35,0.978,retry
+dev_wrist_box,2,r071,1,can_lying,5.0,per_trial,3,1,0,ok,0,0,0.042,20.05,0.978,tipped
+dev_wrist_box,2,r072,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0181,22.05,1.047,retry
+dev_wrist_box,2,r072,1,can_crushed,5.0,per_trial,2,1,0,ok,1,0,0.1645,19.65,1.047,left_zone
+dev_wrist_box,2,r073,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.0055,21.55,1.048,retry
+dev_wrist_box,2,r073,1,bottle_lying,5.0,per_trial,2,1,0,ok,0,0,0.0176,19.45,1.048,tipped
+dev_wrist_box,2,r074,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0082,22.25,1.183,retry
+dev_wrist_box,2,r074,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0707,20.05,1.183,tipped
+dev_wrist_box,2,r075,1,paper_ball,5.0,per_trial,1,1,0,ok,0,0,4.8914,21.95,0.765,left_zone
+dev_wrist_box,2,r076,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0006,22.15,1.133,retry
+dev_wrist_box,2,r076,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0005,19.95,1.133,retry
+dev_wrist_box,2,r076,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0007,20.05,1.133,out_of_attempts
+dev_wrist_box,2,r077,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [53.2, 38.5, 23.3, 25.4, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0046,26.65,1.177,retry
+dev_wrist_box,2,r077,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [53.0, 40.0, 19.7, 27.5, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0046,26.7,1.177,retry
+dev_wrist_box,2,r077,1,can_upright,5.0,per_trial,3,1,1,ok,1,0,0.2718,21.95,1.177,success
+dev_wrist_box,2,r078,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,2.3058,22.95,0.957,tipped
+dev_wrist_box,2,r079,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0014,21.95,0.664,retry
+dev_wrist_box,2,r079,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0016,19.7,0.664,retry
+dev_wrist_box,2,r079,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0018,19.75,0.664,out_of_attempts
+dev_wrist_box,2,r080,1,bottle_lying,5.0,per_trial,1,1,0,ok,1,0,0.5989,21.75,0.668,tipped
+dev_wrist_box,2,r081,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0167,22.0,0.478,retry
+dev_wrist_box,2,r081,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0108,19.75,0.478,retry
+dev_wrist_box,2,r081,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0169,19.75,0.478,out_of_attempts
+dev_wrist_box,2,r082,1,paper_ball,5.0,per_trial,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.49,not_attempted
+dev_wrist_box,2,r083,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0,21.85,0.341,retry
+dev_wrist_box,2,r083,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0,19.65,0.341,retry
+dev_wrist_box,2,r083,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0,19.6,0.341,out_of_attempts
+dev_wrist_box,2,r084,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.0885,21.9,0.595,success
+dev_wrist_box,2,r085,1,can_lying,5.0,per_trial,1,1,1,ok,1,0,0.2809,22.7,0.953,success
+dev_wrist_box,2,r086,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0078,22.3,0.986,retry
+dev_wrist_box,2,r086,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0082,20.2,0.986,retry
+dev_wrist_box,2,r086,1,can_crushed,5.0,per_trial,3,1,0,ok,1,0,0.1264,20.6,0.986,tipped
+dev_wrist_box,2,r087,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.0593,22.6,0.432,tipped
+dev_wrist_box,2,r088,1,paper_cup,5.0,per_trial,1,1,0,"arm error: arm did not reach [-33.2, 42.6, 85.3, -40.8, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0,26.5,0.96,retry
+dev_wrist_box,2,r088,1,paper_cup,5.0,per_trial,2,1,0,"arm error: arm did not reach [-31.0, 42.2, 85.2, -40.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0,26.4,0.96,retry
+dev_wrist_box,2,r088,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0005,22.05,0.96,out_of_attempts
+dev_wrist_box,2,r089,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.2166,22.35,0.737,success
+dev_wrist_box,2,r090,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0005,22.1,0.932,retry
+dev_wrist_box,2,r090,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0005,19.95,0.932,retry
+dev_wrist_box,2,r090,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0005,19.95,0.932,out_of_attempts
+dev_wrist_box,2,r091,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [-41.4, 35.7, 83.1, -31.6, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0043,26.2,0.614,retry
+dev_wrist_box,2,r091,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [-44.5, 36.4, 83.4, -32.7, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0047,26.35,0.614,retry
+dev_wrist_box,2,r091,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [-46.0, 32.3, 81.1, -26.2, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0042,26.35,0.614,out_of_attempts
+dev_wrist_box,2,r092,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.0053,22.95,0.95,retry
+dev_wrist_box,2,r092,1,can_lying,5.0,per_trial,2,1,0,ok,0,0,0.0038,20.85,0.95,tipped
+dev_wrist_box,2,r093,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0009,22.1,1.11,retry
+dev_wrist_box,2,r093,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.001,19.9,1.11,retry
+dev_wrist_box,2,r093,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0008,19.95,1.11,out_of_attempts
+dev_wrist_box,2,r094,1,bottle_lying,5.0,per_trial,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.867,not_attempted
+dev_wrist_box,2,r095,1,paper_cup,5.0,per_trial,1,1,1,ok,1,0,0.2587,22.5,1.127,success
+dev_wrist_box,2,r096,1,paper_ball,5.0,per_trial,1,1,0,ok,0,0,5.4199,22.15,0.903,tipped
+dev_wrist_box,2,r097,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0006,21.7,0.617,retry
+dev_wrist_box,2,r097,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0007,19.55,0.617,retry
+dev_wrist_box,2,r097,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0006,19.55,0.617,out_of_attempts
+dev_wrist_box,2,r098,1,can_upright,5.0,per_trial,1,1,0,ok,0,0,0.0045,21.45,0.359,retry
+dev_wrist_box,2,r098,1,can_upright,5.0,per_trial,2,1,0,ok,1,0,0.3168,20.15,0.359,tipped
+dev_wrist_box,2,r099,1,can_lying,5.0,per_trial,1,1,1,ok,1,0,0.1483,21.7,1.179,success
+dev_wrist_box,2,r100,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0024,21.85,0.892,left_zone
+dev_wrist_box,2,r101,1,bottle_lying,5.0,per_trial,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.481,not_attempted
+dev_wrist_box,2,r102,1,paper_cup,5.0,per_trial,1,1,1,ok,1,0,0.1654,21.65,0.616,success
+dev_wrist_box,2,r103,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,1.2824,21.85,0.344,tipped
+dev_wrist_box,2,r104,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0005,22.15,0.9,retry
+dev_wrist_box,2,r104,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0006,19.95,0.9,retry
+dev_wrist_box,2,r104,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0005,20.05,0.9,out_of_attempts
+dev_wrist_box,2,r105,1,can_upright,5.0,per_trial,1,1,0,ok,1,0,0.4334,23.05,0.358,tipped
+dev_wrist_box,2,r106,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.7034,22.3,0.669,tipped
+dev_wrist_box,2,r107,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0009,21.55,0.357,retry
+dev_wrist_box,2,r107,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0008,19.5,0.357,retry
+dev_wrist_box,2,r107,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0008,19.5,0.357,out_of_attempts
+dev_wrist_box,2,r108,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,7.6001,21.85,0.826,tipped
+dev_wrist_box,2,r109,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.174,22.8,0.559,tipped
+dev_wrist_box,2,r110,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.1851,21.85,0.897,success
+dev_wrist_box,2,r111,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0013,21.95,1.149,retry
+dev_wrist_box,2,r111,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0012,19.7,1.149,retry
+dev_wrist_box,2,r111,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0014,19.8,1.149,out_of_attempts
+dev_wrist_box,2,r112,1,can_upright,5.0,per_trial,1,1,1,ok,1,0,0.2403,21.75,0.628,success
+dev_wrist_box,2,r113,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,0.249,21.65,0.409,tipped
+dev_wrist_box,2,r114,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0016,22.15,0.446,retry
+dev_wrist_box,2,r114,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0015,19.9,0.446,retry
+dev_wrist_box,2,r114,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0014,19.95,0.446,out_of_attempts
+dev_wrist_box,2,r115,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.012,21.6,0.816,tipped
+dev_wrist_box,2,r116,1,paper_cup,5.0,per_trial,1,1,1,ok,1,0,0.0705,21.9,1.141,success
+dev_wrist_box,2,r117,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.4172,21.85,0.569,tipped
+dev_wrist_box,2,r118,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0,21.65,0.413,retry
+dev_wrist_box,2,r118,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0,19.55,0.413,retry
+dev_wrist_box,2,r118,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0,19.65,0.413,out_of_attempts
+dev_wrist_box,2,r119,1,can_upright,5.0,per_trial,1,1,0,ok,0,0,0.0271,22.05,0.418,retry
+dev_wrist_box,2,r119,1,can_upright,5.0,per_trial,2,1,0,ok,0,0,0.2371,20.0,0.418,tipped
+dev_wrist_box,2,r120,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,2.4784,22.3,0.462,tipped
+dev_wrist_box,2,r121,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0098,22.75,0.742,retry
+dev_wrist_box,2,r121,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0096,20.1,0.742,retry
+dev_wrist_box,2,r121,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0137,20.0,0.742,out_of_attempts
+dev_wrist_box,2,r122,1,bottle_lying,5.0,per_trial,1,1,0,ok,1,0,0.1327,22.35,0.999,tipped
+dev_wrist_box,2,r123,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0191,21.95,0.395,retry
+dev_wrist_box,2,r123,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0165,19.85,0.395,retry
+dev_wrist_box,2,r123,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0102,19.9,0.395,out_of_attempts
+dev_wrist_box,2,r124,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.5458,22.5,1.144,tipped
+dev_wrist_box,2,r125,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0002,22.2,1.058,retry
+dev_wrist_box,2,r125,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0002,19.9,1.058,retry
+dev_wrist_box,2,r125,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0002,19.8,1.058,out_of_attempts
+dev_wrist_box,2,r126,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [-19.9, 27.2, 55.0, 4.9, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0034,25.2,0.743,retry
+dev_wrist_box,2,r126,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [-21.0, 26.6, 58.1, 2.5, 0.0, 100.0] within 10.0 s; stowed",0,0,0.003,25.2,0.743,retry
+dev_wrist_box,2,r126,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [-19.4, 27.3, 54.8, 5.1, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0033,25.2,0.743,out_of_attempts
+dev_wrist_box,2,r127,1,can_lying,5.0,per_trial,1,1,0,ok,0,0,0.6683,22.25,1.097,tipped
+dev_wrist_box,2,r128,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0016,22.25,0.486,retry
+dev_wrist_box,2,r128,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0015,19.95,0.486,retry
+dev_wrist_box,2,r128,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0084,19.65,0.486,out_of_attempts
+dev_wrist_box,2,r129,1,bottle_lying,5.0,per_trial,1,1,0,ok,1,0,0.4285,22.25,0.604,tipped
+dev_wrist_box,2,r130,1,paper_cup,5.0,per_trial,1,1,0,ok,1,0,0.7313,22.35,0.567,tipped
+dev_wrist_box,2,r131,1,paper_ball,5.0,per_trial,1,1,1,ok,1,0,0.1406,21.95,1.053,success
+dev_wrist_box,2,r132,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0002,21.85,0.831,retry
+dev_wrist_box,2,r132,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0003,19.75,0.831,retry
+dev_wrist_box,2,r132,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0002,19.65,0.831,out_of_attempts
+dev_wrist_box,2,r133,1,can_upright,5.0,per_trial,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.635,not_attempted
+dev_wrist_box,2,r134,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,0.4658,22.5,1.199,tipped
+dev_wrist_box,2,r135,1,can_crushed,5.0,per_trial,1,1,0,ok,1,0,0.0735,22.6,1.046,retry
+dev_wrist_box,2,r135,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0329,20.05,1.046,left_zone
+dev_wrist_box,2,r136,1,bottle_lying,5.0,per_trial,1,1,1,ok,1,0,0.1625,21.9,1.147,success
+dev_wrist_box,2,r137,1,paper_cup,5.0,per_trial,1,1,0,ok,0,0,0.0002,21.8,0.338,retry
+dev_wrist_box,2,r137,1,paper_cup,5.0,per_trial,2,1,0,ok,0,0,0.0001,19.7,0.338,retry
+dev_wrist_box,2,r137,1,paper_cup,5.0,per_trial,3,1,0,ok,0,0,0.0002,19.7,0.338,out_of_attempts
+dev_wrist_box,2,r138,1,paper_ball,5.0,per_trial,1,1,0,ok,0,0,0.8834,21.75,0.339,tipped
+dev_wrist_box,2,r139,1,flat_wrapper,5.0,per_trial,1,1,0,ok,0,0,0.0058,22.75,1.098,retry
+dev_wrist_box,2,r139,1,flat_wrapper,5.0,per_trial,2,1,0,ok,0,0,0.0055,20.5,1.098,retry
+dev_wrist_box,2,r139,1,flat_wrapper,5.0,per_trial,3,1,0,ok,0,0,0.0058,20.85,1.098,out_of_attempts
+dev_wrist_box,2,r140,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [63.8, 26.0, 70.5, -9.3, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0055,26.6,0.558,retry
+dev_wrist_box,2,r140,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [65.0, 25.8, 69.3, -7.9, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0055,26.65,0.558,retry
+dev_wrist_box,2,r140,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [67.2, 25.7, 68.4, -7.0, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0057,26.8,0.558,out_of_attempts
+dev_wrist_box,2,r141,1,can_lying,5.0,per_trial,1,0,0,outside pick zone (x 0.35 m),0,0,0.0,0.0,0.465,not_attempted
+dev_wrist_box,2,r142,1,can_crushed,5.0,per_trial,1,0,0,outside pick zone (x 0.36 m),0,0,0.0,0.0,0.464,not_attempted
+dev_wrist_box,2,r143,1,bottle_lying,5.0,per_trial,1,1,0,ok,0,0,0.613,23.3,0.599,tipped
+dev_wrist_box,2,r144,1,paper_cup,5.0,per_trial,1,1,1,ok,1,0,0.1013,21.5,1.064,success
+dev_wrist_box,2,r145,1,paper_ball,5.0,per_trial,1,1,0,ok,1,0,0.0743,21.95,1.102,tipped
+dev_wrist_box,2,r146,1,flat_wrapper,5.0,per_trial,1,0,0,target not reachable by the arm,0,0,0.0,0.0,0.987,not_attempted
+dev_wrist_box,2,r147,1,can_upright,5.0,per_trial,1,1,0,"arm error: arm did not reach [46.5, 28.5, 77.2, -18.5, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0051,26.05,0.973,retry
+dev_wrist_box,2,r147,1,can_upright,5.0,per_trial,2,1,0,"arm error: arm did not reach [47.4, 27.8, 76.1, -16.8, 0.0, 100.0] within 10.0 s; stowed",0,0,0.0051,26.1,0.973,retry
+dev_wrist_box,2,r147,1,can_upright,5.0,per_trial,3,1,0,"arm error: arm did not reach [49.3, 27.0, 74.3, -14.1, 0.0, 100.0] within 10.0 s; stowed",0,0,0.005,26.2,0.973,out_of_attempts
+dev_wrist_box,2,r148,1,can_lying,5.0,per_trial,1,1,0,ok,1,0,0.7566,21.7,0.36,tipped
+dev_wrist_box,2,r149,1,can_crushed,5.0,per_trial,1,1,0,ok,0,0,0.0023,21.95,0.754,retry
+dev_wrist_box,2,r149,1,can_crushed,5.0,per_trial,2,1,0,ok,0,0,0.0024,19.75,0.754,retry
+dev_wrist_box,2,r149,1,can_crushed,5.0,per_trial,3,1,0,ok,0,0,0.0025,19.75,0.754,out_of_attempts

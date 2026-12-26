@@ -78,9 +78,13 @@ One real-mesh check was done by hand for an upright can (see RESULTS.md).
 ## Baseline and controls
 
 * `dev_baseline`: `plan_pick_poses` waypoints for the estimated position, the
-  `pick` sequence and `arm_safety.run_moves` (hover routing, 30 deg/s speed
-  profile, timeouts, robot.yaml limits), all from `dev_snapshot` (dev commit
-  in `dev_snapshot/DEV_COMMIT`). If dev's IK has no solution the episode is
+  `pick` sequence (jaws open going down, item between the jaws, contact closes,
+  then `carry`; M8) and `arm_safety.run_moves` with `touch_pose` (hover routing,
+  speed profile, timeouts, `arm` values of `robot.yaml`), all from `dev_snapshot`
+  (dev commit in `dev_snapshot/DEV_COMMIT`). `dev_wrist_{oracle,s10,s20,box}`
+  (`dev_wrist.py`) are the same with the wrist turned across the item's long
+  axis; `_radial` keeps dev's radial jaw offset. Rows made before M8 used the
+  Dec 24 grab and are not the current dev. If dev's IK has no solution the episode is
   `attempted = 0` and counts as a failure.
 * `control_placed` is NOT a method. The benchmark puts the object between the
   open jaws at the middle of its pinch window and runs dev's close/lift/stow

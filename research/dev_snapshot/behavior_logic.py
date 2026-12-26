@@ -78,7 +78,7 @@ DEFAULTS = {
     # Stand-off: metres ahead of base_link where the target ends up. Inside
     # the pick zone 0.36-0.56 m (ROBOT_GEOMETRY.md) and inside the reach band of the
     # placeholder arm. TODO: Bryan to calibrate with the real arm.
-    'blind_pick_x': 0.40,
+    'blind_pick_x': 0.48,
     'blind_tolerance': 0.03,        # m, forward error that counts as arrived
     'blind_lateral_tolerance': 0.05,  # m, sideways error to start the pick
     'blind_speed': 0.12,            # m/s during the blind stretch
@@ -155,6 +155,18 @@ def to_base(pose, wx, wy):
     c, s = math.cos(yaw), math.sin(yaw)
     dx, dy = wx - x, wy - y
     return dx * c + dy * s, -dx * s + dy * c
+
+
+def pose_at(history, stamp, max_error=0.15):
+    """Return the pose recorded closest to stamp, or None.
+
+    history holds (time, (x, y, yaw)), oldest first. None if nothing was
+    recorded within max_error seconds of stamp.
+    """
+    best = min(history, key=lambda h: abs(h[0] - stamp), default=None)
+    if best is None or abs(best[0] - stamp) > max_error:
+        return None
+    return best[1]
 
 
 def valid_target(target, min_confidence):
@@ -432,7 +444,10 @@ class BehaviorMachine:
         x, y = _finite(target.get('base_x')), _finite(target.get('base_y'))
         if self._pose is None or x is None or y is None:
             return
-        self._target_world = to_world(self._pose, x, y)
+        # base_x/base_y are true for where the robot was when the picture was
+        # taken (seen_pose, set by the node), not for where it is now.
+        self._target_world = to_world(
+            target.get('seen_pose') or self._pose, x, y)
 
     def _blind_due(self, now):
         """True when the target is low enough in the image (or just left it)."""
