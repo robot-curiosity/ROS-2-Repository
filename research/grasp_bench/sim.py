@@ -23,10 +23,10 @@ SETTLE_S = 0.5
 class GraspSim:
     """MuJoCo scene plus bookkeeping for one episode."""
 
-    def __init__(self, ep, stow, mount=None, contact_scale=1.0):
+    def __init__(self, ep, stow, mount=None, contact_scale=1.0, extra=None):
         self.ep = ep
         self.mount = tuple(scene.MOUNT if mount is None else mount)
-        self.model = scene.build(ep, self.mount, contact_scale)
+        self.model = scene.build(ep, self.mount, contact_scale, extra)
         self.dt = float(self.model.opt.timestep)
         self.data = mujoco.MjData(self.model)
         m = self.model
