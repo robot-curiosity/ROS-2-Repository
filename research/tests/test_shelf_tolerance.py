@@ -87,3 +87,25 @@ def test_centred_bin_cannot_be_reached_within_pan_limit():
     chk = rt.Checker(p)
     rel, solved = rt.release_poses(chk, fr.release_targets(p))
     assert rel == [] and solved == 0
+
+
+def test_reach_map_mouth_fraction_and_best_rail():
+    from shelf_tolerance import reach_map as rm
+    reach = {(x, y): (0.30 <= x <= 0.34) for x in (0.2, 0.3, 0.34, 0.4)
+             for y in (-0.1, 0.0, 0.1)}
+    # rail at 0.45: mouth spans x 0.045..0.435 -> all 12 points
+    assert rm.mouth_fraction(reach, 0.45) == (6, 12)
+    # a bin far ahead has no grid point on its mouth
+    assert rm.mouth_fraction(reach, 2.0) == (0, 0)
+    best = rm.best_rail_x(reach)
+    assert best is not None and best[1] > 0 and best[1] <= best[2]
+    assert rm.best_rail_x({(0.0, 0.0): False}) is None
+
+
+def test_reach_map_summary_columns():
+    from shelf_tolerance import reach_map as rm
+    rows = [{'shelf_mm': 200.5, 'release_z_m': 0.3, 'x_m': x, 'y_m': 0.0,
+             'free': int(x == 0.3)} for x in (0.2, 0.3, 0.4)]
+    s = rm.summarize(rows)
+    assert len(s) == 1 and s[0]['free_points'] == 1
+    assert s[0]['min_x_m'] == 0.3 == s[0]['max_x_m']
