@@ -86,7 +86,7 @@ class BehaviorNode(Node):
             self.create_subscription(
                 Range, '/ultrasonic/' + name,
                 lambda msg, n=name: self._on_range(n, msg.range), 10)
-        self._clients = {
+        self._arm_clients = {
             a: self.create_client(Trigger, 'arm/' + a)
             for a in ('pick', 'deposit', 'stow')}
         self._arm_stop = self.create_client(Trigger, 'arm/stop')
@@ -272,7 +272,7 @@ class BehaviorNode(Node):
 
     # Call arm service:
     def _call_arm(self, action) -> None:
-        client = self._clients[action]
+        client = self._arm_clients[action]
         if not client.service_is_ready():
             self.get_logger().error('arm/%s service not available' % action)
             self._machine.arm_result(False, self._now(), action)

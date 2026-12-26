@@ -39,9 +39,13 @@ jobs:
           grep "arm/pick" sim.log
           [ "$seen" = yes ]
 
-      - name: Real launch file starts, then stops on Ctrl-C
+      - name: Every robot node starts and stays up
         run: |
-          docker/run.sh timeout -s INT 25 ros2 launch trash_vision bringup.launch.py > up.log 2>&1 || true
+          docker/run.sh ros2 launch trash_vision bringup.launch.py > up.log 2>&1 &
+          sleep 40
+          docker/run.sh ros2 node list | tee nodes.txt
+          docker stop curiosity
           cat up.log
-          grep -q "pico_bridge idle" up.log
-          ! grep -q Traceback up.log
+          for n in pico_bridge ultrasonic detector arm gps_imu behavior; do
+            grep -q "^/$n$" nodes.txt || { echo "$n is not running"; exit 1; }
+          done

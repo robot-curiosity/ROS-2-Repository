@@ -45,6 +45,17 @@ jobs:
             -k "not flake8 and not pep257 and not copyright" \
             -v  # running no tests at all (exit 5) is a failure
 
+      # The unit tests run without ROS. This starts the real behavior node against
+      # the simulator and waits for it to pick something up.
+      - name: The robot program runs under ROS
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          . install/setup.bash
+          timeout -s INT 90 ros2 launch trash_vision sim.launch.py > sim.log 2>&1 || true
+          cat sim.log
+          ! grep -q "process has died.*exit code 1" sim.log
+          grep -q "arm/pick" sim.log
+
   # Agent PRs into dev merge themselves once the build and tests pass.
   # master is never touched here: it is promoted from dev by hand after a hardware test.
   auto-merge-agent-pr:

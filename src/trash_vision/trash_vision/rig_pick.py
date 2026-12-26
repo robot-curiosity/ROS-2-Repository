@@ -51,7 +51,7 @@ class _RigRos:
         self.stamp = 0.0
         self.node.create_subscription(
             String, '/vision/target', self._on_target, 10)
-        self._clients = {}
+        self._arm_clients = {}
 
     def _on_target(self, msg):
         try:
@@ -77,11 +77,11 @@ class _RigRos:
     def call(self, sequence, timeout=60.0):
         """Call arm/<sequence>; return (ok, message)."""
         import rclpy
-        client = self._clients.get(sequence)
+        client = self._arm_clients.get(sequence)
         if client is None:
             client = self.node.create_client(
                 self._trigger, 'arm/' + sequence)
-            self._clients[sequence] = client
+            self._arm_clients[sequence] = client
         if not client.wait_for_service(timeout_sec=5.0):
             return False, 'arm/%s service not available' % sequence
         future = client.call_async(self._trigger.Request())
