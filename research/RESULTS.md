@@ -542,3 +542,27 @@ in his sim his mixed small shapes are held at 139 of 150 with friction drawn fro
   rigid, perfectly segmented mask.
 * **Not done / caveats:** "ours in his sim"; explaining the high-friction small-box failures; his other shapes (clipped, bottle proxy, taper, L, crumpled) in our sim; full-size litter in his sim; one set of cases each, no tuning for either planner; his planner never ran on a real or noisy segmentation.
 
+## M6: shelf height tolerance (simplified frame, kinematic, SIM ONLY, run 1 of 3, NOT finished)
+
+Code `research/shelf_tolerance/` (README there), data `research/results/shelf_tolerance_v1_*.csv`. Christopher's study code is not in the repo, so the
+frame is boxes from `docs/ROBOT_GEOMETRY.md` and STATE.md ("simplified frame"). 25 floor points per setting, 9 shelf heights, no dynamics, so these are
+route counts, not held counts. Nothing here is measured.
+
+* **Headline: the bag mouth cannot be reached with the numbers we have.** With the arm base 0.267 m ahead of `base_link` and robot.yaml's pan limit of
+  +-110 degrees, the arm cannot point at anything behind x = 0.198 m (at y 0.19) to 0.231 m (at y 0.10) (`envelope` output). A 420 mm bin centred on `base_link` has its front rail at
+  x = 0.21, so layout A found **0 release poses at every shelf height and every rail height** (0 IK solutions, not a collision effect). So I could not reproduce Christopher's
+  129 of 180; his CAD must put the bag mouth somewhere the arm reaches, or the pan range is larger on the real arm. This is a question for Bryan, not a result about the shelf.
+* **Height reach above the shelf** (`shelf_tolerance_v1_envelope.csv`, pan 0, tested up to 0.25 m above the shelf top): at radius 0.20 m the gripper frame reaches 0.15 m above the shelf at pitch 30-60 and 0.20 m only at
+  pitch 30; at 0.10 m radius it reaches no higher than the shelf top at pitch 90 (the one exception, 0.25 m at pitch 0 with the arm straight up, is not a usable release). So a release over a rim
+  more than about 0.15 m above the shelf needs a radius of 0.20 m or more, which together with the pan limit leaves only the front corners of a bin.
+* **Pickup and lift only (the part that does not depend on the bin)**, layout A, routes that pass stages 1 and 2 out of 25 (identical for all three rail heights):
+  180-190 mm 18, 195 and 200.5 mm 20, 205 mm 18, 210 / 215 / 225 mm 16. Pickup failures are 5 of 25 up to 200.5 mm, 7 at 205 and 9 from 210 mm, mostly no IK for floor points
+  (the farthest column of the zone and the sides); one of them at 190-205 mm is the arm touching the shelf. The loss at 190 mm and below is the lifted arm touching its own shelf (2 points). No best parking distance
+  is given: no route reaches the bag in layout A, so it would be meaningless. Coarse: 25 points, one seed, so differences of one or two points are noise.
+* **Layouts C and D (front rail at x 0.35 and 0.40) are ILLUSTRATIVE and inconsistent**: the bin then stands in the pick zone (0.35-0.56 m), so most pickups fail by collision with the bin
+  (`pickup` 16-25 of 25). D with rail top 0.22-0.25 m gives 7-9 of 25 complete routes, but those numbers describe an invented layout; do not read a tolerance from them. In that layout a rail top 20 and 50 mm above the shelf top
+  gave routes and 100 mm did not.
+* **Not done (continue from here):** (1) get the real bin position, rail height and hoop from Bryan or the CAD and rerun the sweep for that one layout; (2) per-part contact map for the lift and travel failures
+  (only the parts named in the CSV `contacts` column so far); (3) payload as the real can instead of a sphere; (4) the dynamic hold at each shelf height (M7). Finding on the side: `ik.solve` seeds the pan guess
+  with the wrong sign (the model's +pan turns toward -y); floor grasps still converge (checked at 12 points), so no v2 row changes.
+
