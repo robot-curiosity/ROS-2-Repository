@@ -89,13 +89,15 @@ def _add_hulls(spec, body_name, key, source_geom_name_hint):
                       meshname=name, pos=pos, quat=quat, group=3)
 
 
-def build(ep, mount=None, contact_scale=1.0):
+def build(ep, mount=None, contact_scale=1.0, extra=None):
     """Compile the model for one Episode (see objects.sample_episode).
 
     ``mount`` defaults to the module's MOUNT read at call time (not frozen as
     a default argument, which v1 did). ``contact_scale`` 2 gives twice the
     contact stiffness for the robustness check: the solref time constant is
     divided by it and the step is shortened to stay at least 2 steps long.
+    ``extra`` (default None, so v2 episodes are unchanged) is called with the
+    MjSpec just before compiling, so a study can add static geoms (M6 frame).
     """
     if not available():
         raise RuntimeError('run research/fetch_models.sh first')
@@ -140,6 +142,8 @@ def build(ep, mount=None, contact_scale=1.0):
                   size=list(s.size) + [0.0] * (3 - len(s.size)),
                   mass=s.mass, friction=[ep.obj_friction, 0.004, 0.0002],
                   condim=CONDIM, rgba=[0.9, 0.2, 0.2, 1])
+    if extra is not None:
+        extra(spec)
     model = spec.compile()
     set_contacts(model, timeconst)
     return model
