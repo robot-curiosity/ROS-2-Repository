@@ -327,6 +327,8 @@ class TrashDetector(Node):
 
         # Variables (Assignment):
         frame = taken[0]
+        # Monotonic time at which this frame was read from the stream:
+        self.frame_time = time.monotonic() - taken[2]
 
         # Frame:
         self.frame_number += 1
@@ -367,6 +369,10 @@ class TrashDetector(Node):
 
         # Validation:
         if num_boxes == 0:
+            # An empty frame counts as "not seen". Without this, single false
+            # hits many frames apart add up to a confirmed target.
+            self.detection_filter.update([])
+
             # GPT result (fresh only):
             gpt_target = self.take_gpt_target(width, height)
             if gpt_target is not None:
@@ -485,6 +491,10 @@ class TrashDetector(Node):
             # Floor point in base_link metres (None above the horizon):
             'base_x': None if floor_xy is None else round(floor_xy[0], 4),
             'base_y': None if floor_xy is None else round(floor_xy[1], 4),
+
+            # Age of the camera frame when this was published (s). The robot
+            # has moved since: behavior looks up where it was back then.
+            'frame_age_s': round(time.monotonic() - self.frame_time, 3),
         }
 
         # Target:
