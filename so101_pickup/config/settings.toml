@@ -1,0 +1,149 @@
+# Central configuration for the SO-101 pickup demo.
+# Units are in every key name: _ticks (raw encoder 0..4095), _rad / _deg (joint angle),
+# _m (metres, arm base frame), _px (image pixels), _s (seconds).
+#
+# Physical calibration (joint zero ticks/signs, camera->table mapping) is NOT here:
+# it lives in calibration/*.json and is produced only by the calibration scripts
+# from measurements on this arm. Nothing ships with invented values.
+
+[paths]
+log_dir = "/home/christopherg/so101-data/logs"
+calibration_dir = "/home/christopherg/so101-data/calibration"
+urdf = "/home/christopherg/robot-curiosity/ROS-2-Repository/so101_pickup/upstream/SO101/so101_new_calib.urdf"
+
+[bus]
+port = "/dev/ttyACM0"
+baudrate = 1000000
+
+# Servo ID per joint. ID 1 = base rotation (user-verified). IDs 2..6 follow the
+# standard SO-101 order and MUST be confirmed with scripts/joint_probe.py.
+[joints.shoulder_pan]
+id = 1
+[joints.shoulder_lift]
+id = 2
+[joints.elbow_flex]
+id = 3
+[joints.wrist_flex]
+id = 4
+[joints.wrist_roll]
+id = 5
+[joints.gripper]
+id = 6
+
+[motion]
+# Gentle defaults. Every leg is a 7th-order rest-to-rest profile (from arm-sim).
+max_vel_deg_s = 30.0
+max_accel_deg_s2 = 120.0
+max_jerk_deg_s3 = 600.0
+command_rate_hz = 50.0
+# Tracking monitor: abort if any arm joint lags its command by more than this.
+max_tracking_error_deg = 12.0
+# Final settle check at the end of each leg.
+settle_tolerance_deg = 4.0
+settle_timeout_s = 2.0
+# RAM torque limit applied on connect (0..1000 = 0..100%). EEPROM untouched.
+arm_torque_limit = 600
+gripper_torque_limit = 350
+# Servo acceleration register (RAM, 0 = servo default/unlimited). Low = gentle.
+servo_accel = 20
+
+[gripper]
+# Joint-angle (rad) values for open/closed are set during calibration.
+# A grasp is only *suspected* when the jaw stalls short of closed by more than this:
+stall_gap_deg = 6.0
+# ...and only *verified* by vision after lift (target gone from table / in jaw region).
+
+[pickup]
+approach_height_m = 0.08      # above object top before descending
+grasp_height_offset_m = 0.0   # added to object-centre height at the grasp
+lift_height_m = 0.10
+object_height_m = 0.03        # APPROXIMATE height of the demo object; measure it
+# Gripper pitch for top-down grasps (rad, angle of tool z w.r.t. -Z base).
+approach_pitch_rad = 0.0
+# Detections must be this stable before selection is accepted:
+min_stable_frames = 5
+max_target_jitter_px = 12.0
+max_frame_age_s = 0.5
+min_confidence = 0.45
+
+# Workspace bounds in the ARM BASE frame (metres). Every waypoint of every plan must
+# lie inside. Deliberately small; widen only after hardware validation.
+[workspace]
+x_min_m = 0.12
+x_max_m = 0.28
+y_min_m = -0.12
+y_max_m = 0.12
+z_min_m = 0.005
+z_max_m = 0.25
+
+[deposit]
+# Deposit pose in the arm base frame. Must be measured; placeholder disables pickup.
+x_m = nan
+y_m = nan
+z_m = nan
+
+[vision]
+stream_url = "udp://127.0.0.1:5000?overrun_nonfatal=1&fifo_size=50000000"
+model_path = "/home/christopherg/cleaning-robot/models/best_ncnn_model"
+imgsz = 640
+http_host = "0.0.0.0"
+http_port = 8090
+
+# Adaptive inference rate (so101_pickup/perception_scheduler.py). Off = every frame, 4 threads,
+# exactly as before. Values come from docs/BENCHMARKS.md.
+[scheduler]
+enabled = false
+threads = 2                     # 82 ms at half the CPU of 4 threads (71 ms)
+idle_after_s = 30.0             # nothing seen this long -> idle
+confirmation_timeout_s = 3.0    # detections that never settle -> back to searching...
+confirmation_retry_s = 2.0      # ...and wait this long before confirming again
+lost_after_s = 0.6              # target unseen this long -> searching
+hot_c = 80.0                    # at or above (or unreadable): cap at hot_fps until below cool_c
+cool_c = 75.0
+hot_fps = 2.0
+[scheduler.idle]
+fps = 1.0
+[scheduler.searching]
+fps = 4.0
+[scheduler.confirmation]
+fps = 8.0
+[scheduler.verification]
+fps = 5.0
+
+# ---------------------------------------------------------------------------------
+# Vision-triggered pickup gesture (today's demo scope).
+# The camera ONLY decides whether trash is present. Pixel coordinates never choose
+# joint targets. The gesture is small, bounded joint-space offsets from the arm's
+# MEASURED pose at trigger time, clipped inside this arm's own EEPROM angle limits
+# (read from the servos, minus margin). No absolute encoder targets are configured.
+[gesture]
+trigger_hold_s = 2.0          # detection must be continuously present (fresh frames) this long
+clear_hold_s = 2.0            # ...and continuously absent this long before rearming
+cooldown_s = 5.0              # after each gesture (and after clearing)
+min_confidence = 0.55
+max_frame_age_s = 0.5         # older frames are ignored (neither arm nor clear the trigger)
+max_offset_deg = 10.0         # hard cap on any single joint offset in the gesture
+limit_margin_ticks = 60       # stay this far inside EEPROM angle limits
+http_port = 8091
+# Offsets in degrees of SERVO rotation relative to the measured start pose.
+# Physical meaning (which way is "forward/down") requires the verified sign mapping.
+approach_shoulder_lift_deg = 6.0
+approach_elbow_flex_deg = 6.0
+approach_gripper_open_fraction = 0.20   # keep inside the hand-verified jaw range
+lift_shoulder_lift_deg = -4.0           # relative to the approach pose
+gripper_close_fraction = 0.05
+
+# Software lock on the servo serial port (so101_pickup/hardware_lock.py). FeetechBus refuses to
+# open, even for reads, unless this is true AND a short-lived operator unlock file exists.
+[hardware_lock]
+servo_bus_enabled = false
+
+# Physical execution gates. ALL must be set true by the operator after doing the check,
+# AND the service must be started with --live, AND each gesture needs a click of approval.
+# RESET 2026-12-23: the 2026-12-06 checks no longer count (rig changed, camera unmounted).
+# Redo each check before setting it true; the evidence from last time is only a starting point.
+[physical]
+arm_base_secured = false        # last confirmed 2026-12-06 ~10:45
+joint_mapping_verified = false  # last evidence: calibration/joint_mapping.json (2026-12-06 11:00)
+joint_limits_verified = false   # last checked 2026-12-06 11:01 (gesture_once.py check)
+movement_space_clear = false    # last confirmed 2026-12-06 ~11:03
