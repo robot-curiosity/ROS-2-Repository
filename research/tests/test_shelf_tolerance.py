@@ -109,3 +109,12 @@ def test_reach_map_summary_columns():
     s = rm.summarize(rows)
     assert len(s) == 1 and s[0]['free_points'] == 1
     assert s[0]['min_x_m'] == 0.3 == s[0]['max_x_m']
+
+
+def test_reach_map_read_roundtrip(tmp_path):
+    from shelf_tolerance import reach_map as rm
+    rows = [{'shelf_mm': 200.5, 'release_z_m': 0.3, 'x_m': 0.56,
+             'y_m': -0.04, 'free': 1}]
+    p = str(tmp_path / 'r.csv')
+    rm._write(p, rows)
+    assert rm._read(p) == rows

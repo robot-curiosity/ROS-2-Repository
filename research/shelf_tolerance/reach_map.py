@@ -85,6 +85,14 @@ def summarize(rows):
     return out
 
 
+def _read(path):
+    with open(path, newline='') as f:
+        return [{'shelf_mm': float(r['shelf_mm']),
+                 'release_z_m': float(r['release_z_m']),
+                 'x_m': float(r['x_m']), 'y_m': float(r['y_m']),
+                 'free': int(r['free'])} for r in csv.DictReader(f)]
+
+
 def _write(path, data):
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(data[0]))
@@ -95,8 +103,18 @@ def _write(path, data):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
+    ap.add_argument('--xmin', type=float, default=XS[0])
+    ap.add_argument('--xmax', type=float, default=XS[-1])
+    ap.add_argument('--zs', type=float, nargs='+', default=list(RELEASE_Z))
+    ap.add_argument('--merge', help='CSV of an earlier run whose rows are '
+                    'added before summarizing (grid extension)')
     a = ap.parse_args(argv)
-    rows = sweep(log=print)
+    n0 = int(round(a.xmin / 0.04))
+    n1 = int(round(a.xmax / 0.04))
+    xs = tuple(round(0.04 * i, 2) for i in range(n0, n1 + 1))
+    rows = sweep(zs=tuple(a.zs), xs=xs, log=print)
+    if a.merge:
+        rows = _read(a.merge) + rows
     _write(a.out, rows)
     s = summarize(rows)
     _write(a.out.replace('.csv', '_summary.csv'), s)

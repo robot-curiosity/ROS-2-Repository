@@ -673,4 +673,26 @@ Free points of 182 (release height = rim top + 0.04 m, so 0.26 m means a rim at 
 * Still not done (continue from here, run 3): (1) the real bin position, rail height and hoop from Bryan or Christopher's CAD, then rerun `shelf_tolerance.run` for that layout for the tolerance in mm, failing step and parking distance; (2) extend the grid
   past x 0.52 and add the real rail; (3) per-part contact map; (4) real can as payload; (5) dynamic hold (M7). If run 3 still has no layout, tick M6 with this reach map and the layout-A finding as the result.
 
+### M6 run 3 of 3 (Dec 26): grid extended, item closed with what exists (SIM ONLY, simplified frame, kinematic)
 
+No real bin position, rail height or hoop is on any branch (checked `dev`, `research`, `christopher/geometry-grasping`, `christopher/pi-perception`, `docs/ROBOT_GEOMETRY.md`),
+so the shelf tolerance in mm, the failing-step table and a parking distance CANNOT be given. This run extended the run-2 grid in x to 0.80 m for release heights 0.26 and 0.30 m
+(0.35 and 0.40 m stay at x <= 0.52; their free points all lie at x 0.40-0.52 and are few, so they stay grid-limited). Reproduce:
+`PYTHONPATH=research:src/trash_vision python3 -m shelf_tolerance.reach_map --xmin 0.56 --xmax 0.80 --zs 0.26 0.30 --merge research/results/shelf_tolerance_v2_reach.csv --out research/results/shelf_tolerance_v3_reach_ext.csv`
+(about 3 minutes; data and `_summary.csv` next to it). The free area now ends inside the grid at x 0.72, so `best_rail_x_m` is usable for these two heights.
+
+Reachable share of a 420 mm bin mouth (90 grid points) with the front rail at the best x, 0.58 m (the rail x with the most free points, candidates 0.20-0.60 m):
+
+| Shelf (mm) | rim 0.22 m (release 0.26 m) | rim 0.26 m (release 0.30 m) |
+|---|---|---|
+| 180 | 51 of 90 | 12 of 90 |
+| 190 | 54 | 18 |
+| 200.5 | 56 | 34 |
+| 210 | 60 | 48 |
+| 225 | 60 | 53 |
+
+* **Rim 0.26 m is where the shelf height matters:** the reachable share of the mouth goes from 12 of 90 at 180 mm to 34 at 200.5 and 53 at 225 mm. At rim 0.22 m the shelf matters little (51 to 60). Free area at 0.30 m ends at x 0.72 and |y| <= 0.08 (180 mm) to 0.24 (225 mm).
+* **Same direction as Christopher's drop at low shelves** (0 of 180 at 175.5 mm); NOT the same at 225.5 mm (his 108 vs more free area here), so something he models and this does not (hoop, bin walls, pickup side) removes routes there. Not a reproduction.
+* **Caveat:** a bin whose mouth spans x about 0.16 to 0.58 stands in the 0.35-0.56 m pick zone (the layout-C/D inconsistency from run 1). The numbers say how far the arm can reach for a given rim, not where the bag is. A real rail, hoop or wall only removes points, so all counts are upper bounds. One deterministic grid, no dynamics.
+* **Not done, and why:** tolerance in mm per step, contact map, parking distance (all need the real layout: Bryan's tape measurement of bin position, rail height and hoop, or Christopher's CAD); real can as payload; dynamic hold (that is M7). The run-1 note on `ik.solve` pan seeding still stands.
+* **Proposal for Bryan (not for dev):** measure bin mouth centre x, rail top height above the floor and hoop position; with those, `shelf_tolerance.run` gives the tolerance in one rerun.
