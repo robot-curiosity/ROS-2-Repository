@@ -89,6 +89,7 @@ class BehaviorNode(Node):
         self._clients = {
             a: self.create_client(Trigger, 'arm/' + a)
             for a in ('pick', 'deposit', 'stow')}
+        self._arm_stop = self.create_client(Trigger, 'arm/stop')
         rate = float(self.get_parameter('rate_hz').value)
         self.create_timer(1.0 / max(rate, 0.1), self._tick)
         # Watchdog runs faster than the tick so a stalled tick is caught:
@@ -143,7 +144,10 @@ class BehaviorNode(Node):
         if self._was_enabled and not enabled:
             self._cmd_pub.publish(Twist())
             self._safety.reset()
-            self.get_logger().warning('behavior disabled: sent zero velocity')
+            if self._arm_stop.service_is_ready():
+                self._arm_stop.call_async(Trigger.Request())
+            self.get_logger().warning(
+                'behavior disabled: sent zero velocity and arm stop')
         self._was_enabled = enabled
         return enabled
 

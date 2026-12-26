@@ -165,8 +165,8 @@ def test_pick_sequence_first_move_from_stow_is_hover():
     wps, err = asf.plan_waypoints(STOW, targets, cfg())
     assert err is None
     assert wps[0][1:5] == HOVER[1:5]
-    # The sequence ends at stow, reached from hover.
-    assert wps[-1] == STOW and wps[-2][1:5] == HOVER[1:5]
+    # It ends holding the item up in front, not folded.
+    assert wps[-1][:5] == al.DEFAULT_POSES['carry'][:5]
 
 
 def test_plan_refuses_hover_outside_limits():
@@ -262,11 +262,12 @@ def test_nan_target_refused_without_motion():
     assert not ok and 'not a finite' in msg and arm.writes == []
 
 
-def test_full_pick_runs_and_ends_at_stow():
+def test_full_pick_and_deposit_run_and_end_at_stow():
     arm = FakeArm()
-    targets = al.plan_sequence('pick', al.DEFAULT_POSES, 50.0, 0.0)
-    ok, msg, _, _ = run(arm, targets)
-    assert ok and msg == 'done'
+    for name in ('pick', 'deposit'):
+        targets = al.plan_sequence(name, al.DEFAULT_POSES, 50.0, 0.0)
+        ok, msg, _, _ = run(arm, targets)
+        assert ok and msg == 'done'
     assert arm.pose == STOW
     for pose in arm.writes:
         assert asf.check_pose(pose, LIMITS) is None
@@ -376,3 +377,48 @@ def test_gripper_still_follows_a_new_command_to_open():
     assert ok
     assert max(w[-1] for w in arm.writes) == 50.0   # opened at the drop
     assert arm.writes[-1][-1] == 0.0                # closed again at stow
+
+
+# --- contact while going down, and stop (Dec 25) ----------------------------
+
+class FloorArm(FakeArm):
+    """The shoulder cannot go past a limit: the hand rests on the item."""
+
+    def write(self, pose):
+        self.writes.append(list(pose))
+        self.pose = [pose[0], min(pose[1], -10.0)] + list(pose[2:])
+
+
+GRASP = [0.0, 0.0, 45.0, 20.0, 0.0, 100.0]
+
+
+def test_contact_while_going_down_closes_there_instead_of_failing():
+    arm = FloorArm([0.0, -30.0, 45.0, 20.0, 0.0, 100.0])
+    clock = FakeClock()
+    close, up = GRASP[:-1] + [0.0], [0.0, -30.0, 45.0, 20.0, 0.0, 0.0]
+    ok, msg = asf.run_moves(arm, [GRASP, close, up], cfg(), False, print,
+                            clock=clock, sleep=clock.sleep, touch_pose=GRASP)
+    assert ok, msg
+    shut = [w for w in arm.writes if w[-1] == 0.0][0]
+    assert shut[1] == -10.0                 # closed where it rested
+    assert clock.t < 10.0
+
+
+def test_the_same_contact_anywhere_else_is_an_error():
+    arm = FloorArm([0.0, -30.0, 45.0, 20.0, 0.0, 100.0])
+    clock = FakeClock()
+    ok, msg = asf.run_moves(arm, [GRASP], cfg(), False, print,
+                            clock=clock, sleep=clock.sleep)
+    assert not ok and 'did not reach' in msg
+
+
+def test_stop_holds_in_place_and_keeps_the_grip():
+    arm = FakeArm([0.0, -30.0, 45.0, 20.0, 0.0, 0.0])
+    clock = FakeClock()
+    target = [60.0, -30.0, 45.0, 20.0, 0.0, 0.0]
+    ok, msg = asf.run_moves(arm, [target], cfg(), False, print, clock=clock,
+                            sleep=clock.sleep,
+                            should_stop=lambda: clock.t > 0.5)
+    assert not ok and 'holding' in msg
+    assert 0.0 < arm.pose[0] < 30.0 and arm.pose[-1] == 0.0
+    assert arm.pose != STOW                 # it did not go on to stow

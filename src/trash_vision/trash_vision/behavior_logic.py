@@ -78,7 +78,7 @@ DEFAULTS = {
     # Stand-off: metres ahead of base_link where the target ends up. Inside
     # the pick zone 0.36-0.56 m (ROBOT_GEOMETRY.md) and inside the reach band of the
     # placeholder arm. TODO: Bryan to calibrate with the real arm.
-    'blind_pick_x': 0.40,
+    'blind_pick_x': 0.48,
     'blind_tolerance': 0.03,        # m, forward error that counts as arrived
     'blind_lateral_tolerance': 0.05,  # m, sideways error to start the pick
     'blind_speed': 0.12,            # m/s during the blind stretch

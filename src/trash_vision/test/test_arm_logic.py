@@ -1,6 +1,8 @@
 import dataclasses
+import math
 
 import pytest
+from trash_vision import arm_kinematics as ak
 from trash_vision import arm_logic as al
 
 
@@ -45,7 +47,9 @@ def test_plan_pick_gripper_overrides():
     seq = al.plan_sequence('pick', poses, 50.0, 0.0)
     assert len(seq) == len(al.SEQUENCES['pick'])
     assert seq[-1][-1] == 0.0
-    assert seq[2][-1] == 0.0
+    assert seq[2][-1] == 50.0 and seq[3][-1] == 0.0    # down open, then close
+    # Never fold to stow while holding something (it knocked the item loose).
+    assert all(name != 'stow' for name, _ in al.SEQUENCES['pick'])
 
 
 def test_plan_deposit_opens_gripper():
@@ -65,7 +69,7 @@ def test_grasp_held():
 
 
 def test_plan_pick_poses_reachable_target():
-    poses, why = al.plan_pick_poses(0.36, 0.0)
+    poses, why = al.plan_pick_poses(0.45, 0.0)
     assert why == 'ok'
     assert set(poses) == {'pre_grasp', 'grasp', 'lift'}
     for pose in poses.values():
@@ -76,8 +80,8 @@ def test_plan_pick_poses_reachable_target():
 
 
 def test_plan_pick_poses_pan_follows_side():
-    left, _ = al.plan_pick_poses(0.36, 0.08)
-    right, _ = al.plan_pick_poses(0.36, -0.08)
+    left, _ = al.plan_pick_poses(0.45, 0.08)
+    right, _ = al.plan_pick_poses(0.45, -0.08)
     assert left is not None and right is not None
     assert left['grasp'][0] == pytest.approx(-right['grasp'][0], abs=1.0)
     assert abs(left['grasp'][0]) > 5.0
@@ -101,18 +105,18 @@ def test_plan_pick_poses_sign_offset_radians():
     base = al.PickConfig(use_degrees=False)
     flipped = al.PickConfig(use_degrees=False, joint_sign=(-1, 1, 1, 1),
                             joint_offset=(0.0, 0.5, 0.0, 0.0))
-    a, _ = al.plan_pick_poses(0.36, 0.05, base)
-    b, _ = al.plan_pick_poses(0.36, 0.05, flipped)
+    a, _ = al.plan_pick_poses(0.45, 0.05, base)
+    b, _ = al.plan_pick_poses(0.45, 0.05, flipped)
     assert b['grasp'][0] == pytest.approx(-a['grasp'][0])
     assert b['grasp'][1] == pytest.approx(a['grasp'][1] + 0.5)
 
 
 def test_poses_usable_by_plan_sequence():
-    poses, _ = al.plan_pick_poses(0.36, 0.0)
+    poses, _ = al.plan_pick_poses(0.45, 0.0)
     merged = dict(al.DEFAULT_POSES)
     merged.update(poses)
     targets = al.plan_sequence('pick', merged, 50.0, 0.0)
-    assert targets[1] == poses['grasp']
+    assert targets[2] == poses['grasp'][:-1] + [50.0]
 
 
 # --- geometry from docs/ROBOT_GEOMETRY.md (item 57) -------------------------
@@ -131,7 +135,10 @@ def test_target_045_m_ahead_gets_a_plan():
 
 
 def test_whole_zone_centre_line_gets_a_plan():
-    for x in (0.36, 0.40, 0.45, 0.50, 0.56):
+    # The fixed jaw goes down 5 cm nearer than the item, so the nearest
+    # 4 cm of the zone straight ahead are out of reach.
+    assert al.plan_pick_poses(0.38, 0.0)[0] is None
+    for x in (0.40, 0.45, 0.48, 0.50, 0.56):
         assert al.plan_pick_poses(x, 0.0)[0] is not None, x
 
 
@@ -150,3 +157,15 @@ def test_old_mount_would_have_missed_the_far_zone():
                               mount_height=0.2155)
     assert al.plan_pick_poses(0.50, 0.0, old)[0] is None
     assert al.plan_pick_poses(0.50, 0.0)[0] is not None
+
+
+def test_the_item_ends_up_between_the_jaws_not_under_the_tip():
+    cfg = al.PickConfig()
+    beside, _ = al.plan_pick_poses(0.48, 0.05)
+    at_it, _ = al.plan_pick_poses(
+        0.48, 0.05, dataclasses.replace(cfg, jaw_offset=0.0))
+    tip = []
+    for poses in (beside, at_it):
+        _, lift, elbow, flex = (math.radians(v) for v in poses['grasp'][:4])
+        tip.append(ak.SO101.tip(lift, elbow, flex)[0])
+    assert tip[1] - tip[0] == pytest.approx(cfg.jaw_offset, abs=0.001)
