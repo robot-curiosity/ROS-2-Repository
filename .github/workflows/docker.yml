@@ -1,0 +1,55 @@
+name: Docker image
+
+# Builds the robot's container on an ARM machine (the Pi's processor type) and
+# starts the simulator in it. Only when docker/ changes, or by hand.
+on:
+  pull_request:
+    paths: ['docker/**', '.github/workflows/docker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker/run.sh --build && docker image ls curiosity:jazzy
+
+      - name: Every library loads
+        run: >
+          docker/run.sh python3 -c "import rclpy, cv2, numpy, gpiozero, lgpio, ncnn,
+          serial, smbus2, torch; from ultralytics import YOLO;
+          print(numpy.__version__, cv2.__version__, torch.__version__)"
+
+      - name: hardware_check runs (nothing is filled in, so all SKIP)
+        run: docker/run.sh ros2 run trash_vision hardware_check || true
+
+      - name: The simulated robot collects litter
+        run: |
+          docker/run.sh timeout -s INT 90 ros2 launch trash_vision sim.launch.py > sim.log 2>&1 &
+          sleep 60
+          docker/run.sh timeout 20 ros2 topic echo --once /behavior/state && seen=yes
+          wait || true
+          tail -40 sim.log
+          grep "arm/pick: item held" sim.log
+          ! grep "publisher's context is invalid" sim.log
+          [ "$seen" = yes ]
+
+      - name: Every robot node starts and stays up
+        run: |
+          docker/run.sh ros2 launch trash_vision bringup.launch.py > up.log 2>&1 &
+          sleep 40
+          docker/run.sh ros2 node list | tee nodes.txt
+          docker stop curiosity
+          cat up.log
+          for n in pico_bridge ultrasonic arm gps_imu behavior; do
+            grep -q "^/$n$" nodes.txt || { echo "$n is not running"; exit 1; }
+          done
+          # The litter model is only on the Pi; the detector must get that far.
+          grep -q "Loading YOLO model" up.log
+          grep -q "best_ncnn_model' does not exist" up.log

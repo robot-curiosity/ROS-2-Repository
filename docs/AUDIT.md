@@ -3,6 +3,9 @@
 Scope: `dev` in full, `research` results, every branch, open pull requests, CI, the git history (secrets), and a read-only look
 at the Pi. "Run" means it was reproduced by running code; "read" means found by reading. Nothing here was tested on the robot.
 
+**After the audit (same day):** D1, D2 and D3 are decided. H3, H4, H5 and H6 have a fix in the code, H2 too, and M1 and M6 are done. None of the
+fixes has run on the robot. H1 is still open. What is left is kept in [PROBLEMS.md](PROBLEMS.md); the tables below are as found.
+
 **In one paragraph:** the code is tidy and well tested, but the tests check it against a simulator that is kinder than the world. As it
 stands the robot would probably collect nothing, for reasons that do not show in CI. Of 83 hardware tests, 0 have a result, and 12
 required settings are empty. Field trials are planned from Dec 30.
@@ -17,6 +20,9 @@ required settings are empty. Field trials are planned from Dec 30.
 | H4 | **ROS 2 is not on the Pi and the README steps cannot work there.** It runs Debian 13; the steps need Ubuntu 24.04. 2.9 GB of disk is free | read on the Pi | Decision D1 |
 | H5 | **The wiring plan does not fit.** 28 GPIO needed, 26 usable | read | Decision D3 |
 | H6 | **No software stop for the arm.** Turning behavior off stops the wheels; an arm move already running finishes (up to 26 s). Only the 12 V switch stops it | read | Keep a hand on the switch; add a stop with D2 |
+
+**Missed by this audit, found hours later by the first container test:** the `behavior` node, the robot's main program, crashed as soon as
+it ran under real ROS (since Nov 13). The audit trusted the unit tests, which replace ROS. CI now runs the real nodes.
 
 ## Fixed in this audit
 
@@ -55,7 +61,7 @@ No secrets in any commit. 752 tests pass. PRs #87, #88, #33 and #3 merge without
 document link is dead. Every setting in `robot.yaml` is used. The robot dashboard refuses public addresses and is read-only by
 default. Research results are labelled as simulation and give intervals.
 
-## Decisions needed
+## Decisions (all three taken Dec 25, as recommended)
 
 | # | Question | Recommendation |
 |---|---|---|

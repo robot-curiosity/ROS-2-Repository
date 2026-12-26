@@ -68,7 +68,7 @@ ultrasonic:
     fault_limit: 3            # wiring faults in a row (echo never rises or stuck high) before a sonar is published as blocked (0.0 m); 0 = off
 arm:
   ros__parameters:
-    so101_pickup_dir: ""      # folder of Christopher's motor code, e.g. ~/curiosity_ws/src/ROS-2-Repository/so101_pickup (the code that moved the real arm Dec 24; it checks his motor lock, [physical] settings and calibration). Empty = LeRobot on `port`
+    so101_pickup_dir: ""      # folder of Christopher's motor code, in the container: /repo/so101_pickup (the code that moved the real arm Dec 24; it checks his motor lock, [physical] settings and calibration). Empty = LeRobot on `port`
     port: ""                  # only for LeRobot: serial port of the SO101 follower, e.g. /dev/ttyACM0 (ls /dev/ttyACM*)
     robot_id: "curiosity_follower"  # LeRobot calibration id
     use_degrees: true         # joint units in degrees
@@ -118,7 +118,7 @@ gps_imu:
     imu_rate_hz: 50.0         # IMU publish rate
 detector:
   ros__parameters:
-    model_path: "/home/christopherg/best_ncnn_model"  # YOLOv8 NCNN model folder on the Pi
+    model_path: "/home/christopherg/cleaning-robot/models/best_ncnn_model"  # YOLOv8 NCNN model folder on the Pi (same as Christopher's settings.toml)
     camera_source: "tcp://127.0.0.1:8888"             # camera stream URL or device
     confidence: 0.40          # minimum YOLO confidence 0..1
     process_rate_hz: 10.0     # max detector cycles per second (Hz); frames are always the newest, measured rate is on /vision/fps
