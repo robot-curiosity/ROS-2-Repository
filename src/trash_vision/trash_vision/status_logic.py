@@ -59,6 +59,8 @@ def unset_values(config):
     out = {}
     for subsystem, nodes in cl.SUBSYSTEMS.items():
         names = []
+        if subsystem == 'drive':
+            nodes = [cl.wheel_node(config)]
         for node in nodes:
             params = cl.node_params(config, node)
             names += ['%s.%s' % (node, n) for n in cl.find_unset(node, params)]

@@ -201,3 +201,29 @@ def test_wheel_note_uses_the_90_mm_cad_radius():
     cfg['drive']['ros__parameters']['wheel_radius_m'] = 0.070
     res = hl.run_checks(cfg, ['drive'])['drive']
     assert any('CAD 0.045' in n for n in res['notes'])
+
+
+# --- wheels on the Pico (the default since Dec 25) ---------------------------
+
+def pico_ok(**over):
+    cfg = shipped()
+    params = dict(serial_port='/dev/serial/by-id/pico',
+                  pico_pins=[2, 3, 4, 5, 6, 7, 8, 9], ticks_per_rev=1300.0,
+                  wheel_radius_m=0.045, track_width_m=0.48)
+    params.update(over)
+    cfg['pico_bridge'] = {'ros__parameters': params}
+    return cfg
+
+
+def test_wheels_on_the_pico_are_what_the_check_reads():
+    assert hl.check_drive(pico_ok())['status'] == hl.PASS
+    res = hl.check_drive(pico_ok(ticks_per_rev=0.0))
+    assert res['errors'] == ['unset: pico_bridge.ticks_per_rev']
+    res = hl.check_drive(pico_ok(pico_pins=[2, 2, 4, 5, 6, 7, 8, 24]))
+    assert len(res['errors']) == 2 and res['status'] == hl.FAIL
+
+
+def test_arm_on_christophers_code_needs_no_port():
+    arm = {'so101_pickup_dir': '~/so101_pickup', 'port': '',
+           'joint_min': [-1.0], 'joint_max': [1.0]}
+    assert hl.check_arm({'arm': {'ros__parameters': arm}})['status'] == hl.PASS

@@ -33,7 +33,9 @@ def _nodes_in(script):
 def _launch_nodes():
     text = open(LAUNCH, encoding='utf-8').read()
     names = re.search(r"NODES = \[([^\]]+)\]", text).group(1)
-    return set(re.findall(r"'(\w+)'", names)) | {'behavior'}
+    nodes = set(re.findall(r"'(\w+)'", names)) | {'behavior'}
+    # The wheels start on the default backend, the Pico.
+    return (nodes - {'drive'}) | {'pico_bridge'}
 
 
 def test_node_unit_restarts_and_stops_gently():

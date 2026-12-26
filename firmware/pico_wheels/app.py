@@ -56,6 +56,8 @@ class PicoApp:
             bits |= protocol.FLAG_UNCONFIGURED
         if self.fault:
             bits |= protocol.FLAG_FAULT
+        if self.ctrl.guard.tripped:
+            bits |= protocol.FLAG_STALL
         return bits
 
     def handle_line(self, line, now_ms):

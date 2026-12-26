@@ -3,7 +3,7 @@
 #   sudo deploy/install.sh [workspace]     (default: ~/curiosity_ws of the user)
 # Nodes start on boot with behavior disabled. Remove with deploy/uninstall.sh.
 set -euo pipefail
-NODES="drive ultrasonic detector arm gps_imu behavior"
+NODES="pico_bridge ultrasonic detector arm gps_imu behavior"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ "$(id -u)" -ne 0 ]; then

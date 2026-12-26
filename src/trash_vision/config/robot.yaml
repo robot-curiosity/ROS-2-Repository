@@ -4,6 +4,9 @@
 # Marker for "not set yet": -1 (pin), 0 or 0.0 (number), "" (text). A node
 # with unset values idles and logs one warning naming the missing parameter.
 # Keys are the launch node names. TODO: Bryan to fill in every "unset" value.
+# Wheels on Pi pins. NOT USED by default: the wheels run on the Pico, see
+# pico_bridge below. Leave the pins here at -1 (start with `wheel_backend:=pi`
+# if you ever need this).
 drive:
   ros__parameters:
     pwm_pins: [-1, -1]        # BCM pin numbers [left, right], MDD10A PWM input
@@ -26,14 +29,14 @@ drive:
     update_rate_hz: 50.0      # control loop rate
     odom_frame: "odom"
     base_frame: "base_link"
-# OPTION, not the default: wheel speed loop on a Raspberry Pi Pico instead of the
-# Pi drive node. Use it with `wheel_backend:=pico` (bringup.launch.py or
-# bringup_drive.launch.py); the `drive:` section above is then not used.
+# THE WHEELS (decided Dec 25, 2026): the speed loop runs on a Raspberry Pi Pico
+# on USB. Fill in this section. The wheels stop if a driven wheel gives no
+# encoder counts for 1 s.
 pico_bridge:
   ros__parameters:
-    serial_port: ""           # serial port of the Pico, e.g. /dev/ttyACM1 (ls /dev/ttyACM*). TODO: Bryan to fill in
+    serial_port: ""           # serial port of the Pico. Use the long name from `ls /dev/serial/by-id/`: the arm is a ttyACM port too and the numbers can swap. TODO: Bryan to fill in
     serial_baud: 115200       # baud rate (USB serial ignores it)
-    pico_pins: [-1, -1, -1, -1, -1, -1, -1, -1]  # Pico GPIO numbers: pwm_left, pwm_right, dir_left, dir_right, enc_a_left, enc_b_left, enc_a_right, enc_b_right. TODO: Bryan to fill in
+    pico_pins: [-1, -1, -1, -1, -1, -1, -1, -1]  # Pico GPIO numbers: pwm_left, pwm_right, dir_left, dir_right, enc_a_left, enc_b_left, enc_a_right, enc_b_right (GP1-22, GP26-28; not GP0). TODO: Bryan to fill in
     ticks_per_rev: 0.0        # encoder counts per WHEEL rev (after gearbox, x4); same measurement as drive.ticks_per_rev
     wheel_radius_m: 0.0       # metres; wheel diameter / 2 (CAD: 0.045 for the 90 mm wheels, not measured)
     track_width_m: 0.0        # metres between left and right wheel contact patches (CAD: 0.481, not measured)

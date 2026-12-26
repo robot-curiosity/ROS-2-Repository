@@ -97,25 +97,42 @@ def _unset_errors(node, params):
             for name in cl.find_unset(node, params)]
 
 
+def check_pico_pins(pins):
+    """Errors for the 8 Pico GPIO numbers (GP1-22 and GP26-28)."""
+    errors = []
+    if len(pins) != 8:
+        errors.append('pico_bridge.pico_pins needs 8 entries')
+    if len(set(pins)) != len(pins):
+        errors.append('pico_bridge.pico_pins uses a pin twice')
+    bad = [p for p in pins if not (1 <= p <= 22 or 26 <= p <= 28)]
+    if bad:
+        errors.append('pico_bridge.pico_pins: not a usable Pico pin: %s'
+                      % ', '.join(map(str, bad)))
+    return errors
+
+
 def check_drive(config):
-    """Check the drive section of the config."""
-    params = cl.node_params(config, 'drive')
-    unset = cl.find_unset('drive', params)
-    required = cl.REQUIRED['drive']
-    if len(unset) == len(required):
-        return _result(SKIP, [], ['nothing filled in under drive:'])
-    errors = _unset_errors('drive', params)
-    for name in PIN_PARAMS['drive']:
-        if len(_as_list(params.get(name))) != 2:
-            errors.append('drive.%s needs 2 entries [left, right]' % name)
-    pins = [p for p in collect_pins(config) if p[1].startswith('drive.')]
-    errors += check_pin_range(pins)
-    errors += check_conflicts(collect_pins(config), {'drive'})
+    """Check the wheel values: pico_bridge, or drive if its pins are used."""
+    node = cl.wheel_node(config)
+    params = cl.node_params(config, node)
+    unset = cl.find_unset(node, params)
+    if len(unset) == len(cl.REQUIRED[node]):
+        return _result(SKIP, [], ['nothing filled in under %s:' % node])
+    errors = _unset_errors(node, params)
+    if node == 'drive':
+        for name in PIN_PARAMS['drive']:
+            if len(_as_list(params.get(name))) != 2:
+                errors.append('drive.%s needs 2 entries [left, right]' % name)
+        pins = [p for p in collect_pins(config) if p[1].startswith('drive.')]
+        errors += check_pin_range(pins)
+        errors += check_conflicts(collect_pins(config), {'drive'})
+    elif 'pico_pins' not in unset:
+        errors += check_pico_pins(_as_list(params.get('pico_pins')))
     notes = []
     wheel = params.get('wheel_radius_m')
     if isinstance(wheel, (int, float)) and wheel > 0.2:
-        errors.append('drive.wheel_radius_m = %s is over 0.2 m; '
-                      'is it in metres?' % wheel)
+        errors.append('%s.wheel_radius_m = %s is over 0.2 m; '
+                      'is it in metres?' % (node, wheel))
     if wheel and wheel > 0 and abs(wheel - 0.045) > 0.02:
         notes.append('wheel_radius_m differs from CAD 0.045 (90 mm wheels) by > 2 cm')
     return _result(FAIL if errors else PASS, errors, notes)
@@ -156,7 +173,7 @@ def check_arm(config):
     if cl.find_unset('arm', params):
         return _result(SKIP, [], ['arm.port not set'])
     errors = []
-    if not str(params.get('port')).startswith('/dev/'):
+    if not params.get('so101_pickup_dir') and not str(params.get('port')).startswith('/dev/'):
         errors.append('arm.port should look like /dev/ttyACM0')
     lo = _as_list(params.get('joint_min'))
     hi = _as_list(params.get('joint_max'))

@@ -1,4 +1,4 @@
-"""Static checks that the Pico option is behind wheel_backend, default pi."""
+"""Static checks that the wheels run on the Pico unless wheel_backend:=pi."""
 import os
 
 PKG = os.path.join(os.path.dirname(__file__), '..')
@@ -9,10 +9,10 @@ def _read(*parts):
         return f.read()
 
 
-def test_wheel_backend_defaults_to_pi():
-    """Check: the launch argument defaults to the Pi drive node."""
+def test_wheel_backend_defaults_to_pico():
+    """Check: the launch argument defaults to the Pico (decision D3)."""
     util = _read('trash_vision', 'bringup_util.py')
-    assert "'wheel_backend', default_value='pi'" in util
+    assert "'wheel_backend', default_value='pico'" in util
     assert "{'pi': 'drive', 'pico': 'pico_bridge'}" in util
 
 

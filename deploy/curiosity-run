@@ -6,7 +6,7 @@
 set -eo pipefail
 node="$1"
 case "$node" in
-    drive|ultrasonic|detector|arm|gps_imu|behavior) ;;
+    pico_bridge|ultrasonic|detector|arm|gps_imu|behavior) ;;
     *) echo "curiosity-run: unknown node '$node'" >&2; exit 2 ;;
 esac
 ws="${CURIOSITY_WS:-$HOME/curiosity_ws}"

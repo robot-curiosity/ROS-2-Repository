@@ -3,8 +3,8 @@
 Hardware parameters (pins, wheel size, ports) live in config/robot.yaml and
 are TODO: Bryan to fill in. Nodes whose hardware is not ready can be switched
 off with e.g. `use_arm:=false`. `behavior` stays disabled unless
-`enable_behavior:=true`. `wheel_backend:=pico` runs the wheel loop on a Pico
-(`pico_bridge` node) instead of the Pi `drive` node; the default is `pi`.
+`enable_behavior:=true`. The wheel loop runs on a Pico (`pico_bridge` node);
+`wheel_backend:=pi` uses the `drive` node on Pi pins instead.
 """
 import os
 
