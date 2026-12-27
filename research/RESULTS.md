@@ -36,6 +36,107 @@
 | M8 | `dev_wrist_s10`, `dev_wrist_s20` (same with a 10 / 20 degree Gaussian yaw error) | grasp_bench v2 | same | s10 242 of 1680 = 0.144 (0.128-0.162); s20 208 = 0.124 (0.109-0.140); common set 34 and 33 of 150 | a yaw estimate good to 20 degrees | same |
 | M8 | `dev_wrist_box` (long axis snapped to x or y from the bounding-box sides only; no yaw) | grasp_bench v2 | same | 193 of 1680 = 0.115 (0.101-0.131), overlaps the baseline; common set 26 of 150 first try (0.121-0.242) against 27 for the baseline: NO CLEAR DIFFERENCE. SIM ONLY | detector box in base_link coordinates | same |
 | M7 (unfinished) | `scripted_yaw_aligned` (ORACLE yaw) then carry to a bag mouth, release, 2 s settle; bag `none` / `hard` / `soft` | grasp_bench v2 + drop (ILLUSTRATIVE bag layout, not from the CAD) | 1680 requests per bag variant (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), default release settings, run once | held at release 323 of 1680 = 0.192 (0.174-0.212); in the bag 323 hard, 323 soft, 319 none (no clear difference); in the bag with no hard contact 306 / 306 / 302 (0.182, 0.164-0.201). Of 400 items held after the lift, 77 were lost on the way to the release pose. SIM ONLY | bag mouth position, rim height and hoop (Bryan to measure), gripper calibration, yaw from the detector | `bash research/m7_sweep.sh test` |
+| R5 | `yaw_aligned` tuned per object, 30 evaluations each: CMA-ES / Bayesian optimization / random search (ORACLE yaw) | grasp_bench v2 | 1680 TEST episodes per setting (7 objects x 4 position-error levels x 20 seeds x jaw friction 0.3, 0.6, 1.0), run once | CMA-ES 399 = 0.237 (0.218-0.258), Bayesian 410 = 0.244 (0.224-0.265), random 347 = 0.207 (0.188-0.227), R4 grid 361 = 0.215 (0.196-0.235): all four intervals overlap, so no clear difference overall. Per object: can_upright 0 -> 31 (CMA) and can_crushed 65 -> 120 (Bayesian) are clear gains, can_lying fell 84 -> 65-69 (intervals overlap, but the tuning gain did not carry over) and paper_cup and bottle_lying did not gain: probable overfitting to 12 tuning episodes. SIM ONLY | arm mount (CAD, not measured), calibrated joint and gripper mapping, jaw friction, yaw from the detector (`yaw_aligned` only) | `PYTHONPATH=research python3 -m grasp_bench.r5 tune --out research/results/r5`, then `... r5 test ...` and `... r5 table ...` (about 27 min tuning and 28 min test on 2 cores) |
+| R5 | `yaw_aligned` one shared setting for all objects, 30 evaluations: CMA-ES / Bayesian / random (ORACLE yaw) | grasp_bench v2 | same, one setting for all objects | CMA-ES 343 = 0.204 (0.186-0.224), Bayesian 375 = 0.223 (0.204-0.244), random 361 = 0.215 (0.196-0.235), R4 361: no clear difference, tuning did not beat the grid. SIM ONLY | same | same |
+| R5 | `top_down` (no yaw needed) one shared setting, 30 evaluations: CMA-ES / Bayesian / random | grasp_bench v2 | same | CMA-ES 166 = 0.099 (0.085-0.114), Bayesian 228 = 0.136 (0.120-0.153), random 207 = 0.123 (0.108-0.140), R4 207: no clear difference (CMA-ES is clearly lower only against Bayesian). SIM ONLY | arm mount, calibrated joint and gripper mapping, jaw friction | same |
+
+## R5: optimized grasp parameters (grasp_bench v2, SIM ONLY, TUNE seeds for tuning, TEST seeds run once)
+
+Result in two sentences: tuning the four parameters of the best scripted families with CMA-ES or Bayesian optimization (30 evaluations
+each) did not clearly beat the R4 grid overall: per-object `yaw_aligned` reached 399 and 410 of 1680 against 361 (intervals overlap), a
+shared setting 343 and 375, and `top_down` 166 and 228 against 207. The only clear gains are per object (can_upright 0 -> 31, can_crushed
+65 -> 120 of 240), and in the same runs can_lying got lower on the TEST seeds (84 -> 65-69, not clearly), so most of the tuning gain is
+overfitting to a 12-episode tuning set.
+
+* **Setup, the same for every optimizer of a family (research/README.md rule 3).** Four continuous parameters: jaw opening before the grasp
+  (20-100), frame height `z` (4-50 mm), stand-back `off` (0-90 mm) and approach pitch (75-90 degrees); everything else is the family preset.
+  Budget: 30 function evaluations per run, the first being the R4 tuned point for all three (so no run starts worse than R4 on the tuning
+  set). One evaluation = 12 TUNE episodes of one object (`per_object`: seeds 1000-1005, error 0 and 2 cm) or 42 TUNE episodes over all 7
+  objects (`shared`: seeds 1000-1002, error 0 and 2 cm), jaw friction 0.8. Training compute: 27 runs, 27 minutes on 2 cores (limit 40).
+  Score of an episode = success, plus 0.25 when the object was lifted 10 cm but not held at the end (a plain success count is flat for most
+  settings); the numbers reported are plain success counts. One optimizer seed per run (11), so a difference of a few episodes between
+  two optimizers is noise. Optimizers: `research/grasp_bench/optimize.py` (numpy only: random search, (mu/mu_w, lambda)-CMA-ES with
+  population 6 and sigma 0.3 of the unit cube, GP with RBF kernel and expected improvement), tests in `research/tests/test_r5.py`.
+  Which optimizer found a point is the cell's JSON in `research/results/r5/tune/` (parameters, all 30 evaluations).
+* **TEST rows.** 1680 episodes per setting (7 objects x 4 position-error levels x 20 TEST seeds x jaw friction 0.3, 0.6, 1.0), run once, the
+  same episodes as the R4 rows. The R4 rows are the committed v2 CSVs. As a check, the random-search run of `yaw_aligned` (shared) and of
+  `top_down` ended on the R4 point itself (no random sample beat it) and reproduces 361 and 207 exactly. Intervals are Wilson on the 1680;
+  the settings are tested on the SAME episodes, so a difference is a little more reliable than overlapping intervals suggest, but rule 4
+  still reads overlap as "no clear difference".
+
+| family | setting | optimizer | TUNE success (R4 point -> best) | TEST success of 1680 | 95% interval |
+|---|---|---|---|---|---|
+| yaw_aligned | R4 tuned (grid) | - | - | 361 (0.215) | 0.196-0.235 |
+| yaw_aligned | per_object | random | 26 -> 30 of 84 | 347 (0.207) | 0.188-0.227 |
+| yaw_aligned | per_object | cma | 26 -> 37 of 84 | 399 (0.237) | 0.218-0.258 |
+| yaw_aligned | per_object | bayes | 26 -> 40 of 84 | 410 (0.244) | 0.224-0.265 |
+| yaw_aligned | shared | random | 14 -> 14 of 42 | 361 (0.215) | 0.196-0.235 |
+| yaw_aligned | shared | cma | 14 -> 15 of 42 | 343 (0.204) | 0.186-0.224 |
+| yaw_aligned | shared | bayes | 14 -> 16 of 42 | 375 (0.223) | 0.204-0.244 |
+| top_down | R4 tuned (grid) | - | - | 207 (0.123) | 0.108-0.140 |
+| top_down | shared | random | 9 -> 9 of 42 | 207 (0.123) | 0.108-0.140 |
+| top_down | shared | cma | 9 -> 11 of 42 | 166 (0.099) | 0.085-0.114 |
+| top_down | shared | bayes | 9 -> 11 of 42 | 228 (0.136) | 0.120-0.153 |
+
+Per object, `yaw_aligned`, successes of 240 TEST episodes (each object on its own tuned parameters in the `per_object` columns):
+
+| object | R4 | per_object random | per_object CMA | per_object Bayes | shared random | shared CMA | shared Bayes |
+|---|---|---|---|---|---|---|---|
+| can_upright | 0 | 3 | 31 | 17 | 0 | 0 | 0 |
+| can_lying | 84 | 84 | 69 | 65 | 84 | 85 | 86 |
+| can_crushed | 65 | 71 | 85 | 120 | 65 | 58 | 74 |
+| bottle_lying | 102 | 102 | 102 | 98 | 102 | 92 | 101 |
+| paper_cup | 63 | 63 | 63 | 63 | 63 | 62 | 65 |
+| paper_ball | 47 | 24 | 49 | 47 | 47 | 46 | 49 |
+| flat_wrapper | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Per object, `top_down` (shared setting):
+
+| object | R4 | random | CMA | Bayes |
+|---|---|---|---|---|
+| can_upright | 0 | 0 | 0 | 0 |
+| can_lying | 41 | 41 | 44 | 42 |
+| can_crushed | 18 | 18 | 16 | 23 |
+| bottle_lying | 38 | 38 | 44 | 43 |
+| paper_cup | 63 | 63 | 10 | 66 |
+| paper_ball | 47 | 47 | 52 | 54 |
+| flat_wrapper | 0 | 0 | 0 | 0 |
+
+By jaw friction 0.3 / 0.6 / 1.0 (of 560 each): per-object Bayes 60 / 158 / 192, per-object CMA 54 / 149 / 196, R4 36 / 155 / 170;
+by position error 0 / 1 / 2 / 3 cm (of 420 each): per-object Bayes 198 / 131 / 54 / 27, R4 161 / 113 / 53 / 34. The gain is at
+low friction (0.3) and at 0 and 1 cm error; at 3 cm error the per-object settings are below R4 (27 Bayesian, 21 CMA-ES, 24 random
+against 34).
+
+**What this says.**
+* **Overall: no clear difference.** For every family and setting the intervals of the tuned and the R4 rows overlap. CMA-ES and Bayesian
+  optimization were not clearly different from each other or from random search, except `top_down`: CMA-ES (166) is clearly below
+  Bayesian (228), and the CMA-ES point there (jaw opening 61) hurt paper_cup (63 -> 10). With 30 evaluations and 12 to 42 noisy episodes
+  per evaluation, this comparison cannot rank the optimizers; Bayesian optimization was never worse than R4, CMA-ES was in 2 of 3 families.
+* **Per object, two clear gains.** can_upright goes 0 -> 31 (CMA-ES: frame 43 mm high, 59 mm back, jaws 91, i.e. grabbing the upright
+  can high on its side; Bayesian 17, random 3) and can_crushed 65 -> 120 (Bayesian: frame 4 mm high, 41 mm back, jaws fully open). These
+  are two of seven objects, found by 28 and 8 evaluations, and chosen after looking at seven objects with three optimizers, so treat
+  them as hypotheses to test on the common set, not as a finding.
+* **Overfitting is visible.** Per-object tuning gained 11 to 14 of 84 on the tuning set (CMA-ES, Bayesian) but only 38 and 49 on 1680 TEST
+  episodes (+10 to +14 percent), and can_lying fell from 84 to 65-69 of 240 although its tuning score rose. Twelve tuning episodes per
+  object are too few for four parameters; more evaluations per run or several tuning seeds are needed before an object-specific
+  setting is believable.
+* **A per-object setting needs the class from the detector** (yaw is still an oracle in `yaw_aligned`). The real detector does give a class,
+  so the idea is usable; the oracle yaw is not (see M8 for yaw from the box).
+* **Not found:** any setting that holds flat_wrapper (0 of 240 in every setting) or can_upright with a shared setting. The best total,
+  0.244, is still a quarter of the episodes.
+
+**Needs on the real robot.** Same as R4: arm mount, joint and gripper calibration (the 0-100 to jaw angle mapping decides what "open 91"
+means), jaw friction, and the class (and for `yaw_aligned`, the yaw) from the detector. Biggest sim-to-real risk: the tuned values come from
+rigid objects and the assumed contact settings (M0, M2); a parameter set tuned this finely for one simulator is the likeliest to fail on the
+real arm. Nothing here changes `dev` and nothing here is proposed for it.
+
+**Not done.** `angled`, `side`, `sweep` and `ground_push` were not tuned (they score about 0 in R4); `top_down` has no per-object
+setting (compute); one optimizer seed per cell; no tuning on the common 150 cases; no test at 20 degrees of yaw error; no rerun with
+more evaluations. Continue from here, if wanted: R6 uses these settings only as a starting point.
+
+**Reproduce.** `bash research/fetch_models.sh`, `pip install -r research/requirements.txt`, then
+`PYTHONPATH=research python3 -m grasp_bench.r5 tune --out research/results/r5` (resumable), `... r5 test --out research/results/r5`,
+`... r5 table --out research/results/r5`. Files: `research/results/r5/` (`tune/*.json`, `test/*.csv`, `tables.md`, logs).
 
 ## M8: dev's new grab, and the wrist turned to the item (grasp_bench v2, SIM ONLY, dev commit 22d5af4, run 1)
 

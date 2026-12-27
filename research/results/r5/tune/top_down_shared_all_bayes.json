@@ -1,0 +1,402 @@
+{
+ "best_eval_index": 6,
+ "best_params": {
+  "off": 0.0531,
+  "open": 100.0,
+  "pitch": 90.0,
+  "z": 0.0088
+ },
+ "best_tune": {
+  "lifted": 13,
+  "n": 42,
+  "params": {
+   "off": 0.0531,
+   "open": 100.0,
+   "pitch": 90.0,
+   "z": 0.0088
+  },
+  "score": 11.5,
+  "success": 11
+ },
+ "budget": 30,
+ "family": "top_down",
+ "object": "all",
+ "opt_seed": 11,
+ "optimizer": "bayes",
+ "r4_tune": {
+  "lifted": 12,
+  "n": 42,
+  "params": {
+   "off": 0.05,
+   "open": 100.0,
+   "pitch": 90.0,
+   "z": 0.012
+  },
+  "score": 9.75,
+  "success": 9
+ },
+ "scope": "shared",
+ "trace": [
+  {
+   "lifted": 12,
+   "n": 42,
+   "params": {
+    "off": 0.05,
+    "open": 100.0,
+    "pitch": 90.0,
+    "z": 0.012
+   },
+   "score": 9.75,
+   "success": 9
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0541,
+    "open": 30.2856,
+    "pitch": 75.4303,
+    "z": 0.027
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0063,
+    "open": 31.8341,
+    "pitch": 76.9466,
+    "z": 0.0467
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 2,
+   "n": 42,
+   "params": {
+    "off": 0.0332,
+    "open": 95.8663,
+    "pitch": 82.6709,
+    "z": 0.0326
+   },
+   "score": 1.25,
+   "success": 1
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0124,
+    "open": 73.0274,
+    "pitch": 86.8206,
+    "z": 0.0167
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0735,
+    "open": 73.6288,
+    "pitch": 83.2361,
+    "z": 0.0276
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 13,
+   "n": 42,
+   "params": {
+    "off": 0.0531,
+    "open": 100.0,
+    "pitch": 90.0,
+    "z": 0.0088
+   },
+   "score": 11.5,
+   "success": 11
+  },
+  {
+   "lifted": 10,
+   "n": 42,
+   "params": {
+    "off": 0.0617,
+    "open": 99.4701,
+    "pitch": 90.0,
+    "z": 0.0045
+   },
+   "score": 9.25,
+   "success": 9
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0471,
+    "open": 97.6242,
+    "pitch": 90.0,
+    "z": 0.0053
+   },
+   "score": 9.5,
+   "success": 9
+  },
+  {
+   "lifted": 13,
+   "n": 42,
+   "params": {
+    "off": 0.0546,
+    "open": 99.5517,
+    "pitch": 88.1792,
+    "z": 0.0082
+   },
+   "score": 11.5,
+   "success": 11
+  },
+  {
+   "lifted": 8,
+   "n": 42,
+   "params": {
+    "off": 0.0624,
+    "open": 99.315,
+    "pitch": 82.152,
+    "z": 0.0067
+   },
+   "score": 8.0,
+   "success": 8
+  },
+  {
+   "lifted": 3,
+   "n": 42,
+   "params": {
+    "off": 0.0718,
+    "open": 99.3425,
+    "pitch": 88.2497,
+    "z": 0.0144
+   },
+   "score": 1.5,
+   "success": 1
+  },
+  {
+   "lifted": 12,
+   "n": 42,
+   "params": {
+    "off": 0.0537,
+    "open": 95.4161,
+    "pitch": 89.1547,
+    "z": 0.0082
+   },
+   "score": 10.5,
+   "success": 10
+  },
+  {
+   "lifted": 12,
+   "n": 42,
+   "params": {
+    "off": 0.0521,
+    "open": 100.0,
+    "pitch": 88.9237,
+    "z": 0.0069
+   },
+   "score": 11.25,
+   "success": 11
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0557,
+    "open": 98.2897,
+    "pitch": 86.096,
+    "z": 0.0058
+   },
+   "score": 11.0,
+   "success": 11
+  },
+  {
+   "lifted": 10,
+   "n": 42,
+   "params": {
+    "off": 0.0464,
+    "open": 100.0,
+    "pitch": 86.2347,
+    "z": 0.0076
+   },
+   "score": 9.25,
+   "success": 9
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0507,
+    "open": 78.6281,
+    "pitch": 85.6764,
+    "z": 0.0063
+   },
+   "score": 10.25,
+   "success": 10
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0583,
+    "open": 89.5384,
+    "pitch": 86.4504,
+    "z": 0.0068
+   },
+   "score": 9.5,
+   "success": 9
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0373,
+    "open": 76.0553,
+    "pitch": 83.2739,
+    "z": 0.0053
+   },
+   "score": 8.0,
+   "success": 7
+  },
+  {
+   "lifted": 13,
+   "n": 42,
+   "params": {
+    "off": 0.0458,
+    "open": 61.9254,
+    "pitch": 85.3979,
+    "z": 0.008
+   },
+   "score": 10.75,
+   "success": 10
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0562,
+    "open": 67.7953,
+    "pitch": 83.4367,
+    "z": 0.006
+   },
+   "score": 10.25,
+   "success": 10
+  },
+  {
+   "lifted": 10,
+   "n": 42,
+   "params": {
+    "off": 0.0526,
+    "open": 71.5859,
+    "pitch": 84.6977,
+    "z": 0.0134
+   },
+   "score": 8.5,
+   "success": 8
+  },
+  {
+   "lifted": 10,
+   "n": 42,
+   "params": {
+    "off": 0.0661,
+    "open": 65.8539,
+    "pitch": 86.7655,
+    "z": 0.0041
+   },
+   "score": 7.75,
+   "success": 7
+  },
+  {
+   "lifted": 11,
+   "n": 42,
+   "params": {
+    "off": 0.0502,
+    "open": 50.2514,
+    "pitch": 83.9963,
+    "z": 0.0081
+   },
+   "score": 9.5,
+   "success": 9
+  },
+  {
+   "lifted": 12,
+   "n": 42,
+   "params": {
+    "off": 0.0482,
+    "open": 50.4589,
+    "pitch": 86.8043,
+    "z": 0.0062
+   },
+   "score": 9.75,
+   "success": 9
+  },
+  {
+   "lifted": 13,
+   "n": 42,
+   "params": {
+    "off": 0.0441,
+    "open": 60.4517,
+    "pitch": 89.1756,
+    "z": 0.01
+   },
+   "score": 10.75,
+   "success": 10
+  },
+  {
+   "lifted": 12,
+   "n": 42,
+   "params": {
+    "off": 0.0362,
+    "open": 69.7695,
+    "pitch": 87.53,
+    "z": 0.0049
+   },
+   "score": 9.0,
+   "success": 8
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0597,
+    "open": 32.0487,
+    "pitch": 89.9845,
+    "z": 0.0272
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.073,
+    "open": 69.2447,
+    "pitch": 76.1899,
+    "z": 0.0043
+   },
+   "score": 0.0,
+   "success": 0
+  },
+  {
+   "lifted": 0,
+   "n": 42,
+   "params": {
+    "off": 0.0095,
+    "open": 27.6164,
+    "pitch": 89.7538,
+    "z": 0.006
+   },
+   "score": 0.0,
+   "success": 0
+  }
+ ],
+ "wall_s": 136.2
+}
