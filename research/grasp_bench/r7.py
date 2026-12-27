@@ -21,7 +21,6 @@ import sys
 import numpy as np
 
 from grasp_bench import metrics as mt
-from grasp_bench import objects as ob
 from grasp_bench import strategy as st
 
 TUNE_PATH = 'research/results/r7_tune_%s.csv'
