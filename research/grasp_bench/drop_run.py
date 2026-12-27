@@ -29,7 +29,8 @@ COLUMNS = ('variant', 'above', 'aim_dx', 'open_units_s', 'open_to', 'object',
            'err_cm', 'seed', 'obj_mu', 'route', 'held_lift', 'held_carry',
            'in_bag', 'no_hard', 'miss', 'hard_pairs', 'released_x',
            'released_y', 'final_x', 'final_y', 'final_z', 'time_s', 'reason',
-           'lost_at', 'arm_links_json', 'carry_deg_s', 'via_up', 'pairs_json')
+           'lost_at', 'arm_links_json', 'carry_deg_s', 'via_up', 'pitch', 'pitch_used', 'bag_early',
+           'pairs_json')
 
 
 def run_one(job):
@@ -57,6 +58,8 @@ def run_one(job):
         'lost_at': res.get('lost_at', ''),
         'arm_links_json': json.dumps(res.get('arm_links', {}), sort_keys=True),
         'carry_deg_s': params.carry_deg_s, 'via_up': params.via_up,
+        'pitch': params.pitch, 'pitch_used': res.get('pitch_used', ''),
+        'bag_early': params.bag_early,
         'pairs_json': json.dumps(res.get('pairs', {}), sort_keys=True)}
 
 
@@ -74,9 +77,10 @@ def build_jobs(args, seeds):
         args.variants.split(','), parse_floats(args.above),
         parse_floats(args.aim_dx), parse_floats(args.open_speed),
         parse_floats(args.open_to), parse_floats(args.carry_speed),
-        parse_floats(args.via_up))
-    for variant, above, dx, spd, to, cs, via in grid:
-        p = drop.DropParams(variant, above, dx, spd, to, cs, via)
+        parse_floats(args.via_up), parse_floats(getattr(args, 'pitch', '0')),
+        [int(v) for v in parse_floats(getattr(args, 'bag_early', '0'))])
+    for variant, above, dx, spd, to, cs, via, pitch, early in grid:
+        p = drop.DropParams(variant, above, dx, spd, to, cs, via, pitch, early)
         jobs += [(p, layout, n, e, s, mu)
                  for n in ob.OBJECT_NAMES
                  for e in ob.POSITION_ERRORS_CM
@@ -98,6 +102,10 @@ def main(argv=None):
     ap.add_argument('--open-to', default='100')
     ap.add_argument('--carry-speed', default=str(sc.MOVE_DEG_S))
     ap.add_argument('--via-up', default='0.0')
+    ap.add_argument('--pitch', default='0',
+                    help='release pitch in degrees (0 = first that solves)')
+    ap.add_argument('--bag-early', default='0',
+                    help='1 = bag in place during the carry')
     ap.add_argument('--out', required=True)
     ap.add_argument('--workers', type=int, default=2)
     args = ap.parse_args(argv)

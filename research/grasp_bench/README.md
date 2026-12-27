@@ -199,3 +199,6 @@ description another simulator needs). `run_cases.py` runs a method on a case fil
 the records `error_model` is `per_trial` / `per_frame` / `none`, `error_sigma_m` the magnitude of one offset,
 `frames_averaged` 5 for `per_frame`. v2 episodes keep their one-offset form and are unchanged (checked on 168 episodes of
 `scripted_yaw_aligned`). `GraspSim.begin_attempt` and `object_state` support the retries.
+
+Run 3 of M7 added `--pitch` (forced release pitch in degrees) and `--bag-early 1` (bag in place
+during the carry) to `drop_run`; see `research/m7_run3_sweep.sh` and RESULTS.md (M7 run 3).

@@ -698,7 +698,7 @@ Reachable share of a 420 mm bin mouth (90 grid points) with the front rail at th
 * **Not done, and why:** tolerance in mm per step, contact map, parking distance (all need the real layout: Bryan's tape measurement of bin position, rail height and hoop, or Christopher's CAD); real can as payload; dynamic hold (that is M7). The run-1 note on `ik.solve` pan seeding still stands.
 * **Proposal for Bryan (not for dev):** measure bin mouth centre x, rail top height above the floor and hoop position; with those, `shelf_tolerance.run` gives the tolerance in one rerun.
 
-## M7: drop into the bag (grasp_bench v2 + `drop.py`, SIM ONLY, run 2 of 3, NOT finished)
+## M7: drop into the bag (grasp_bench v2 + `drop.py`, SIM ONLY, CLOSED after three runs, parts NOT done: see run 3)
 
 Code `research/grasp_bench/drop.py`, `drop_run.py`, `drop_table.py` (README of `grasp_bench`, section "Drop into the bag"); data
 `research/results/grasp_bench_v2_m7_{tune_*,test_*}.csv`; reproduce with `bash research/m7_sweep.sh tune` and `bash research/m7_sweep.sh test`
@@ -758,4 +758,24 @@ no bag position or drop counts, checked Dec 26). The default settings reproduce 
   Of 202 items held after the lift, 33 (16 percent) were not held at the release pose, against 19 percent in run 1.
 * **Not done (run 3 closes M7 with what exists):** the real bag layout; frame, rail and hoop as obstacles during the carry and the bag present during the carry; grip force or a squeeze-hold during the carry
   as the way to stop the slip (not varied); a release pitch that avoids the gripper-shoulder contact; deformable bag, bounce, non-rigid litter. Every number above is SIM ONLY and nothing was measured.
+
+### M7 run 3 (Dec 26): release pitch and the bag present during the carry; item closed (SIM ONLY)
+
+Code: `DropParams.pitch` and `.bag_early`, `--pitch` and `--bag-early` in `drop_run`, `research/m7_run3_sweep.sh pitch|early`; data
+`research/results/grasp_bench_v2_m7r3_tune_{pitch,early}.csv`. Same illustrative bag as runs 1-2. TUNE seeds only, jaw friction 1.0, `hard` bag, 560 requests per row;
+no TEST row was run because nothing beat the default (research rule 3), so **no row of runs 1-2 changes**. Checked on dev (Dec 26): `docs/ROBOT_GEOMETRY.md` has no bag position, rim or hoop,
+and the Dec 24 "Bag drop test" row of `docs/HARDWARE_TESTS.md` has an empty Result, so there is still nothing real to compare with.
+
+| Setting (TUNE, friction 1.0, out of 560) | held after lift | held at release | in the bag (Wilson 95%) | no hard contact | gripper-shoulder contact above 5 N |
+|---|---|---|---|---|---|
+| default, release pitch 90 | 185 | 150 | 167 (0.262-0.337) | 137 | 19 |
+| release pitch 75 | 185 | 160 | 175 (0.275-0.352) | 146 | 19 |
+| release pitch 60 | 185 | 166 | 179 (0.282-0.359) | 149 | 19 |
+| release pitch 45 | 185 | 167 | 180 (0.284-0.361) | 148 | 19 |
+| bag in place during the carry (pitch 90) | 185 | 46 | 129 (0.197-0.267) | 46 | 30 |
+
+* **Release pitch: no clear difference.** 45, 60 and 75 degrees give 175-180 in the bag against 167, all intervals overlap. The pitch is not what makes the gripper touch the shoulder link: the count stays 19 at every pitch (and 2 at 75 degrees were unstable simulations, counted as failures), so the cause of run 2's reading is not the release pitch; that contact is probably earlier on the path (not examined). Nothing is proposed.
+* **Bag present during the carry: worse.** With the bag walls in place, `arm-bag` contact above 5 N occurs in 125 of the 185 lifted requests, 8 requests were unstable, and held at release falls from 150 to 46. So the straight joint-space carry from the lift pose to the release pose runs through the illustrative bag, which stands in the pick zone. This says the invented bag position conflicts with this path, not that a real bag would; peak forces in that row (up to 100 kN) are solver spikes, not loads. A path that goes around or over the bag (R8, RRT-Connect) is the fix to test once a real layout exists.
+* **Not done, and not doable from here:** frame, front rail and hoop as obstacles (no real positions on any branch); deformable bag, bounce, non-rigid litter; grip force during the carry (the gripper command is already 0, the minimum, so the squeeze cannot be raised by the command; only the torque limit sets it); the real-robot comparison. 
+* **Closed under the three-run rule.** What the item gives Bryan: bag hard, soft or none make no clear difference (runs 1-2); success rises steeply with jaw friction (0.2: almost nothing is lifted); 19 percent of held items are lost on the way and slower carries lose more; the release height, opening speed and release pitch do not matter, an off-centre release by 0.08 m or more does. Everything is SIM ONLY with an invented bag; the one real test that would confirm it is the Dec 24 bag drop test, which has no Result yet.
 
