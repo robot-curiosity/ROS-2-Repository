@@ -40,6 +40,67 @@
 | R5 | `yaw_aligned` one shared setting for all objects, 30 evaluations: CMA-ES / Bayesian / random (ORACLE yaw) | grasp_bench v2 | same, one setting for all objects | CMA-ES 343 = 0.204 (0.186-0.224), Bayesian 375 = 0.223 (0.204-0.244), random 361 = 0.215 (0.196-0.235), R4 361: no clear difference, tuning did not beat the grid. SIM ONLY | same | same |
 | R5 | `top_down` (no yaw needed) one shared setting, 30 evaluations: CMA-ES / Bayesian / random | grasp_bench v2 | same | CMA-ES 166 = 0.099 (0.085-0.114), Bayesian 228 = 0.136 (0.120-0.153), random 207 = 0.123 (0.108-0.140), R4 207: no clear difference (CMA-ES is clearly lower only against Bayesian). SIM ONLY | arm mount, calibrated joint and gripper mapping, jaw friction | same |
 | R6 | `feedback_retry_search` / `feedback_retry_same` / `feedback_retry_search5`: `yaw_aligned` (ORACLE yaw) that decides from gripper position and load only; empty close or empty lift -> open, move to the next point (estimate, then a 1 cm and a 2 cm ring) or the same point, up to 3 (5) tries | grasp_bench v2, common set | 150 reachable cases, 5 mm per trial (and 0 mm), run once; one judge, 2 s after the last lift | 5 mm: no retry 60 of 150 (0.40 = 0.33-0.48), same point 64 (0.43 = 0.35-0.51), ring 3 tries 66 (0.44 = 0.36-0.52), ring 5 tries 67 (0.45 = 0.37-0.53); 0 mm: 65, 70, 72, 73. All intervals overlap: NO CLEAR DIFFERENCE. Retries cost about 7 s of 12 s per trial (1.9 tries). SIM ONLY | gripper position and LOAD from the STS3215 bus (load is new to dev), closed-on-air reading calibrated per robot, a load threshold measured with and without an item | `PYTHONPATH=research python3 -m grasp_bench.r6 run --modes none,retry_same,retry_search,retry_search5 --cases research/cases/common_150_reachable.json --err-mm 5 --out /tmp/x.csv` (80 s) |
+| R8 | trajectory generators on four arm tasks (approach, descend 10 cm, lift 15 cm, carry to a bag mouth): `joint_stepped` (dev: constant speed), `joint_minjerk`, `cartesian_minjerk` (straight gripper line), `rrt_minjerk` (RRT-Connect only when the joint path is blocked) | `research/trajectory` (kinematic MuJoCo + `mj_inverse`, simplified frame, ILLUSTRATIVE bin) | 57 tasks (7 approach, 7 descend, 7 lift over a 3 x 3 pick grid with 2 points lacking IK, 36 carries over two bin layouts) x 4 methods, one deterministic run, RRT seed 1, same 30 deg/s peak joint speed limit for all | no success rate (no dynamics, nothing grasped): min-jerk takes 1.875 times as long for the same peak speed and needs 0.73 times the peak torque (median of 57 paired tasks); a straight line keeps the gripper within 0.2 mm of the line (median joint-path deviation 2-54 mm) but was found for only 31 of 57 tasks, took 1.4 times as long and had 8.6 times the peak jerk (31 paired); RRT-Connect found a route for 5 of 7 blocked joint paths (the other 2 collide at the pose itself). SIM ONLY | dev's IK already exists; the frame boxes (rail, hoop, bin) need real measurements; servo-side acceleration limit unknown | `PYTHONPATH=research:src/trash_vision python3 -m trajectory.run --out research/results/r8_trajectory.csv` |
+
+## R8: trajectory generation (`research/trajectory`, kinematic MuJoCo + inverse dynamics, simplified frame, SIM ONLY, run 1 of 1)
+
+Result in two sentences: nothing here grasps anything, so there is no success rate to rank on, and the measured differences are about motion quality. A minimum-jerk
+profile removes the start and stop jump (peak jerk 0.046 times the stepped profile's, peak torque 0.73 times) at the price of 1.875 times the duration for the same
+30 deg/s peak joint speed; a straight Cartesian line is exact (median gripper deviation 0.2 mm against 2-54 mm for joint paths) but IK found a line for only 31 of 57 tasks, it took 1.4 times as
+long as the joint path and had 8.6 times the peak jerk; RRT-Connect found a route for 5 of the 7 tasks whose joint path was blocked and cannot help the other 2 (their end pose is already in contact).
+No method is a clear winner overall, and nothing here is proposed for `dev`.
+
+What was compared (`PYTHONPATH=research:src/trash_vision python3 -m trajectory.run --out research/results/r8_trajectory.csv`, about 70 s; `python3 research/trajectory/report.py research/results/r8_trajectory.csv`):
+- **Methods**, all limited to the same peak joint speed, dev's 30 deg/s (the duration is the shortest one that respects it, so the profiles are compared at equal peak speed, not equal duration):
+  `joint_stepped` (constant speed, instant start and stop: what dev's `arm_safety` and the R4 mover do), `joint_minjerk` (same path, quintic time scaling),
+  `cartesian_minjerk` (gripper frame on a straight line: position and pitch interpolated, IK at 12 points, natural cubic spline, minimum jerk),
+  `rrt_minjerk` (the joint path if it is free, else RRT-Connect, 400 iterations, then random shortcutting, spline, minimum jerk).
+- **Tasks**: `approach` (a ready pose at x 0.50, z 0.30 to the pre-grasp pose), `descend` (pre-grasp to grasp, 10 cm), `lift` (grasp to lift pose, 15 cm, item on the gripper),
+  `carry` (a raised pose 0.30 m above the floor, 20 starts over x 0.41-0.56, |y| <= 0.10, to the nearest collision-free release pose over a bag mouth, item on the gripper).
+  The pick points are a 3 x 3 grid over the pick zone (x 0.35, 0.47, 0.56; y -0.20, 0, 0.20); two had no IK, hence 7 tasks each. Shelf 200.5 mm. All end poses come from IK; `hover` is not an IK pose and is not used.
+- **Frame**: the M6 simplified frame (shelf, mast, camera; for carry a bin with front rail at x 0.58 m and top 0.22 m, with and without a hoop 0.05 m above the rim). The bin position is the only one at which the arm reaches a
+  bag mouth (M6 run 3) and it overlaps the pick zone, so the carry starts above the rim; the hoop height is assumed. ILLUSTRATIVE: not the real robot, no real layout is on any branch.
+- **Measures**: duration, peak speed, acceleration and jerk (finite differences at 20 ms), gripper path deviation from the straight start-end line, smallest distance to the frame boxes (`mj_geomDistance`, capped at 0.10 m; the shelf is reported separately because the shoulder sits a fixed few cm above it),
+  contact, joint limits, and peak torque from `mj_inverse` (the model's inertia and damping, contacts and limits off, an ASSUMED 0.35 kg item for lift and carry), as a fraction of the model's 3.35 N m servo torque (`tau_peak_frac`) and the part beyond holding the same poses still (`tau_dyn_frac`).
+- No tuning, no TEST/TUNE split and no success rate, so no Wilson intervals; counts are tasks. RRT seed 1, everything else deterministic.
+
+Medians over the trajectories each method produced (`research/results/r8_trajectory_summary.md`; planned = a trajectory was found, clean = also no contact and inside the joint limits):
+
+| task | method | planned | clean | duration (s) | peak acc (deg/s2) | peak jerk (deg/s3) | gripper deviation (m) | torque, peak / dynamic part (fraction of 3.35 N m) |
+|---|---|---|---|---|---|---|---|---|
+| approach | joint_stepped | 7 of 7 | 6 | 2.67 | 751 | 18843 | 0.054 | 0.24 / 0.19 |
+| approach | joint_minjerk | 7 of 7 | 6 | 5.01 | 18 | 36 | 0.054 | 0.16 / 0.11 |
+| approach | cartesian_minjerk | 2 of 7 | 2 | 5.43 | 21 | 39 | 0.0002 | 0.17 / 0.11 |
+| approach | rrt_minjerk | 6 of 7 | 6 | 5.40 | 17 | 32 | 0.054 | 0.18 / 0.11 |
+| descend | joint_stepped | 7 of 7 | 6 | 1.45 | 753 | 19003 | 0.008 | 0.26 / 0.20 |
+| descend | joint_minjerk | 7 of 7 | 6 | 2.71 | 34 | 116 | 0.008 | 0.17 / 0.11 |
+| descend | cartesian_minjerk | 5 of 7 | 4 | 2.82 | 35 | 111 | 0.0000 | 0.17 / 0.11 |
+| descend | rrt_minjerk | 6 of 7 | 6 | 2.62 | 35 | 125 | 0.008 | 0.19 / 0.11 |
+| lift | joint_stepped | 7 of 7 | 7 | 1.98 | 751 | 18840 | 0.017 | 0.63 / 0.27 |
+| lift | joint_minjerk | 7 of 7 | 7 | 3.71 | 25 | 64 | 0.017 | 0.49 / 0.11 |
+| lift | cartesian_minjerk | 4 of 7 | 4 | 4.08 | 24 | 52 | 0.0001 | 0.47 / 0.11 |
+| lift | rrt_minjerk | 7 of 7 | 7 | 3.71 | 25 | 64 | 0.017 | 0.49 / 0.11 |
+| carry | joint_stepped | 36 of 36 | 31 | 0.42 | 759 | 19422 | 0.002 | 0.49 / 0.28 |
+| carry | joint_minjerk | 36 of 36 | 31 | 0.78 | 117 | 1086 | 0.002 | 0.37 / 0.12 |
+| carry | cartesian_minjerk | 20 of 36 | 7 | 1.17 | 569 | 14212 | 0.0002 | 0.38 / 0.15 |
+| carry | rrt_minjerk | 36 of 36 | 35 | 0.78 | 122 | 1148 | 0.002 | 0.37 / 0.12 |
+
+Findings:
+- **The stepped profile's acceleration and jerk are not real numbers.** A constant-speed start is an instant jump, so the 750 deg/s2 and 19000 deg/s3 are one 20 ms sample of it (30 deg/s over 40 ms), and would be infinite in theory; the real arm's servo smooths it by an amount this sim does not model (the STS3215 acceleration setting is not known here).
+  Read it as "a step", not as a measured value. What is solid: min-jerk changes the start and stop to zero speed and zero acceleration (peak jerk 0.046 times the stepped one over 57 paired tasks, peak torque 0.73 times, dynamic torque about 0.11 against 0.19-0.28 of the 3.35 N m).
+- **Cost of min-jerk**: exactly 1.875 times the duration at equal peak speed (57 paired tasks). The item-loss finding of M7 (a held item is lost more often at 10 deg/s than at 30 or 60) says time matters on the carry; whether a smooth start would make up for 1.875 times the time was NOT tested (that needs the M7 drop run with this profile).
+- **Straight line**: a line is exact (median gripper deviation 0.2 mm; joint paths are off by 2 mm on the carry and 54 mm on the approach). But it was found for 31 of 57 tasks: IK failed somewhere on the line in 22 and a joint jumped more than 25 degrees between two neighbouring points in 4
+  (mostly where the pose change is large or the point lies near the arm base). On those 31, compared with the same task by joint min-jerk: 1.4 times the duration, 8.6 times the peak jerk (the splined IK points wiggle), the same peak torque (1.04 times), 12 left the joint limits (spline overshoot between IK points) and 2 touched the frame.
+  With a looser 4 mm IK tolerance at each line point (`--line-tol 0.004`, `research/results/r8_trajectory_tol4mm.csv`) lines were found for more tasks (carry 36 of 36, descend 7 of 7) but are up to 4 mm off the line. A straight line only matters for the descend and lift segments, where the joint path is already within 8-17 mm of straight.
+- **RRT-Connect**: 7 of 57 joint paths were blocked. Two (an approach and a descend at x 0.35, y 0) end at a pose that already touches the shelf by 2.3 mm, so no planner can fix them. Five carries in the hoop layout (x 0.56) were blocked; RRT found a route for all five, four of them free of contact at the 20 ms samples and one still touching by a few mm (the spline between waypoints cuts a corner).
+  Planning took 1-15 ms on the sim host (not the Pi). In the other 50 tasks it returns the joint path, so its rows equal `joint_minjerk`. The frame, hoop and bin are simplified or assumed, so this says RRT-Connect works when something blocks, not how often the real robot is blocked.
+- **Clearance**: the smallest distance to bin, rail, hoop or mast was 0.041 m median on the carry; the smallest over all trajectories was 0.048 m (approach, descend) and 0.042 m (lift); on the carry it was -0.006 m, the trajectory that still touches the hoop. Distance to the shelf is in the CSV (`clear_shelf_m`).
+
+What each needs on the real robot: `joint_minjerk` and `rrt_minjerk` need only the joint path and `move_speed` from dev's `arm_safety`, plus (for RRT) collision geometry of the real frame, rail and hoop, which nobody has measured (Bryan's measurement of bin position, rail height and hoop,
+see M6). `cartesian_minjerk` needs an IK on the Pi (dev has `arm_kinematics`) and the path checks. Pi 5 compute: the sim host took at most 0.06 s per Cartesian line and 0.015 s per RRT in Python; NOT timed on the Pi (that is R24).
+Biggest sim-to-real risks: the servos follow position commands with their own acceleration and speed limits, so the commanded profile is not the executed one; the torque is the model's, not measured; the frame boxes are simplified.
+
+Not done: servo lag and tracking error in the sim (this is kinematic plus inverse dynamics, no contact or item dynamics), the item-loss run with min-jerk (M7), a trapezoidal profile with an acceleration limit, trajectory time at equal duration instead of equal peak speed, joint-space smoothing of the Cartesian line, real frame geometry.
 
 ## R7: choosing the grasp family from the detector's class and box (grasp_bench v2 + `strategy.py`, SIM ONLY, TUNE seeds for fitting, TEST rows replayed once, run 1 of 1)
 
