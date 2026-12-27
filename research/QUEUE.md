@@ -120,7 +120,9 @@ raise a score: change an assumption only because of a measurement, a datasheet o
 
 ## Moving around
 
-- [ ] R14. Coverage patterns: lawnmower (current), spiral, expanding square, perimeter then rows, random bounce, frontier-based, boustrophedon with obstacle cells. Include odometry drift, since patterns that turn a lot suffer from it.
+- [x] R14. Coverage patterns: lawnmower (current), spiral, expanding square, perimeter then rows, random bounce, frontier-based, boustrophedon with obstacle cells. Include odometry drift, since patterns that turn a lot suffer from it.
+  Done (Dec 27, one run): `nav_bench/patterns.py`, `method_patterns.py`, `r14_sweep.sh`, `r14_pick.py`, `r14_report.py`, tests in `test_patterns.py`, results in `research/results/r14/` and the R14 section of RESULTS.md. Decisions, agent's: only dev's search path is swapped (approach, avoidance, safety unchanged); spacing tuned over 1.0/1.56/2.2 m on 2 TUNE seeds; seven patterns (lawnmower, spiral in, expanding square, perimeter then rows, random bounce, frontier, cells); `cells` skips sonar-marked cells without planning around them.
+  Result: expanding square 0.82 items/min (0.74-0.89) against 0.61 (0.54-0.68) for dev, frontier 0.80 and cells 0.78 also above; spiral, perimeter-rows and tuned lawnmower no different from dev. Caveat: sim starts near the arena centre (favours outward patterns). For R15/R16: reuse `PatternSearch`; the believed-coverage grid `SeenGrid` is the base for a belief map.
 - [ ] R15. Search by probability: a belief map of where litter is likely (walls, benches, near previous finds), information-gain next viewpoint, stop-and-scan versus drive-and-look.
 - [ ] R16. Order of pickup: nearest first, 2-opt tour over remembered items, orienteering with a time limit, finish-the-row-then-collect.
 - [ ] R17. Local control and avoidance with only 8 slow sonars: current reactive rules, potential field, VFH+, dynamic window, pure pursuit, MPPI. Include sonar delay.
