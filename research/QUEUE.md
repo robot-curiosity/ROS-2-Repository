@@ -104,7 +104,11 @@ raise a score: change an assumption only because of a measurement, a datasheet o
   footprint (10 percent); TUNE data = 6 TUNE seeds x 7 objects x 4 errors x 3 frictions per family; TEST rows replayed from the R4 TEST CSVs (deterministic outcomes), run once.
   Result: no clear difference; lookup and logistic equal always-`yaw_aligned` (361 of 1680), LinUCB 299-342, best possible choice in hindsight only 401. Selection among
   families has little to win; a yaw estimate is what matters. For R8/R22: use `yaw_aligned` with the best yaw available. NOT done: class confusion, retry-policy selection by class.
-- [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
+- [x] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
+  Done (Dec 27, one run): `research/trajectory/` (profiles, planners, judge, `run`, `report`), tests in `test_trajectory_r8.py`, results in `research/results/r8_trajectory*.csv` and the R8 section of RESULTS.md.
+  Decisions, agent's: equal peak joint speed (dev's 30 deg/s) for every method, so min-jerk takes 1.875 times as long; Cartesian line = IK at 12 points (1 mm tolerance; 4 mm as a variant), natural cubic spline, 25 degree jump limit; RRT-Connect only
+  when the joint path is blocked, then shortcutting; torque from `mj_inverse` with contacts off and an assumed 0.35 kg item; the bin layouts are ILLUSTRATIVE (rail x 0.58 m, top 0.22 m, hoop 0.05 m; no real layout exists) and the carry starts 0.30 m above the floor.
+  Result: min-jerk smooths the start and stop (0.73 times the peak torque) for 1.875 times the time; a straight line is exact but IK found one for 31 of 57 tasks; RRT-Connect solved 5 of 7 blocked paths. Nothing for dev. NOT done: servo lag, the M7 drop run with min-jerk, a trapezoid profile.
 
 ## Grasping, with learning (PAUSED: do not start until M4 and M5 are ticked)
 
