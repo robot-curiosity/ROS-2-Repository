@@ -176,6 +176,7 @@ def test_run3_options_default_to_run_2_and_multiply_the_jobs():
     assert len(drop_run.build_jobs(Args, ob.TEST_SEEDS[:1])) == 3 * 2 * 7 * 4
 
 
+@needs_model
 def test_forced_release_pitch_is_the_only_one_tried():
     lay = drop.DropLayout()
     q, pitch = drop.release_pose_pitch(lay, drop.DropParams(pitch=60.0))
