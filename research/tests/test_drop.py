@@ -158,3 +158,28 @@ def test_carry_move_notes_when_the_item_lets_go_and_keeps_the_arm_link_pairs():
     drop.carry_move(sim, cur, 30.0)
     assert sim.lost_at is not None and 0.0 < sim.lost_at <= 1.0
     assert isinstance(sim.arm_links, dict)
+
+
+def test_run3_options_default_to_run_2_and_multiply_the_jobs():
+    class Args:
+        friction = '1.0'
+        variants = 'hard'
+        above = '0.04'
+        aim_dx = '0.0'
+        open_speed = '100'
+        open_to = '100'
+        carry_speed = '30'
+        via_up = '0.0'
+        pitch = '0,60,75'
+        bag_early = '0,1'
+    assert drop.DropParams().pitch == 0.0 and drop.DropParams().bag_early == 0
+    assert len(drop_run.build_jobs(Args, ob.TEST_SEEDS[:1])) == 3 * 2 * 7 * 4
+
+
+@needs_model
+def test_forced_release_pitch_is_the_only_one_tried():
+    lay = drop.DropLayout()
+    q, pitch = drop.release_pose_pitch(lay, drop.DropParams(pitch=60.0))
+    assert q is None or pitch == 60.0
+    auto_q, auto_pitch = drop.release_pose_pitch(lay, drop.DropParams())
+    assert auto_pitch in (90, 75, 60, 45, 30) or auto_q is None

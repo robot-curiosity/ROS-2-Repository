@@ -74,6 +74,8 @@ class DropParams:
     open_to: float = 100.0       # gripper value after opening
     carry_deg_s: float = sc.MOVE_DEG_S  # arm joint speed during the carry (run 2)
     via_up: float = 0.0          # m: go over the mouth this much higher first (run 2)
+    pitch: float = 0.0           # forced release pitch in degrees; 0 = first that solves (run 3)
+    bag_early: int = 0           # 1 = the bag is in place during the carry (run 3)
 
 
 def bag_geoms(layout):
@@ -231,19 +233,26 @@ class DropSim(GraspSim):
                     and abs(y - self.layout.mouth_y) < half)
 
 
-def release_pose(layout, params, guess=None):
-    """Joint pose (5 values) with the gripper frame over the mouth, or None.
+def release_pose_pitch(layout, params, guess=None):
+    """(joint pose of 5 values, pitch in degrees) over the mouth, or (None, None).
 
     Tries approach pitches 90, 75, 60, 45, 30 degrees and keeps the first that
-    solves; the wrist roll stays at 0 (the item is already held).
+    solves; the wrist roll stays at 0 (the item is already held). Run 3:
+    ``params.pitch`` above 0 tries only that pitch.
     """
     target = np.array([layout.mouth_x + params.aim_dx, layout.mouth_y,
                        layout.rim_z + params.above])
-    for pitch in (90, 75, 60, 45, 30):
+    pitches = (params.pitch,) if params.pitch else (90, 75, 60, 45, 30)
+    for pitch in pitches:
         q = ik.solve(target, pitch, 0.0, guess=guess)
         if q is not None:
-            return q
-    return None
+            return q, pitch
+    return None, None
+
+
+def release_pose(layout, params, guess=None):
+    """Joint pose (5 values) with the gripper frame over the mouth, or None."""
+    return release_pose_pitch(layout, params, guess)[0]
 
 
 def carry_move(sim, pose, deg_s):
@@ -282,7 +291,7 @@ def run_drop(sim, policy, params):
     lay = sim.layout
     out = {'route': 0, 'held_lift': 0, 'held_carry': 0, 'in_bag': 0,
            'no_hard': 0, 'miss': '', 'reason': ''}
-    q_rel = release_pose(lay, params)
+    q_rel, out['pitch_used'] = release_pose_pitch(lay, params)
     info = policy.run(sim)
     out['reason'] = info.get('reason', '')
     if not info.get('attempted'):
@@ -297,6 +306,8 @@ def run_drop(sim, policy, params):
     if not lift['success']:
         return out
     sim.start_log()
+    if params.bag_early:
+        sim.show_bag()
     if params.via_up > 0.0:
         q_via = release_pose(lay, replace(params, above=params.above + params.via_up))
         if q_via is not None:
