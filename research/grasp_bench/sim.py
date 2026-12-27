@@ -137,6 +137,13 @@ class GraspSim:
         out[-1] = scene.gripper_units(out[-1])
         return out
 
+    def gripper_load(self):
+        """Gripper servo load, 0-1: the torque the servo is applying as a
+        fraction of its limit (what an STS3215 reports as present load, in
+        magnitude). Not part of any score; feedback policies (R6) read it."""
+        lim = float(self.model.actuator_forcerange[5][1])
+        return abs(float(self.data.actuator_force[5])) / lim if lim else 0.0
+
     @staticmethod
     def _to_rad(pose):
         pose = np.asarray(pose, float).copy()

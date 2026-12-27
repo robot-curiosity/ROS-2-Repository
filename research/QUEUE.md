@@ -92,7 +92,12 @@ raise a score: change an assumption only because of a measurement, a datasheet o
   1680 episodes as R4. Result: no clear difference overall (per-object Bayesian 410 and CMA-ES 399 against R4 361 of 1680; shared 375 and 343; `top_down` 228 and 166
   against 207); clear gains only for can_upright (0 -> 31) and can_crushed (65 -> 120), and can_lying got lower on TEST (overfitting). For R6: the
   lifted-then-slipped cases are still the feedback target; the per-object settings are not a safe base.
-- [ ] R6. Feedback without vision: use servo position and load to detect contact, a missed grasp and a slip; regrasp, small search pattern, retry policies. Measure what each retry adds and costs in time.
+- [x] R6. Feedback without vision: use servo position and load to detect contact, a missed grasp and a slip; regrasp, small search pattern, retry policies. Measure what each retry adds and costs in time.
+  Done (Dec 27, one run): `grasp_bench/feedback.py` (detector from gripper position and load, retry modes, ring search pattern), `r6.py`, tests in
+  `test_feedback.py`, results in the R6 section of RESULTS.md. Decisions, agent's: `empty` (value <= 4) triggers a retry, thresholds fixed before the TEST run
+  (sim signals do not overlap, so TUNE could not choose them); a slip shows as `empty` after the lift; ring of 1 cm and 2 cm; dwell 1 s counted inside the 2 s judge hold.
+  Result: no clear gain (60 -> 64-67 of 150 at 5 mm); `empty` is a reliable signal, 18 of 81 failures are invisible (squeezing but not lifting). NOT done: descent contact
+  detection, squeeze increase after a slip, noise on load, stopping retries by object class (R7). For R7: a table that skips retries on can_upright and flat_wrapper saves about 15 s on those trials.
 - [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
 - [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
 
