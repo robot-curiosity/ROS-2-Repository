@@ -41,6 +41,60 @@
 | R5 | `top_down` (no yaw needed) one shared setting, 30 evaluations: CMA-ES / Bayesian / random | grasp_bench v2 | same | CMA-ES 166 = 0.099 (0.085-0.114), Bayesian 228 = 0.136 (0.120-0.153), random 207 = 0.123 (0.108-0.140), R4 207: no clear difference (CMA-ES is clearly lower only against Bayesian). SIM ONLY | arm mount, calibrated joint and gripper mapping, jaw friction | same |
 | R6 | `feedback_retry_search` / `feedback_retry_same` / `feedback_retry_search5`: `yaw_aligned` (ORACLE yaw) that decides from gripper position and load only; empty close or empty lift -> open, move to the next point (estimate, then a 1 cm and a 2 cm ring) or the same point, up to 3 (5) tries | grasp_bench v2, common set | 150 reachable cases, 5 mm per trial (and 0 mm), run once; one judge, 2 s after the last lift | 5 mm: no retry 60 of 150 (0.40 = 0.33-0.48), same point 64 (0.43 = 0.35-0.51), ring 3 tries 66 (0.44 = 0.36-0.52), ring 5 tries 67 (0.45 = 0.37-0.53); 0 mm: 65, 70, 72, 73. All intervals overlap: NO CLEAR DIFFERENCE. Retries cost about 7 s of 12 s per trial (1.9 tries). SIM ONLY | gripper position and LOAD from the STS3215 bus (load is new to dev), closed-on-air reading calibrated per robot, a load threshold measured with and without an item | `PYTHONPATH=research python3 -m grasp_bench.r6 run --modes none,retry_same,retry_search,retry_search5 --cases research/cases/common_150_reachable.json --err-mm 5 --out /tmp/x.csv` (80 s) |
 
+## R7: choosing the grasp family from the detector's class and box (grasp_bench v2 + `strategy.py`, SIM ONLY, TUNE seeds for fitting, TEST rows replayed once, run 1 of 1)
+
+Result in two sentences: no selector beat always using `yaw_aligned` (361 of 1680, 0.215, Wilson 0.196-0.235, oracle yaw): the lookup table and the
+logistic regression picked it for almost every case and scored the same 361, and the contextual bandit (LinUCB, 1512 pulls) ended at 299-342 (0.178-0.204),
+no clear difference and nominally lower because it pays to explore. Choosing by class has almost nothing to win here: even a selector that knew the best
+family for every single case in hindsight reaches only 401 of 1680 (0.239, 0.219-0.260), because `yaw_aligned` is at least as good as every other family on
+every class (it ties `top_down` on the paper cup and ball, where yaw does not matter) and the other five families score 0-1.
+
+Method (commands: `bash research/r7_tune_runs.sh` then `PYTHONPATH=research python3 -m grasp_bench.r7 run --out-prefix research/results/r7`):
+- Arms: the seven R4 families with their R4-tuned parameters (`yaw_aligned`, `yaw_aligned_s20`, `top_down`, `angled`, `side`, `sweep`, `ground_push`).
+  Two arm sets: `with_yaw` (all seven; needs a yaw estimate the detector does not give today) and `no_yaw` (the five that need none).
+- Context (what the detector gives): the class (assumed always right) and three footprint dimensions (short side, long side, height) with 10 percent
+  lognormal noise per dimension, as a vector of bias + class one-hot + standardized log dimensions.
+- TUNE data: every family on 6 TUNE seeds x 7 objects x 4 error levels x 3 jaw frictions (0.3, 0.6, 1.0) = 504 cases (`r7_tune_<family>.csv`).
+  The 3 frictions copy the TEST rows. Selectors know nothing about friction, mass or position error.
+- Selectors, fitted on TUNE only: lookup table (per class most successes, ties by lifts, then time, then family order); one ridge logistic regression per
+  family (lambda 0.1, 1 or 10 chosen by a 2-fold split of the TUNE seeds); LinUCB with a family-wise linear model, 1512 pulls (3 passes of 504 cases, one outcome per
+  pull, fresh shape noise per pass), alpha 0.05, 0.3 or 1 chosen by TUNE reward on shuffle seed 0, then three shuffle seeds. Same tuning budget: one setting each
+  from three values. The table and logistic see all families' outcomes (3528 values), the bandit only the 1512 it pulled.
+- TEST: the 1680 R4 TEST rows of every family (20 TEST seeds x 7 objects x 4 errors x 3 frictions). A family's outcome on an episode is deterministic, so a
+  selector's score is the outcome of the family it picks for the same episode; nothing was fitted on TEST, and it was run once.
+
+| arm set | selector | success of 1680 | Wilson 95 | paired wins / losses vs reference |
+|---|---|---|---|---|
+| with_yaw | always `yaw_aligned` (reference) | 361 | 0.196-0.235 | - |
+| with_yaw | lookup table | 361 | 0.196-0.235 | 0 / 0 |
+| with_yaw | logistic | 361 | 0.196-0.235 | 0 / 0 |
+| with_yaw | LinUCB seeds 0, 1, 2 | 342, 319, 299 | 0.185-0.224, 0.172-0.209, 0.160-0.197 | 5/24, 25/67, 30/92 |
+| with_yaw | always `top_down` / `yaw_aligned_s20` | 207 / 299 | 0.108-0.140 / 0.160-0.197 | 12/166, 30/92 |
+| with_yaw | random family (expected), best in hindsight (not a policy) | 124.3, 401 | 0.062-0.087, 0.219-0.260 | - |
+| no_yaw | always `top_down` (reference) | 207 | 0.108-0.140 | - |
+| no_yaw | lookup table, logistic | 207, 207 | 0.108-0.140 | 0 / 0 |
+| no_yaw | LinUCB seeds 0, 1, 2 | 204, 207, 205 | 0.107-0.138, 0.108-0.140, 0.107-0.139 | 0/3, 0/0, 0/2 |
+| no_yaw | best in hindsight (not a policy) | 209 | 0.110-0.141 | - |
+
+Per class (TEST, `yaw_aligned` / `top_down` of 240 each): can_lying 84/41, can_crushed 65/18, bottle_lying 102/38, paper_cup 63/63, paper_ball 47/47,
+can_upright 0/0, flat_wrapper 0/0. Mean time of an attempted grasp is 12.3-12.4 s for every selector that works (full table in `r7_test.csv`); the families
+differ by under 2 s, so choosing a family does not save time either.
+
+What it means:
+- Class-based selection is not worth building for this arm. The one family that works needs a yaw; with it, a fixed family wins on every class. The thing that
+  would help is a yaw estimate (the `yaw_aligned_s20` row loses 62 of 361 successes with a 20 degree error), not a smarter choice among families.
+- The lookup table's picks for the two classes where every family fails (`angled` for can_upright, `side` for flat_wrapper) are ties at 0 or 1 success, noise
+  rather than a finding; a deployed table would use `yaw_aligned` there and the real fix is reach and squeeze (R4).
+- The bandit is a sound online method but too slow for this: with 1512 pulls it still pulls other families often enough to lose 19-62 successes, and its learning
+  curve (`r7_bandit_curve.csv`) is still rising; "not trained enough to judge" applies to its best case, not to a claim that it is worse.
+- NOT done: wrong-class detections (the detector's real confusion matrix), friction or mass as context (the robot cannot know them), selection among
+  *retry policies* from R6 (R6 notes that skipping retries on can_upright and flat_wrapper saves about 15 s there), a regressor on position error, and any
+  real-robot data. The conclusion rests on 7 rigid primitives and the R4 tuned parameters; with other parameters (a re-tuned `top_down`) it could change.
+
+Needs on the real robot: the detector's class and a footprint in metres (the camera sees the floor only from 0.69 m ahead), a yaw estimate for the family that
+works, a few hundred table entries on the Pi 5 (microseconds). Biggest sim-to-real risk: the table is fitted to rigid primitives, and detector class confusion
+sends an item to the wrong row.
+
 ## R6: feedback without vision (grasp_bench v2 + `feedback.py`, SIM ONLY, common set run once, run 1 of 1)
 
 Result in two sentences: reading only the gripper's position and load, the arm tells a miss from a hold correctly most of the
