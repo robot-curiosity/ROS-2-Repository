@@ -98,7 +98,12 @@ raise a score: change an assumption only because of a measurement, a datasheet o
   (sim signals do not overlap, so TUNE could not choose them); a slip shows as `empty` after the lift; ring of 1 cm and 2 cm; dwell 1 s counted inside the 2 s judge hold.
   Result: no clear gain (60 -> 64-67 of 150 at 5 mm); `empty` is a reliable signal, 18 of 81 failures are invisible (squeezing but not lifting). NOT done: descent contact
   detection, squeeze increase after a slip, noise on load, stopping retries by object class (R7). For R7: a table that skips retries on can_upright and flat_wrapper saves about 15 s on those trials.
-- [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
+- [x] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
+  Done (Dec 27, one run): `grasp_bench/strategy.py` (context, lookup table, ridge logistic, LinUCB), `r7.py`, `r7_tune_runs.sh`, tests in `test_strategy.py`, results in
+  `research/results/r7_*.csv` and the R7 section of RESULTS.md. Decisions, agent's: arms are the seven R4 families (also a `no_yaw` arm set); context = class + noisy
+  footprint (10 percent); TUNE data = 6 TUNE seeds x 7 objects x 4 errors x 3 frictions per family; TEST rows replayed from the R4 TEST CSVs (deterministic outcomes), run once.
+  Result: no clear difference; lookup and logistic equal always-`yaw_aligned` (361 of 1680), LinUCB 299-342, best possible choice in hindsight only 401. Selection among
+  families has little to win; a yaw estimate is what matters. For R8/R22: use `yaw_aligned` with the best yaw available. NOT done: class confusion, retry-policy selection by class.
 - [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
 
 ## Grasping, with learning (PAUSED: do not start until M4 and M5 are ticked)
