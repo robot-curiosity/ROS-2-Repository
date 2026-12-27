@@ -84,7 +84,14 @@ raise a score: change an assumption only because of a measurement, a datasheet o
 
 - [x] R4. Scripted grasp families: top-down, angled, side, gripper yaw aligned to the object, sweep/scoop, push against the ground then close. Per object and per position-error level.
   Done in `research/grasp_bench/scripted.py` (+ `ik.py`, `tune_scripted.py`, `reach_map.py`). Decisions, agent's: one parametrized policy with a preset and tuning grid per family; the sweep family stands for sweep/scoop (no separate scoop); yaw is an oracle (+20 degree variant) because the detector gives none; run ends at the lift pose; own joint mover at 30 deg/s instead of dev's `arm_safety`. Best: yaw_aligned 5 of 560 (0.004-0.021); most others 0. Reach (arm at the placeholder mount cannot go beyond x about 0.42 m at the floor) and the squeeze on heavy items are the limits. For R5: tune `yaw_aligned` and `top_down` on can_lying and bottle_lying; for R6: the lifted-then-slipped cases are the feedback target. Results in RESULTS.md.
-- [ ] R5. Optimized grasps: tune the parameters of the best families with CMA-ES and with Bayesian optimization, per object type and one shared setting.
+- [x] R5. Optimized grasps: tune the parameters of the best families with CMA-ES and with Bayesian optimization, per object type and one shared setting.
+  Done (Dec 26, one run): `grasp_bench/optimize.py` (numpy-only random search, CMA-ES, GP + expected improvement), `grasp_bench/r5.py`, tests in
+  `test_r5.py`, results in `research/results/r5/` and the R5 section of RESULTS.md. Decisions, agent's: `yaw_aligned` (per object and shared) and `top_down`
+  (shared only, compute) tuned over jaw opening, frame height, stand-back and pitch; 30 evaluations per run starting from the R4 point; 12 (per object) or
+  42 (shared) TUNE episodes per evaluation at friction 0.8; episode score = success + 0.25 if lifted but not held; one optimizer seed; TEST rows on the same
+  1680 episodes as R4. Result: no clear difference overall (per-object Bayesian 410 and CMA-ES 399 against R4 361 of 1680; shared 375 and 343; `top_down` 228 and 166
+  against 207); clear gains only for can_upright (0 -> 31) and can_crushed (65 -> 120), and can_lying got lower on TEST (overfitting). For R6: the
+  lifted-then-slipped cases are still the feedback target; the per-object settings are not a safe base.
 - [ ] R6. Feedback without vision: use servo position and load to detect contact, a missed grasp and a slip; regrasp, small search pattern, retry policies. Measure what each retry adds and costs in time.
 - [ ] R7. Strategy choice: pick the grasp family from what the detector gives (class, box shape) with a lookup table, a small regressor and a contextual bandit.
 - [ ] R8. Trajectory generation: joint interpolation, Cartesian straight line, minimum jerk, RRT-Connect with collision checking against the hoop, mast and shelf. Compare time, clearance and torque.
