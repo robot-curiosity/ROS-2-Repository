@@ -23,6 +23,12 @@ def make_method(name):
     if name == 'dev_baseline':
         from nav_bench.baseline_dev import DevBaseline
         return DevBaseline()
+    if name.startswith('pat:'):
+        # 'pat:<pattern>' or 'pat:<pattern>@<spacing m>' (R14)
+        from nav_bench.method_patterns import PatternMethod
+        body = name[4:]
+        pattern, _, sp_ = body.partition('@')
+        return PatternMethod(pattern, float(sp_) if sp_ else None, name=name)
     raise SystemExit('unknown method %r' % name)
 
 
@@ -49,8 +55,12 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--duration', type=float, default=600.0)
+    ap.add_argument('--n-seeds', type=int, default=0,
+                    help='use only the first N seeds (cheap TUNE runs)')
     args = ap.parse_args(argv)
     seeds = wl.TEST_SEEDS if args.seeds == 'test' else wl.TUNE_SEEDS
+    if args.n_seeds:
+        seeds = seeds[:args.n_seeds]
     jobs = jobs_for(args.method, seeds, args.duration)
     start = time.time()
     with mp.Pool(args.workers) as pool:

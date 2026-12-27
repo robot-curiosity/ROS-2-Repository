@@ -41,6 +41,64 @@
 | R5 | `top_down` (no yaw needed) one shared setting, 30 evaluations: CMA-ES / Bayesian / random | grasp_bench v2 | same | CMA-ES 166 = 0.099 (0.085-0.114), Bayesian 228 = 0.136 (0.120-0.153), random 207 = 0.123 (0.108-0.140), R4 207: no clear difference (CMA-ES is clearly lower only against Bayesian). SIM ONLY | arm mount, calibrated joint and gripper mapping, jaw friction | same |
 | R6 | `feedback_retry_search` / `feedback_retry_same` / `feedback_retry_search5`: `yaw_aligned` (ORACLE yaw) that decides from gripper position and load only; empty close or empty lift -> open, move to the next point (estimate, then a 1 cm and a 2 cm ring) or the same point, up to 3 (5) tries | grasp_bench v2, common set | 150 reachable cases, 5 mm per trial (and 0 mm), run once; one judge, 2 s after the last lift | 5 mm: no retry 60 of 150 (0.40 = 0.33-0.48), same point 64 (0.43 = 0.35-0.51), ring 3 tries 66 (0.44 = 0.36-0.52), ring 5 tries 67 (0.45 = 0.37-0.53); 0 mm: 65, 70, 72, 73. All intervals overlap: NO CLEAR DIFFERENCE. Retries cost about 7 s of 12 s per trial (1.9 tries). SIM ONLY | gripper position and LOAD from the STS3215 bus (load is new to dev), closed-on-air reading calibrated per robot, a load threshold measured with and without an item | `PYTHONPATH=research python3 -m grasp_bench.r6 run --modes none,retry_same,retry_search,retry_search5 --cases research/cases/common_150_reachable.json --err-mm 5 --out /tmp/x.csv` (80 s) |
 | R8 | trajectory generators on four arm tasks (approach, descend 10 cm, lift 15 cm, carry to a bag mouth): `joint_stepped` (dev: constant speed), `joint_minjerk`, `cartesian_minjerk` (straight gripper line), `rrt_minjerk` (RRT-Connect only when the joint path is blocked) | `research/trajectory` (kinematic MuJoCo + `mj_inverse`, simplified frame, ILLUSTRATIVE bin) | 57 tasks (7 approach, 7 descend, 7 lift over a 3 x 3 pick grid with 2 points lacking IK, 36 carries over two bin layouts) x 4 methods, one deterministic run, RRT seed 1, same 30 deg/s peak joint speed limit for all | no success rate (no dynamics, nothing grasped): min-jerk takes 1.875 times as long for the same peak speed and needs 0.73 times the peak torque (median of 57 paired tasks); a straight line keeps the gripper within 0.2 mm of the line (median joint-path deviation 2-54 mm) but was found for only 31 of 57 tasks, took 1.4 times as long and had 8.6 times the peak jerk (31 paired); RRT-Connect found a route for 5 of 7 blocked joint paths (the other 2 collide at the pose itself). SIM ONLY | dev's IK already exists; the frame boxes (rail, hoop, bin) need real measurements; servo-side acceleration limit unknown | `PYTHONPATH=research:src/trash_vision python3 -m trajectory.run --out research/results/r8_trajectory.csv` |
+| R14 | coverage patterns replacing only dev's search path (`expanding_square`, `frontier`, `cells`, `random_bounce`, `spiral_in`, `perimeter_rows`, `lawnmower`; dev approach, blind drive, avoidance and safety unchanged) | nav_bench v2 | 120 episodes per pattern (4 layouts x 3 litter sets x 10 TEST seeds), 1631 items | items/min: `expanding_square` 0.82 (0.74-0.89), `frontier` 0.80 (0.72-0.88), `cells` 0.78 (0.69-0.87), `random_bounce` 0.70 (0.63-0.78), `spiral_in` 0.63 (0.56-0.70), `lawnmower` 0.61 (0.53-0.68), `perimeter_rows` 0.60 (0.53-0.67); dev baseline 0.61 (0.54-0.68). SIM ONLY | odometry only (`cells` also uses the front sonars); no new hardware | `bash research/r14_sweep.sh` then `python3 research/r14_report.py` |
+
+## R14: coverage patterns (nav_bench v2, SIM ONLY, TUNE seeds for spacing, TEST seeds run once, run 1 of 1)
+
+Result in two sentences: with dev's approach, blind drive, avoidance and safety unchanged, three search paths beat the current
+lawnmower in this sim: the expanding square (0.82 items/min, 0.74-0.89, against 0.61, 0.54-0.68, for dev; the intervals do not overlap),
+frontier-based (0.80, 0.72-0.88, also clear of dev) and boustrophedon cells (0.78, 0.69-0.87, touching dev's interval at its edge). Spiral in, perimeter then rows and
+the lawnmower at a tuned spacing are indistinguishable from dev (0.60-0.63), and random bounce sits between (0.70, overlaps both groups).
+
+What was run (`research/nav_bench/patterns.py`, `method_patterns.py`; `python3 -m nav_bench.run --method pat:<pattern>[@spacing]`):
+only `BehaviorMachine._search` is replaced, so every row differs from `dev_baseline` in the search path alone. Same area, 0.3 m edge margin, waypoint
+tolerance and speed (0.2 m/s) as dev. Patterns:
+
+* `lawnmower`: dev's own waypoints (a test checks they equal dev's); only the spacing is tuned.
+* `spiral_in`: rectangular loops from the edge inward, ending at the centre.
+* `expanding_square`: square spiral outward from the start pose (legs s, s, 2s, 2s, ...), points clipped into the area.
+* `perimeter_rows`: one loop of the edge, then lawnmower rows inside it.
+* `random_bounce`: a random heading, driven to the area edge, then a new heading (legs under 1 m redrawn).
+* `frontier`: believed coverage grid (0.25 m cells, odometry pose, the camera wedge 1.5 m x 66 degrees); next waypoint = nearest unseen cell with a small turn penalty; the grid restarts when all is seen.
+* `cells`: boustrophedon rows split into 0.5 m cells; cells where the front sonar saw something under 1.2 m ahead are marked occupied and skipped. This is a simple form: it skips a blocked cell but does not plan around it, dev's reactive avoidance still steers.
+
+Tuning budget (rule 3): each pattern with a spacing was run at 1.0, 1.56 (dev's derived value) and 2.2 m on the first 2 TUNE seeds (24 episodes per value; `results/r14/tune_summary.csv`),
+and the best items/min was used on TEST (ties go to the smaller spacing: lawnmower tied at 1.0 and 1.56, so 1.0 was used). Patterns without a spacing (`random_bounce`, `frontier`) had no tuning.
+Two TUNE seeds are few: differences of 0.1 items/min between spacings are noise, so the spacing hardly matters here and was not studied further.
+TEST: 10 seeds, run once per pattern (`results/r14/test_*.csv`); dev row from R1 v2.
+
+| method | items/min (95%) | collected | coverage | outside s | distance m | turning rad | collisions | near miss | final err m |
+|---|---|---|---|---|---|---|---|---|---|
+| dev_baseline | 0.61 (0.54-0.68) | 732/1631 = 0.449 | 0.72 | 79 | 35 | 77 | 17.7 | 6.8 | 3.9 |
+| lawnmower | 0.61 (0.53-0.68) | 727/1631 = 0.446 | 0.70 | 79 | 36 | 75 | 17.8 | 6.0 | 4.7 |
+| spiral_in | 0.63 (0.56-0.70) | 755/1631 = 0.463 | 0.74 | 89 | 38 | 75 | 15.6 | 6.0 | 3.5 |
+| expanding_square | 0.82 (0.74-0.89) | 978/1631 = 0.600 | 0.82 | 26 | 33 | 85 | 14.4 | 6.7 | 3.3 |
+| perimeter_rows | 0.60 (0.53-0.67) | 724/1631 = 0.444 | 0.73 | 99 | 38 | 74 | 15.6 | 6.4 | 3.6 |
+| cells | 0.78 (0.69-0.87) | 937/1631 = 0.574 | 0.79 | 50 | 35 | 85 | 16.4 | 5.3 | 4.3 |
+| random_bounce | 0.70 (0.63-0.78) | 844/1631 = 0.517 | 0.75 | 65 | 35 | 81 | 15.8 | 6.6 | 3.9 |
+| frontier | 0.80 (0.72-0.88) | 955/1631 = 0.586 | 0.81 | 52 | 33 | 91 | 17.8 | 6.5 | 3.7 |
+
+Items per minute by layout (mean, 95% over 30 episodes):
+
+| method | corridor | open_yard | walls_corners | yard_obstacles |
+|---|---|---|---|---|
+| dev_baseline | 0.52 (0.41-0.63) | 0.90 (0.76-1.05) | 0.45 (0.33-0.56) | 0.57 (0.44-0.70) |
+| lawnmower | 0.64 (0.50-0.77) | 0.90 (0.74-1.06) | 0.40 (0.30-0.51) | 0.48 (0.37-0.60) |
+| spiral_in | 0.59 (0.45-0.73) | 0.92 (0.78-1.06) | 0.43 (0.33-0.53) | 0.58 (0.45-0.71) |
+| expanding_square | 0.72 (0.58-0.86) | 1.11 (0.94-1.27) | 0.83 (0.68-0.99) | 0.60 (0.49-0.72) |
+| perimeter_rows | 0.59 (0.45-0.73) | 0.89 (0.76-1.01) | 0.43 (0.33-0.53) | 0.51 (0.38-0.64) |
+| cells | 0.70 (0.54-0.86) | 1.02 (0.83-1.20) | 0.73 (0.57-0.89) | 0.67 (0.51-0.84) |
+| random_bounce | 0.78 (0.62-0.94) | 0.88 (0.73-1.04) | 0.58 (0.47-0.68) | 0.57 (0.42-0.73) |
+| frontier | 0.71 (0.56-0.87) | 1.01 (0.84-1.17) | 0.78 (0.62-0.94) | 0.68 (0.55-0.81) |
+
+Why (hypotheses, NOT tested): (1) the dev lawnmower spends 79 s per episode outside the area against 26 s for the expanding square, because odometry turning loss (assumed 0.85) rotates its long rows; the expanding square makes short legs and clips them to the area. (2) The sim starts the robot near the arena centre
+and keeps litter 0.8 m from the start, so a pattern that begins at the start and moves outward meets the nearest items first; this favours `expanding_square`, and the real field start may differ.
+(3) `frontier` and `cells` use odometry-based coverage knowledge (and sonar for `cells`) to avoid rechecking, which helps most in walls_corners (0.78 and 0.73 against 0.45). In `yard_obstacles` every pattern is 0.48-0.68 and the intervals overlap, so no pattern is clearly best there.
+
+Not done: a sweep over `search_speed` and waypoint tolerance, a pattern started from a corner against from the centre (hypothesis 2), real odometry drift (the sim's turning loss 0.85 is an assumption: R23), `cells` with real planning around obstacles (R18), search by belief (R15).
+Real robot needs: wheel odometry (all), the front sonars (`cells`), a start at a known place in the search area (all; `expanding_square` needs the start to be inside it). Biggest sim-to-real risk: the assumed turning loss and the start position near the centre.
+Nothing is proposed for dev: features are frozen until the field trials end; if Bryan wants it afterwards, `expanding_square` is the smallest change (one waypoint generator in `search_pattern.py`), and its real test is to run it and the lawnmower on the same marked field with the same litter.
+Commands: `bash research/r14_sweep.sh` (about 25 min tune + 35 min test on 2 cores), `python3 research/r14_report.py`; tests `research/tests/test_patterns.py`.
 
 ## R8: trajectory generation (`research/trajectory`, kinematic MuJoCo + inverse dynamics, simplified frame, SIM ONLY, run 1 of 1)
 
