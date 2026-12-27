@@ -39,6 +39,67 @@
 | R5 | `yaw_aligned` tuned per object, 30 evaluations each: CMA-ES / Bayesian optimization / random search (ORACLE yaw) | grasp_bench v2 | 1680 TEST episodes per setting (7 objects x 4 position-error levels x 20 seeds x jaw friction 0.3, 0.6, 1.0), run once | CMA-ES 399 = 0.237 (0.218-0.258), Bayesian 410 = 0.244 (0.224-0.265), random 347 = 0.207 (0.188-0.227), R4 grid 361 = 0.215 (0.196-0.235): all four intervals overlap, so no clear difference overall. Per object: can_upright 0 -> 31 (CMA) and can_crushed 65 -> 120 (Bayesian) are clear gains, can_lying fell 84 -> 65-69 (intervals overlap, but the tuning gain did not carry over) and paper_cup and bottle_lying did not gain: probable overfitting to 12 tuning episodes. SIM ONLY | arm mount (CAD, not measured), calibrated joint and gripper mapping, jaw friction, yaw from the detector (`yaw_aligned` only) | `PYTHONPATH=research python3 -m grasp_bench.r5 tune --out research/results/r5`, then `... r5 test ...` and `... r5 table ...` (about 27 min tuning and 28 min test on 2 cores) |
 | R5 | `yaw_aligned` one shared setting for all objects, 30 evaluations: CMA-ES / Bayesian / random (ORACLE yaw) | grasp_bench v2 | same, one setting for all objects | CMA-ES 343 = 0.204 (0.186-0.224), Bayesian 375 = 0.223 (0.204-0.244), random 361 = 0.215 (0.196-0.235), R4 361: no clear difference, tuning did not beat the grid. SIM ONLY | same | same |
 | R5 | `top_down` (no yaw needed) one shared setting, 30 evaluations: CMA-ES / Bayesian / random | grasp_bench v2 | same | CMA-ES 166 = 0.099 (0.085-0.114), Bayesian 228 = 0.136 (0.120-0.153), random 207 = 0.123 (0.108-0.140), R4 207: no clear difference (CMA-ES is clearly lower only against Bayesian). SIM ONLY | arm mount, calibrated joint and gripper mapping, jaw friction | same |
+| R6 | `feedback_retry_search` / `feedback_retry_same` / `feedback_retry_search5`: `yaw_aligned` (ORACLE yaw) that decides from gripper position and load only; empty close or empty lift -> open, move to the next point (estimate, then a 1 cm and a 2 cm ring) or the same point, up to 3 (5) tries | grasp_bench v2, common set | 150 reachable cases, 5 mm per trial (and 0 mm), run once; one judge, 2 s after the last lift | 5 mm: no retry 60 of 150 (0.40 = 0.33-0.48), same point 64 (0.43 = 0.35-0.51), ring 3 tries 66 (0.44 = 0.36-0.52), ring 5 tries 67 (0.45 = 0.37-0.53); 0 mm: 65, 70, 72, 73. All intervals overlap: NO CLEAR DIFFERENCE. Retries cost about 7 s of 12 s per trial (1.9 tries). SIM ONLY | gripper position and LOAD from the STS3215 bus (load is new to dev), closed-on-air reading calibrated per robot, a load threshold measured with and without an item | `PYTHONPATH=research python3 -m grasp_bench.r6 run --modes none,retry_same,retry_search,retry_search5 --cases research/cases/common_150_reachable.json --err-mm 5 --out /tmp/x.csv` (80 s) |
+
+## R6: feedback without vision (grasp_bench v2 + `feedback.py`, SIM ONLY, common set run once, run 1 of 1)
+
+Result in two sentences: reading only the gripper's position and load, the arm tells a miss from a hold correctly most of the
+time (63 of the 81 failed first tries at 5 mm were seen as an empty gripper after the lift, and an "empty" verdict was never
+wrong at the close), but retrying on that signal adds only 4 to 7 successes of 150 (60 -> 64-67 at 5 mm, 65 -> 70-73 at 0 mm), which is
+inside the intervals, so there is no clear gain from feedback retries. The reason is in the failures: can_upright and flat_wrapper are 0
+of 21 whatever the policy does (no pinch window from above), so every retry on them only costs time, and the 18 "holding" failures
+(the jaws squeeze something that still does not come up, or slips later) give no signal at all.
+
+* **What the arm may know.** Only `sim.read()[5]` (gripper value 0-100) and `GraspSim.gripper_load()` (new: the gripper actuator's torque
+  as a fraction of its limit, what an STS3215 reports as load). The object's pose is never read for a decision; the benchmark's truth
+  (distance and rise of the object) is written to the checks CSV only.
+* **Detector (`feedback.classify_grip`).** `empty` when the gripper value is at or below 4 (jaws shut on air), `holding` when the load is
+  at least 0.30, else `unsure`. In this sim the signals do not overlap: the load is 0.0-0.04 shut on air and 1.0 on any object, and the
+  value is 0-4 on air and 15-86 on an object. So the thresholds could not be tuned on the TUNE seeds (any value in the gap gives the same
+  verdicts); they were fixed before the TEST run and not changed after it. A development probe of 30 cases of the common set was looked at
+  before the TUNE check, in detect-only mode; it did not change a setting. TUNE check: 280 episodes (7 objects x 0-3 cm x 10 TUNE seeds).
+  **A real servo will not be this clean** (load is noisy, a thin item reads close to the closed end, a spring-back reads as load), so the
+  thresholds are a real-robot item (TODO: Bryan, measure the gripper value and load closing on nothing, on a can and on a wrapper).
+* **Detector against truth (TEST common set, 5 mm, no retries, `none` mode, final success as the label).** After the close: `empty` 38 and
+  all 38 failed; `holding` 103, of which 60 succeeded and 43 failed. After the lift: `empty` 63 (all failed), `holding` 78 (60 succeeded,
+  18 failed). So `empty` is a safe signal to act on (no good grasp was ever thrown away at that point); `holding` is only 77 percent
+  right, and 18 failures are invisible to the servo.
+* **Policies (all start from the tuned `yaw_aligned`, same grasp, same 150 cases, same error draws; only the decisions differ).**
+  `none` (identical to scripted: 60 of 150, checked against the M3 row), `retry_same` (retry at the same estimate, up to 3 tries),
+  `retry_search` (estimate, then 1 cm ring points forward, back, left, right, then 2 cm; up to 3 tries), `retry_search5` (up to 5). A retry
+  happens after an empty close (jaws open, back to the pre pose, next point) or an empty lift (open, next point). It
+  waits `DWELL_S` 1 s after the lift for a slow slip, and that wait counts inside the 2 s judge hold so all modes are scored the same time
+  after their last lift. A trial with no IK at the estimate is not attempted and counted as a failure, as everywhere.
+* **Numbers** (success = lifted 10 cm and held 2 s; mean tries and mean simulated seconds over attempted trials):
+
+| mode | 5 mm: success (Wilson) | tries | s per trial | 0 mm: success | tries | s per trial |
+|---|---|---|---|---|---|---|
+| none | 60 of 150 (0.33-0.48) | 1.00 | 12.3 | 65 | 1.00 | 12.3 |
+| retry_same (3) | 64 (0.35-0.51) | 1.91 | 19.5 | 70 | 1.85 | 19.1 |
+| retry_search (3) | 66 (0.36-0.52) | 1.89 | 19.5 | 72 | 1.84 | 19.2 |
+| retry_search5 (5) | 67 (0.37-0.53) | 2.73 | 25.4 | 73 | 2.59 | 24.3 |
+
+* **What each retry adds and costs (5 mm, from the `tries` column).** Of the successes of `retry_search5`, 60 came on try 1, 4 on try 2, 2 on
+  try 3, 1 on try 4 and 0 on try 5. So the second try adds about 4 of 150 for about 8 s on every trial that gets there (an extra try costs 7-8 s of simulated time); the later ones add 1-2 in all. About 57 of 150 trials used all 5 tries and failed: they are the objects with no chance
+  (can_upright, flat_wrapper), where retries are wasted time. No policy lost a trial that `none` won (0 lost at both error levels). Gains
+  by object (5 mm, `retry_search5` against `none`): can_crushed 7 -> 12, paper_cup 13 -> 15, the others unchanged.
+* **Same point or search pattern.** 66-67 against 64 at 5 mm and 72-73 against 70 at 0 mm: the ring is 2 to 3 trials ahead of repeating the
+  same point, not clear. A repeat at the same point gives the same result unless the object moved (physics is deterministic here), which is
+  why the ring helps a little: at 0 mm the ring still found 2 more than repeating.
+* **Dwell.** `retry_search` with no 1 s wait: 66 of 150, the same as with the wait: no clear effect of the wait.
+* **Decisions, agent's:** thresholds as above; retries only on `empty` (not on `unsure`); a slip is detected as `empty` after the lift (a
+  slipped item takes the jaws to the closed end); the search pattern is a fixed list, not adaptive; no new vision (the camera cannot see the
+  zone); the gripper keeps its commanded squeeze through every move (as the TODO 56 fix); retries happen on one simulation, so an item
+  pushed by the first try stays moved, as on the robot.
+* **NOT done:** contact detection while descending (touching the floor or the item from a rise in shoulder or wrist load; MuJoCo has no
+  load for the other joints here), regrasp after a slip with a higher squeeze (the gripper is torque limited to 50 percent), a policy that
+  stops retrying on objects that cannot work (needs the detector's class; that is R7), noise on the load and position readings (the
+  real servo's noise is not known), more than one error level above 5 mm.
+* **Files:** `research/grasp_bench/feedback.py`, `r6.py`, tests `research/tests/test_feedback.py`, results `research/results/r6_test_5mm.csv`
+  (600 rows), `r6_test_0mm.csv`, `r6_test_5mm_nodwell.csv`, and `r6_test_5mm_checks.csv` (every check with verdict and truth).
+* **What it needs on the robot:** gripper position (dev reads it) and gripper load (add to the bus read), a calibration of the closed-on-air
+  value, 10-20 s more per trial in the worst case. Biggest sim-to-real risk: the load threshold and a jaw that cannot reach the closed end
+  because of the cable or the wrapper.
 
 ## R5: optimized grasp parameters (grasp_bench v2, SIM ONLY, TUNE seeds for tuning, TEST seeds run once)
 

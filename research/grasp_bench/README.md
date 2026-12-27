@@ -143,6 +143,15 @@ contact (arm-arm, arm-shelf or arm-mast above 5 N; bag, floor and item contacts 
   with miss reason `unstable`.
 * `sim.GraspSim` got an optional `extra` argument (default None); v2 episodes are unchanged.
 
+## Servo feedback and retries (R6)
+
+    PYTHONPATH=research python3 -m grasp_bench.r6 run --modes none,retry_same,retry_search,retry_search5 \
+        --cases research/cases/common_150_reachable.json --err-mm 5 --out /tmp/r6.csv --checks /tmp/r6_checks.csv
+    PYTHONPATH=research python3 -m grasp_bench.r6 run --modes detect --cases tune --out /tmp/t.csv   # TUNE seeds
+
+`feedback.py`: the best scripted grasp (`yaw_aligned`, oracle yaw) with decisions from the gripper value and
+`GraspSim.gripper_load()` only; `r6.py` runs modes on a case file or on `tune`. Details and numbers: RESULTS.md, R6.
+
 ## Shared-format records (M1)
 
 `run --jsonl FILE` also writes one `curiosity.grasp_trial/1` line per episode
