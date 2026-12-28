@@ -109,3 +109,14 @@ prints the tables.
 bool (N,)`, True inside an obstacle or outside a walled arena (exact geometry,
 no litter, aligned at the start pose, so only odometry drift misplaces it).
 Only `glob:...,map=prior` uses it; every other method ignores it.
+
+
+## R19 addition: pick pose log
+
+`Episode.metrics()` has a new column `pick_errors`: `x:y;x:y;...`, the TRUE
+position in base_link of the remaining item nearest to (0.48, 0) at the end
+of every pick (the robot has stood still for the whole pick); `nan:nan` when
+no item is within 1 m (a pick on a false detection). It is logging only: no
+random numbers, no change to what methods see or to any other column, so no
+version bump and no earlier row changes. Methods `appr:...` (R19) are in
+`method_approach.py`.

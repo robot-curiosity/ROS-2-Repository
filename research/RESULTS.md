@@ -46,6 +46,119 @@
 | R16 | order of pickup: a memory of every reported item in the odometry frame and a policy for which one to go for next (`order:nearest`, `order:tour` 2-opt, `order:orient` orienteering with the time left, `order:row` finish the row then collect; shared setting `ms=2` chosen on TUNE; dev approach, blind drive, avoidance and safety unchanged) | nav_bench v2 | 120 episodes per policy (4 layouts x 3 litter sets x 10 TEST seeds), 1631 items | items/min: `tour` 0.76 (0.67-0.84), `nearest` 0.75 (0.67-0.83), `orient` 0.74 (0.66-0.82), `row` 0.56 (0.48-0.64); dev baseline 0.61 (0.54-0.68). Paired against dev (same world and seed): `tour` +0.15 (+0.08 to +0.21), `nearest` +0.14, `orient` +0.13, `row` -0.05 (-0.12 to +0.02). SIM ONLY | odometry only plus the detector's reports; no new hardware | `bash research/r16_sweep.sh tune`, then `bash research/r16_sweep.sh test <policy>` for each policy, then `python3 research/r16_report.py` |
 | R17 | local avoidance with 8 slow sonars: a sonar point map (optional 2 s memory) and a planner that turns dev's WANTED twist into the twist to drive, in SEARCH and APPROACH only: `potfield`, `vfh` (simplified VFH+), `dwa`, `pursuit` (brake and turn away), `mppi`, and a stop-only `filter` control; dev's other rules and safety stage unchanged | nav_bench v2 | 120 episodes per method (4 layouts x 3 litter sets x 10 TEST seeds), 1631 items; 60 episodes per method with a 2.1 times slower sonar cycle | items/min: `potfield` 0.85 (0.77-0.93), `vfh` 0.84 (0.76-0.93), `dwa` 0.71 (0.64-0.78), `pursuit` 0.63 (0.55-0.70), `mppi` 0.61 (0.54-0.68), `filter` 0.66 (0.59-0.73); dev 0.61 (0.54-0.68). Paired against dev: `potfield` +0.24 (+0.17 to +0.31), `vfh` +0.23 (+0.16 to +0.31), `dwa` +0.10 (+0.03 to +0.17), the others no clear difference. Collisions per episode: dev 17.7, `potfield` 1.6, `vfh` 3.1, `dwa` 5.7, `mppi` 5.8, `pursuit` 8.5, `filter` 9.8. SIM ONLY | the same 8 sonars and odometry; numpy only; 0.2-1.4 ms per call for 40 points in this container (Pi 5 not measured, R24) | `python3 research/r17_pick.py tune`, `mem`, `test`, `stress`, then `python3 research/r17_report.py` |
 | R18 (run 2 of 3, finished) | global planning for the SEARCH legs: an evidence grid in the odometry frame (`map=sonar`, built from the 8 sonars only, or `map=prior`, a drawn map of walls and obstacles), A*, Theta*, RRT*, D* Lite and hybrid A* path to the current search waypoint when the straight line is blocked, then R17's potential-field layer; dev's state machine and safety stage unchanged | nav_bench v2 | 120 episodes per method (4 layouts x 3 litter sets x 10 TEST seeds), 1631 items | items/min: A* 0.88 (0.80-0.95), Theta* 0.88 (0.81-0.96), RRT* 0.88 (0.80-0.96), A* with a drawn map 0.88 (0.80-0.96), with a 0.2 m and 10 degree start-pose error in the map 0.88 (0.80-0.96), D* Lite 0.88 (0.80-0.96), hybrid A* 0.86 (0.78-0.94); R17 `potfield` alone 0.85 (0.77-0.93); dev 0.61 (0.54-0.68). Paired against `potfield`: +0.01 to +0.04, every interval includes 0. No clear difference. SIM ONLY | the 8 sonars and odometry; numpy and heapq only; one plan 16 ms (A*), 170 ms (Theta*), 20 ms (RRT*), 190 ms (D* Lite, first plan; 57 ms to repair after a move and a change), 150 ms (hybrid A*) on a 140 x 140 grid in this container (Pi 5 not measured, R24); a drawn map needs the start pose set by hand | `bash research/r18_sweep.sh tune`, `bash research/r18_sweep.sh test`, `python3 research/r18_report.py` |
+| R19 | final approach into the pick zone, replacing dev's steering in APPROACH and BLIND (`turn`, `polar`, `pursuit`, `pid`), dev's stop rule tightened (`tolx=0.01,ltol=0.015`), a stop-and-relook with and without an item gate, an earlier or from-first-sighting blind stretch, `lat=1` (dev's `seen_pose`) | nav_bench v2 + pick-pose log | 120 episodes per row (4 layouts x 3 litter sets x 10 TEST seeds), 1631 items, 14 rows | dev 0.61 (0.53-0.68), dev + `seen_pose` 0.62 (0.55-0.69), tight stop 0.60 (0.52-0.67) with picks within 2 cm of the aim point 0.26 (0.23-0.29) against 0.06 (0.04-0.08); `turn` 0.54, `polar` 0.54, `pursuit` 0.50 (all clearly lower), `pid` 0.61, gated relook 0.63 (no clear difference), ungated relook 0.30, blind from first sight 0.37. SIM ONLY | detector `frame_age_s` for `lat=1`; real drive stopping repeatability for the tight stop | `python3 research/r19_pick.py tune`, `gate`, `test`, then `python3 research/r19_report.py` |
+
+## R19: final approach into the pick zone (nav_bench v2, SIM ONLY, TUNE seeds for one setting per law and the relook gate, TEST seeds run once, run 1 of 1)
+
+Result in two sentences: tightening dev's own stop rule (`blind_tolerance` 0.03 to 0.01 m, `blind_lateral_tolerance` 0.05 to 0.015 m) is the only change that clearly improves where the item ends up, with no clear change in items per minute: picks that finish within 2 cm of the stand-off point go from 0.06 (0.04-0.08) to 0.26 (0.23-0.29), within 3 cm from 0.32 to 0.58, the median radial error from 3.5 to 2.7 cm, and false picks fall by 0.84 per episode (-1.34 to -0.35), while items per minute stay at 0.60 against 0.62 for dev with `seen_pose` (paired -0.03, -0.08 to +0.02); replacing dev's steering with turn-then-drive, a polar controller or pure pursuit lowers items per minute clearly (paired -0.08, -0.08, -0.12 against dev with `seen_pose`, intervals -0.13 to -0.03, -0.14 to -0.03, -0.17 to -0.07) and only turn-then-drive also puts more picks within 3 cm (0.57, 0.53-0.60). A PID on the image error (paired -0.02, -0.06 to +0.03) and a stop-and-relook that keeps only detections of the same item (+0.01, -0.03 to +0.06) make no clear difference; the first relook (no gate) halved items per minute (0.30), and driving blind from the first sighting is clearly worse (0.37, 8.8 false picks per episode).
+
+What was run (`research/nav_bench/approach.py`, `method_approach.py`; `python3 -m nav_bench.run --method appr:polar,ka=3,lat=1`, rows and settings in `research/r19_pick.py`, tables by `research/r19_report.py`). Dev's `BehaviorMachine`, `SafetyStage`, search, sonar avoidance rules, the blind-stretch trigger and give-up limits, pick and recover are the pinned dev snapshot. What `ApproachMethod` changes, per row:
+1. `law`: the twist in APPROACH and BLIND (`dev` = dev's own; `turn` = stop, turn until the item is within `tol` rad of straight ahead, then drive straight, turn again above 0.25 rad; `polar` = Aicardi controller to the stand-off pose, rho and alpha from the stand-off point, beta from the approach direction fixed at the first sighting, `k_rho` 0.8, `k_beta` -0.4, `ka` set; `pursuit` = pure pursuit along the line that ends at the stand-off point, look-ahead `ld`, turn in place if the look-ahead point is behind or beyond 1 rad; `pid` = PID on the detector's normalized horizontal error in APPROACH only, `kp` 2, `ki` 0.2, `kd` set, BLIND stays dev's). Speeds are dev's (`approach_speed` 0.2, `blind_speed` 0.12), the twist is scaled by dev's front-sonar rule (dev's avoid turn is kept when that rule says stop) and dev's safety stage comes last. The item position comes from the detector's `base_x`, `base_y`; dev's arrival test (item within `blind_tolerance` of `blind_pick_x` 0.48 m and `blind_lateral_tolerance` sideways) decides when PICK starts for every row, and every law ends with dev's turn-in-place correction.
+2. `lat=1`: item position converted with the pose at the time of the picture (now minus 0.2 s, the sim's detector delay; the Pi 5 measured 0.257 s). Dev's real node does this with `seen_pose` (`behavior_node._on_target`), but `dev_baseline` in nav_bench never did, so `lat=0` is the baseline every earlier R-item used (`appr:dev,lat=0` reproduces `dev_baseline` episode for episode, tested) and `lat=1` is dev as deployed. All other rows use `lat=1`.
+3. `relook=3`: on entering BLIND stop, wait 0.5 s, take the median of 3 new detections (at most 2 s), drive from that estimate. `gate`: keep only detections within `gate` of the estimate held at the stop. `tolx`/`ltol`: dev's `blind_tolerance` and `blind_lateral_tolerance` ("tight stop" = 0.01 and 0.015). `trig`: `blind_trigger_floor_y` (dev 0.90, here 0.80 = blind stretch starts earlier, farther away). `full=1`: blind from the first sighting (trigger 0, limits raised to 4 m and 60 s). `bspeed`: `blind_speed` 0.2.
+4. The metric (new in the sim, logging only, no random numbers, nothing the methods see): the TRUE position of the remaining item nearest to (0.48, 0) in base_link when each pick finishes (the robot has stood still for the pick, so wheel coast is over); picks with no item within 1 m (a pick on a false detection) are counted as false picks and are not in the pick-error table. The sim's own accept test (item inside 0.35-0.56 m ahead and 0.10 m sideways, evaluated when the pick starts) is unchanged, so items per minute are not affected by the new log.
+Budget: each law has one setting with two values (same budget), chosen by the root-mean-square pick error over the first 2 TUNE seeds (24 episodes): `turn` tol 0.05, `polar` ka 3, `pursuit` ld 0.6, `pid` kd 0.3; the relook gate 0.10 or 0.25 m the same way (0.10). RMS is dominated by a few picks of the wrong item, so the TEST tables also give the median and the 90th percentile.
+
+How the run went, for honesty: the first `relook` row was run on TEST before I looked at why it halved items per minute. One episode (a TEST seed) showed the cause: the detector reports ONE of the items in view per picture, so the three pictures taken while stopped could show different items and their median was a wrong position (1.29 m ahead instead of 0.62 m). I added the gate (a fix of the method, not a tuned number; its size was chosen on TUNE) and ran the two gated rows once on TEST; the ungated rows stay in the table as they were run. Nothing else was changed after the TEST rows were seen.
+
+TUNE (first 2 TUNE seeds, 24 episodes per value, lat=1): RMS pick error in m, lower is better
+
+| law | setting | values tried: RMS error m | chosen |
+|---|---|---|---|
+| turn | tol | tol=0.05: 0.0733, tol=0.12: 0.1635 | tol=0.05 |
+| polar | ka | ka=1.5: 0.1496, ka=3.0: 0.1332 | ka=3 |
+| pursuit | ld | ld=0.3: 0.1463, ld=0.6: 0.1254 | ld=0.6 |
+| pid | kd | kd=0.3: 0.0573, kd=0.8: 0.1719 | kd=0.3 |
+| relook 3 | gate m | gate=0.1: 0.0879, gate=0.25: 0.0911 | gate=0.1 |
+
+TEST (10 TEST seeds, 120 episodes per row, run once; items/min with 95% over episodes):
+
+| row | method name | items/min | collected | picks per episode | false picks per episode |
+|---|---|---|---|---|---|
+| dev_baseline (lat=0) | `appr:dev,lat=0` | 0.61 (0.53-0.68) | 729/1631 | 10.1 | 3.9 |
+| dev + seen_pose | `appr:dev,lat=1` | 0.62 (0.55-0.69) | 747/1631 | 10.5 | 4.2 |
+| turn | `appr:turn,tol=0.05,lat=1` | 0.54 (0.48-0.61) | 650/1631 | 8.9 | 3.5 |
+| polar | `appr:polar,ka=3,lat=1` | 0.54 (0.48-0.60) | 648/1631 | 9.8 | 4.3 |
+| pursuit | `appr:pursuit,ld=0.6,lat=1` | 0.50 (0.44-0.56) | 601/1631 | 9.4 | 4.4 |
+| pid | `appr:pid,kd=0.3,lat=1` | 0.61 (0.53-0.68) | 726/1631 | 9.9 | 3.8 |
+| dev, tight stop | `appr:dev,lat=1,tolx=0.01,ltol=0.015` | 0.60 (0.52-0.67) | 714/1631 | 9.4 | 3.4 |
+| dev, relook 3 (first version, no gate) | `appr:dev,lat=1,relook=3` | 0.30 (0.26-0.35) | 365/1631 | 6.7 | 3.6 |
+| dev, relook 3, tight stop (first version, no gate) | `appr:dev,lat=1,relook=3,tolx=0.01,ltol=0.015` | 0.29 (0.25-0.33) | 353/1631 | 6.2 | 3.3 |
+| dev, blind from 0.80 | `appr:dev,lat=1,trig=0.8` | 0.68 (0.60-0.75) | 810/1631 | 10.8 | 4.0 |
+| dev, blind from first sight | `appr:dev,lat=1,full=1` | 0.37 (0.32-0.42) | 440/1631 | 12.5 | 8.8 |
+| dev, blind speed 0.2 | `appr:dev,lat=1,bspeed=0.2` | 0.63 (0.56-0.70) | 753/1631 | 10.9 | 4.6 |
+| dev, relook 3, gated | `appr:dev,lat=1,relook=3,gate=0.1` | 0.63 (0.56-0.71) | 761/1631 | 9.9 | 3.5 |
+| dev, relook 3, gated, tight stop | `appr:dev,lat=1,relook=3,gate=0.1,tolx=0.01,ltol=0.015` | 0.60 (0.52-0.67) | 714/1631 | 9.2 | 3.2 |
+
+Paired difference in items/min against dev_baseline (lat=0) (same world and seed):
+
+| row | items/min | false picks per episode |
+|---|---|---|
+| dev + seen_pose | +0.02 (-0.03 to +0.06) | +0.31 (-0.17 to +0.79) |
+| turn | -0.07 (-0.11 to -0.02) | -0.46 (-0.95 to +0.03) |
+| polar | -0.07 (-0.12 to -0.01) | +0.40 (-0.04 to +0.84) |
+| pursuit | -0.11 (-0.16 to -0.06) | +0.42 (-0.03 to +0.86) |
+| pid | -0.00 (-0.05 to +0.05) | -0.15 (-0.56 to +0.26) |
+| dev, tight stop | -0.01 (-0.07 to +0.04) | -0.53 (-0.96 to -0.11) |
+| dev, relook 3 (first version, no gate) | -0.30 (-0.36 to -0.24) | -0.29 (-0.74 to +0.15) |
+| dev, relook 3, tight stop (first version, no gate) | -0.31 (-0.38 to -0.25) | -0.68 (-1.17 to -0.20) |
+| dev, blind from 0.80 | +0.07 (+0.01 to +0.12) | +0.08 (-0.40 to +0.57) |
+| dev, blind from first sight | -0.24 (-0.30 to -0.18) | +4.87 (+4.15 to +5.59) |
+| dev, blind speed 0.2 | +0.02 (-0.03 to +0.07) | +0.66 (+0.11 to +1.21) |
+| dev, relook 3, gated | +0.03 (-0.02 to +0.07) | -0.41 (-0.89 to +0.07) |
+| dev, relook 3, gated, tight stop | -0.01 (-0.06 to +0.04) | -0.73 (-1.22 to -0.25) |
+
+Paired difference in items/min against dev + seen_pose (same world and seed):
+
+| row | items/min | false picks per episode |
+|---|---|---|
+| dev_baseline (lat=0) | -0.02 (-0.06 to +0.03) | -0.31 (-0.79 to +0.17) |
+| turn | -0.08 (-0.13 to -0.03) | -0.77 (-1.24 to -0.30) |
+| polar | -0.08 (-0.14 to -0.03) | +0.09 (-0.46 to +0.64) |
+| pursuit | -0.12 (-0.17 to -0.07) | +0.11 (-0.43 to +0.65) |
+| pid | -0.02 (-0.06 to +0.03) | -0.46 (-0.98 to +0.06) |
+| dev, tight stop | -0.03 (-0.08 to +0.02) | -0.84 (-1.34 to -0.35) |
+| dev, relook 3 (first version, no gate) | -0.32 (-0.38 to -0.26) | -0.60 (-1.07 to -0.13) |
+| dev, relook 3, tight stop (first version, no gate) | -0.33 (-0.39 to -0.27) | -0.99 (-1.56 to -0.43) |
+| dev, blind from 0.80 | +0.05 (+0.00 to +0.10) | -0.23 (-0.70 to +0.25) |
+| dev, blind from first sight | -0.26 (-0.32 to -0.20) | +4.56 (+3.81 to +5.30) |
+| dev, blind speed 0.2 | +0.00 (-0.04 to +0.05) | +0.35 (-0.13 to +0.83) |
+| dev, relook 3, gated | +0.01 (-0.03 to +0.06) | -0.72 (-1.22 to -0.21) |
+| dev, relook 3, gated, tight stop | -0.03 (-0.07 to +0.02) | -1.04 (-1.56 to -0.52) |
+
+PICK POSE ERROR: true item position in base_link when a pick finishes, against the stand-off point (0.48, 0), over picks with an item within 1 m (picks on a false detection are not in this table). ex = forward, ey = sideways (left +) mean in cm; radial error in cm; share within 1 / 2 / 3 cm; "R4 upper bound" = mean R4 `scripted_yaw_aligned` success at that radial error (held at the 3 cm value beyond 3 cm):
+
+| row | picks | mean ex | mean ey | RMS | median | 90th pct | <= 1 cm | <= 2 cm | <= 3 cm | outside sim pick window | R4 upper bound |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev_baseline (lat=0) | 792 | -1.9 | -3.4 | 13.6 | 3.7 | 8.8 | 0.03 (0.02-0.04) | 0.11 (0.09-0.13) | 0.34 (0.31-0.37) | 62 | 0.102 |
+| dev + seen_pose | 782 | +1.3 | -1.9 | 13.5 | 3.5 | 6.5 | 0.00 (0.00-0.01) | 0.06 (0.04-0.08) | 0.32 (0.29-0.36) | 34 | 0.092 |
+| turn | 691 | +1.5 | +0.5 | 15.6 | 2.9 | 6.4 | 0.01 (0.00-0.02) | 0.15 (0.12-0.18) | 0.57 (0.53-0.60) | 41 | 0.105 |
+| polar | 721 | +0.5 | -0.1 | 18.8 | 4.8 | 9.4 | 0.00 (0.00-0.01) | 0.02 (0.01-0.04) | 0.15 (0.12-0.18) | 62 | 0.086 |
+| pursuit | 651 | +0.9 | -0.2 | 18.3 | 4.2 | 8.1 | 0.00 (0.00-0.01) | 0.02 (0.01-0.03) | 0.12 (0.10-0.15) | 45 | 0.084 |
+| pid | 763 | +1.5 | -1.8 | 13.7 | 3.5 | 6.4 | 0.00 (0.00-0.01) | 0.06 (0.05-0.08) | 0.33 (0.30-0.37) | 37 | 0.092 |
+| dev, tight stop | 751 | +0.3 | -1.9 | 11.3 | 2.7 | 6.7 | 0.04 (0.03-0.06) | 0.26 (0.23-0.29) | 0.58 (0.55-0.62) | 36 | 0.119 |
+| dev, relook 3 (first version, no gate) | 418 | -2.6 | -3.3 | 22.5 | 3.7 | 23.8 | 0.00 (0.00-0.01) | 0.07 (0.05-0.10) | 0.29 (0.25-0.34) | 53 | 0.093 |
+| dev, relook 3, tight stop (first version, no gate) | 396 | -2.8 | -3.4 | 21.5 | 2.8 | 23.9 | 0.05 (0.03-0.07) | 0.27 (0.23-0.31) | 0.55 (0.50-0.60) | 44 | 0.122 |
+| dev, blind from 0.80 | 859 | +2.3 | -1.8 | 12.3 | 3.8 | 7.7 | 0.00 (0.00-0.01) | 0.05 (0.04-0.07) | 0.25 (0.22-0.28) | 48 | 0.090 |
+| dev, blind from first sight | 813 | +0.8 | -0.5 | 22.3 | 9.2 | 23.3 | 0.00 (0.00-0.01) | 0.01 (0.01-0.02) | 0.06 (0.05-0.08) | 358 | 0.083 |
+| dev, blind speed 0.2 | 802 | +1.0 | -2.7 | 16.5 | 3.5 | 7.2 | 0.00 (0.00-0.01) | 0.06 (0.04-0.08) | 0.34 (0.30-0.37) | 48 | 0.092 |
+| dev, relook 3, gated | 797 | +0.6 | -2.2 | 15.1 | 3.4 | 6.6 | 0.00 (0.00-0.00) | 0.06 (0.05-0.08) | 0.35 (0.32-0.39) | 35 | 0.093 |
+| dev, relook 3, gated, tight stop | 744 | +0.4 | -2.1 | 12.2 | 2.7 | 5.5 | 0.06 (0.05-0.08) | 0.31 (0.27-0.34) | 0.59 (0.56-0.63) | 30 | 0.128 |
+
+
+What this says (SIM ONLY):
+* Where the item ends up is limited by dev's stop rule, not by the steering law. Dev starts the pick as soon as the item is within 3 cm forward and 5 cm sideways of the aim point, so the 90th percentile error is 6-9 cm and only 6-11 percent of picks finish within 2 cm. A tight stop costs nothing in items per minute (the robot only creeps the last centimetres) and moves 26-31 percent of picks within 2 cm. Even then only 4-6 percent are within 1 cm and the median stays at 2.7 cm: what is left is the detector's position noise (pixel noise of 1 percent of the image at 0.7-2.7 m) and odometry, which no steering law removes.
+* The grasp side matters more than this part: R4's best scripted grasp (`yaw_aligned`, ORACLE yaw) succeeds 0.38 at 0 cm error and 0.08 at 3 cm, so the "R4 upper bound" column moves only from 0.09 to 0.12-0.13 for the tight stop. Approach precision is a second-order gain until the grasp itself is better.
+* Dev with `seen_pose` (`lat=1`) halves the sideways bias (-3.4 to -1.9 cm, forward -1.9 to +1.3 cm) and makes no clear difference in items per minute (+0.02, -0.03 to +0.06 against the old baseline).
+* Turn-then-drive gives the most picks within 3 cm among the laws (0.57) and has no sideways bias (+0.5 cm), but loses 0.08 items per minute (probably the time of the in-place turns; not tested). Polar and pursuit have the largest errors (within 3 cm 0.15 and 0.12); a likely reason is that they fix the approach direction at the first sighting (1-2.7 m away, where the position noise is largest) while dev keeps re-aiming (not tested).
+* Blind from 0.80 (an earlier hand-over) gives +0.05 (0.00 to +0.10) items per minute against dev with `seen_pose`: the interval touches 0, so it is not a clear difference; its pick error is a little larger (within 3 cm 0.25). Blind from the first sighting loses the target in turns and drives to nothing: 358 of 813 picks end outside the sim's pick window.
+* Not tested because the camera cannot see the pick zone (README): any visual servoing in the last 0.69 m. That needs a camera change (R3).
+
+What the real robot needs and the biggest sim-to-real risk: the tight stop needs nothing new (two values in `robot.yaml`) but it only helps if the real drive and odometry can stop within about 1 cm; the sim's wheel lag (0.25 s), skid-steer turn ratio (0.85) and odometry noise are assumptions, so the 1 cm target may be below the real robot's stopping repeatability, and the real stand-off point depends on the arm calibration (`blind_pick_x`, TODO Bryan). `lat=1` needs the detector to report `frame_age_s` (dev's node already uses it). The relook needs only the camera. Pi 5 compute: every law is a few arithmetic operations per 10 Hz tick.
+
+Proposed change for `dev`, for Bryan to approve (nothing was changed on `dev`; features are frozen until Bryan says otherwise): `blind_tolerance: 0.01` and `blind_lateral_tolerance: 0.015` in `config/robot.yaml`, after a hardware test that the robot reaches them without hunting (stop-and-go in the last centimetres). Keep dev's steering; none of the laws beats it on items per minute.
+
+NOT done: both tolerances were changed together (which of the two matters is not separated); one setting with two values per law; the approach with obstacles near the item and sonar avoidance in APPROACH (R17's layer was not combined, that is R22); a stop-and-relook before the blind trigger (only at its start); a larger tuning budget; the effect of detector noise and latency values other than the sim's (R23); real measurements of the stopping repeatability.
 
 ## R14: coverage patterns (nav_bench v2, SIM ONLY, TUNE seeds for spacing, TEST seeds run once, run 1 of 1)
 
