@@ -37,11 +37,15 @@ LOCAL_MEM = 2.0               # R17's chosen sonar memory (s)
 
 
 def parse(name):
-    """'glob:thetastar,map=prior,inflate=0.4' -> (planner, options)."""
+    """'glob:thetastar,map=prior,inflate=0.4' -> (planner, options).
+
+    Options: map (sonar|prior), inflate (m), rmin (m, hybrid), perr (m) and
+    pyaw (degrees): the drawn map is placed with that start-pose error."""
     body = name.split(':', 1)[1] if ':' in name else 'astar'
     parts = [p for p in body.split(',') if p]
     planner = parts[0] if parts and '=' not in parts[0] else 'astar'
-    if planner not in ('astar', 'thetastar', 'rrtstar'):
+    if planner not in ('astar', 'thetastar', 'rrtstar', 'dstarlite',
+                       'hybrid'):
         raise ValueError('unknown planner %r in %r' % (planner, name))
     opts = {}
     for part in parts:
@@ -55,7 +59,8 @@ class GlobalMethod(LocalMethod):
     """Search legs follow a grid path when the straight line is blocked."""
 
     def __init__(self, planner='astar', name=None, map='sonar',
-                 inflate=0.33, **local_options):
+                 inflate=0.33, rmin=0.5, perr=0.0, pyaw=0.0,
+                 **local_options):
         """``map`` 'sonar' or 'prior'; ``inflate`` m: robot radius used for
         planning (the body is 0.25 x 0.28 half sizes, so 0.33 is between
         the half-width and the circumscribed radius 0.375)."""
@@ -68,6 +73,9 @@ class GlobalMethod(LocalMethod):
         self.kind = planner
         self.map_kind = map
         self.inflate = float(inflate)
+        self.rmin = float(rmin)
+        self.perr = float(perr)
+        self.pyaw = math.radians(float(pyaw))
 
     def reset(self, info, rng):
         """New grid (filled from the drawn map if asked), no path."""
@@ -76,7 +84,7 @@ class GlobalMethod(LocalMethod):
         if self.map_kind == 'prior':
             if info.prior_map is None:
                 raise RuntimeError('map=prior needs info.prior_map')
-            self.grid.fill_from(info.prior_map)
+            self.grid.fill_from(self._placed_map(info.prior_map, rng))
         self.prng = np.random.default_rng(int(rng.integers(1 << 31)))
         self.last_stamp = {}
         self.blocked = None
@@ -84,8 +92,33 @@ class GlobalMethod(LocalMethod):
         self.path = None
         self.path_goal = None
         self.path_t = -1e9
-        self.stats.update({'plans': 0, 'plan_s': 0.0, 'no_path': 0,
+        self.dstar = gp.DStarLite()
+        self.stats.update({'plans': 0, 'expanded': 0, 'plan_s': 0.0, 'no_path': 0,
                            'path_ticks': 0})
+
+    def _placed_map(self, drawn, rng):
+        """The drawn map as the robot believes it sits in the odometry frame.
+
+        With ``perr`` or ``pyaw`` set, the start pose in the map is wrong:
+        the map is shifted by ``perr`` m in a random direction and rotated
+        by +-``pyaw`` degrees about the start (random sign), drawn once per
+        episode from a stream of its own (the planner's other random numbers
+        are not changed).
+        """
+        if not self.perr and not self.pyaw:
+            return drawn
+        r = np.random.default_rng([int(rng.integers(1 << 31)), 18])
+        ang = r.random() * 2.0 * math.pi
+        dx, dy = self.perr * math.cos(ang), self.perr * math.sin(ang)
+        dth = self.pyaw * (1.0 if r.random() < 0.5 else -1.0)
+        c, s = math.cos(dth), math.sin(dth)
+        self.stats['map_error'] = (dx, dy, dth)
+
+        def occupied(pts):
+            q = np.stack([c * pts[:, 0] - s * pts[:, 1] + dx,
+                          s * pts[:, 0] + c * pts[:, 1] + dy], 1)
+            return drawn(q)
+        return occupied
 
     # -- grid ---------------------------------------------------------------
 
@@ -136,8 +169,12 @@ class GlobalMethod(LocalMethod):
             return vg, wg
         if self._need_plan(goal, now, blocked):
             t0 = time.perf_counter()
+            before = self.dstar.total_expanded
             raw = gp.plan(self.kind, self.grid, self._blocked(now), (x, y),
-                          goal, rng=self.prng)
+                          goal, rng=self.prng, yaw=yaw, state=self.dstar,
+                          **({'rmin': self.rmin}
+                             if self.kind == 'hybrid' else {}))
+            self.stats['expanded'] += self.dstar.total_expanded - before
             self.stats['plans'] += 1
             self.stats['plan_s'] += time.perf_counter() - t0
             self.path_goal, self.path_t = goal, now

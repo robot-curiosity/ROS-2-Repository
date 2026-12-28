@@ -20,6 +20,12 @@ if [ "$1" = tune ] || [ -z "$1" ]; then
   done
   run "glob:astar,map=prior,inflate=0.30" tune tune --n-seeds 1
   run "glob:astar,map=prior,inflate=0.40" tune tune --n-seeds 1
+  # run 2: D* Lite, hybrid A*, a drawn map with a start-pose error
+  for r in 0.30 0.40; do
+    run "glob:dstarlite,inflate=$r" tune tune --n-seeds 1
+    run "glob:hybrid,inflate=$r" tune tune --n-seeds 1
+    run "glob:astar,map=prior,perr=0.2,pyaw=10,inflate=$r" tune tune --n-seeds 1
+  done
 fi
 if [ "$1" = test ]; then
   python3 research/r18_report.py chosen > $OUT/chosen.txt

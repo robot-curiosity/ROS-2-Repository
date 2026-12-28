@@ -7,11 +7,15 @@ list of (x, y) points, or None:
 
 * ``astar``     8-connected A* on the cells (octile heuristic);
 * ``thetastar`` Theta*: A* with line-of-sight parent shortcuts (any angle);
-* ``rrtstar``   RRT* with a fixed number of samples (seeded rng).
+* ``rrtstar``   RRT* with a fixed number of samples (seeded rng);
+* ``dstarlite`` D* Lite (Koenig and Likhachev 2002) on the same 8-connected
+  graph as A*: a backward search from the goal that is repaired, not redone,
+  when cells change (run 2);
+* ``hybrid``    hybrid A*: (x, y, heading) states, forward arcs with a
+  minimum turning radius, a holonomic-with-obstacles heuristic (run 2).
 
 Unknown cells count as free (the only choice with no map: plan through what
-has not been seen and replan when an echo says otherwise). D* Lite and hybrid
-A* are not here, see RESULTS.md.
+has not been seen and replan when an echo says otherwise).
 """
 import heapq
 import math
@@ -204,11 +208,14 @@ def _search(blocked, start, goal, any_angle):
     return None
 
 
-def plan(kind, grid, blocked, start_xy, goal_xy, rng=None, **kw):
+def plan(kind, grid, blocked, start_xy, goal_xy, rng=None, yaw=0.0,
+         state=None, **kw):
     """Plan a path of (x, y) points from start to goal, or None.
 
-    ``kind`` is 'astar', 'thetastar' or 'rrtstar'. The goal is moved to the
-    nearest free cell (within 1 m); the start cell is always allowed.
+    ``kind`` is 'astar', 'thetastar', 'rrtstar', 'dstarlite' (needs a
+    ``DStarLite`` as ``state``, kept between calls) or 'hybrid' (uses
+    ``yaw``). The goal is moved to the nearest free cell (within 1 m); the
+    start cell is always allowed.
     """
     blocked = free_start(blocked, grid, *start_xy)
     s = grid.to_cell(*start_xy)
@@ -217,12 +224,293 @@ def plan(kind, grid, blocked, start_xy, goal_xy, rng=None, **kw):
         return None
     if kind == 'rrtstar':
         return rrt_star(grid, blocked, start_xy, grid.to_xy(*gl), rng, **kw)
+    if kind == 'hybrid':
+        return hybrid_astar(grid, blocked, start_xy, yaw, grid.to_xy(*gl),
+                            **kw)
+    if kind == 'dstarlite':
+        cells = state.plan(blocked, s, gl)
+        return None if cells is None else [grid.to_xy(*c) for c in cells]
     cells = _search(blocked, s, gl, kind == 'thetastar')
     if cells is None:
         return None
     # Cell centres only: the planner's line-of-sight tests are between
     # centres, so the path is exactly what was checked.
     return [grid.to_xy(*c) for c in cells]
+
+
+def _edge(blocked, u, v):
+    """Cost of the 8-connected step u -> v (inf if blocked or corner cut)."""
+    nx, ny = blocked.shape
+    if not (0 <= v[0] < nx and 0 <= v[1] < ny) or blocked[v] or blocked[u]:
+        return math.inf
+    di, dj = v[0] - u[0], v[1] - u[1]
+    if di and dj:
+        if blocked[u[0] + di, u[1]] or blocked[u[0], u[1] + dj]:
+            return math.inf
+        return SQRT2
+    return 1.0
+
+
+class DStarLite:
+    """D* Lite on the 8-connected grid (cost in cells, like ``_search``).
+
+    The search runs from the goal back to the robot, so when the robot moves
+    or cells change only the affected vertices are repaired. A new goal, a
+    big change (more than ``REINIT`` cells) or a search past ``MAX_EXPAND``
+    expansions starts again. ``repair_expanded`` counts the vertex expansions
+    that repaired the search for the new start and cells in the last ``plan``
+    call, ``total_expanded`` all expansions (including the virtual walk that
+    reads the path out).
+    """
+
+    REINIT = 1500
+
+    def __init__(self):
+        """Empty: the first ``plan`` call builds the search."""
+        self.goal = None
+        self.expanded = 0
+        self.repair_expanded = 0
+        self.total_expanded = 0
+        self.reinits = 0
+
+    def _start_over(self, blocked, start, goal):
+        self.blocked = blocked.copy()
+        self.goal, self.s, self.last, self.km = goal, start, start, 0.0
+        self.g, self.rhs = {}, {goal: 0.0}
+        self.heap, self.queued, self.count = [], {}, 0
+        self._queue(goal)
+        self.reinits += 1
+
+    def _key(self, u):
+        m = min(self.g.get(u, math.inf), self.rhs.get(u, math.inf))
+        return (m + _octile(self.s, u) + self.km, m)
+
+    def _queue(self, u):
+        key = self._key(u)
+        self.queued[u] = key
+        self.count += 1
+        heapq.heappush(self.heap, (key, self.count, u))
+
+    def _update(self, u):
+        nx, ny = self.blocked.shape
+        if not (0 <= u[0] < nx and 0 <= u[1] < ny):
+            return
+        if u != self.goal:
+            best = math.inf
+            for di, dj, _ in _NEIGH:
+                v = (u[0] + di, u[1] + dj)
+                c = _edge(self.blocked, u, v)
+                if c < math.inf:
+                    best = min(best, c + self.g.get(v, math.inf))
+            self.rhs[u] = best
+        if self.g.get(u, math.inf) != self.rhs.get(u, math.inf):
+            self._queue(u)
+        else:
+            self.queued.pop(u, None)
+
+    def _top(self):
+        while self.heap:
+            key, _, u = self.heap[0]
+            if self.queued.get(u) == key:
+                return key
+            heapq.heappop(self.heap)
+        return (math.inf, math.inf)
+
+    def _compute(self):
+        self.expanded = 0
+        while True:
+            top = self._top()
+            gs = self.g.get(self.s, math.inf)
+            rs = self.rhs.get(self.s, math.inf)
+            if not (top < self._key(self.s) or rs != gs):
+                return True
+            if self.expanded >= MAX_EXPAND:
+                return False
+            key, _, u = heapq.heappop(self.heap)
+            self.queued.pop(u, None)
+            new = self._key(u)
+            if key < new:
+                self._queue(u)
+                continue
+            self.expanded += 1
+            if self.g.get(u, math.inf) > self.rhs.get(u, math.inf):
+                self.g[u] = self.rhs[u]
+            else:
+                self.g[u] = math.inf
+                self._update(u)
+            for di, dj, _ in _NEIGH:
+                self._update((u[0] + di, u[1] + dj))
+
+    def plan(self, blocked, start, goal):
+        """Cell path start -> goal on ``blocked``, or None."""
+        nx, ny = blocked.shape
+        changed = None
+        if self.goal == goal:
+            changed = np.argwhere(blocked != self.blocked)
+        if changed is None or len(changed) > self.REINIT:
+            self._start_over(blocked, start, goal)
+        else:
+            self.km += _octile(self.last, start)
+            self.last = self.s = start
+            self.blocked = blocked.copy()
+            seen = set()
+            for ci, cj in changed:
+                for di in range(-2, 3):
+                    for dj in range(-2, 3):
+                        u = (int(ci) + di, int(cj) + dj)
+                        if 0 <= u[0] < nx and 0 <= u[1] < ny and u not in seen:
+                            seen.add(u)
+                            self._update(u)
+        ok = self._compute()
+        self.repair_expanded = self.expanded
+        self.total_expanded += self.expanded
+        if not ok or self.g.get(start, math.inf) == math.inf:
+            self.goal = None              # partial or unreachable: rebuild
+            return None
+        # Only the first step of the greedy descent is guaranteed by D*
+        # Lite, so the robot is walked to the goal virtually: after each
+        # step the search is repaired for the new position (as the real
+        # algorithm does), which is cheap when nothing changed.
+        path, cur = [start], start
+        while cur != goal and len(path) < nx * ny:
+            best, nxt = math.inf, None
+            for di, dj, _ in _NEIGH:
+                v = (cur[0] + di, cur[1] + dj)
+                c = _edge(blocked, cur, v)
+                if c < math.inf and c + self.g.get(v, math.inf) < best:
+                    best, nxt = c + self.g.get(v, math.inf), v
+            if nxt is None:
+                self.goal = None
+                return None
+            path.append(nxt)
+            cur = nxt
+            self.km += _octile(self.last, cur)
+            self.last = self.s = cur
+            ok = self._compute()
+            self.total_expanded += self.expanded
+            if not ok:
+                self.goal = None
+                return None
+        return path
+
+
+def _holonomic_distance(blocked, goal, start):
+    """Dijkstra from ``goal`` until ``start`` is reached.
+
+    Returns ({cell: distance in cells}, distance of start) or (None, None)
+    if start cannot be reached. No expansion limit (the whole grid is about
+    20 000 cells and this is quick). Cells not in the dict are at least as
+    far as start.
+    """
+    dist = {goal: 0.0}
+    done = set()
+    heap = [(0.0, goal)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        if u == start:
+            return {c: dist[c] for c in done}, d
+        for di, dj, _ in _NEIGH:
+            v = (u[0] + di, u[1] + dj)
+            c = _edge(blocked, u, v)
+            if c < math.inf and d + c < dist.get(v, math.inf):
+                dist[v] = d + c
+                heapq.heappush(heap, (d + c, v))
+    return None, None
+
+
+def hybrid_astar(grid, blocked, start, yaw, goal, rmin=0.5, step=0.3,
+                 n_head=24, tol=0.3):
+    """Hybrid A*: forward arcs of length ``step`` with curvature -1/rmin, 0
+    or +1/rmin from (x, y, yaw); states are merged per cell and heading bin.
+
+    The robot can turn on the spot, so ``rmin`` is a smoothness setting and
+    not a limit of the machine (TODO: Bryan, not measured). The heuristic is
+    the cell distance to the goal around obstacles (a lower bound, and
+    beyond the robot's own distance a lower bound too). Collisions: the
+    robot is a point on the INFLATED grid, checked every 0.1 m of arc.
+    Success: within ``tol`` of the goal with a free straight segment to it.
+    """
+    s_cell = grid.to_cell(*start)
+    g_cell = grid.to_cell(*goal)
+    hmap, d_start = _holonomic_distance(blocked, g_cell, s_cell)
+    if hmap is None:
+        return None
+    cell = grid.cell
+
+    def h(x, y):
+        d = hmap.get(grid.to_cell(x, y), d_start) * cell
+        return max(d, math.hypot(goal[0] - x, goal[1] - y))
+
+    sector = 2.0 * math.pi / n_head
+
+    def key(x, y, th):
+        i, j = grid.to_cell(x, y)
+        return i, j, int(round((th % (2 * math.pi)) / sector)) % n_head
+
+    start_node = (start[0], start[1], yaw)
+    k0 = key(*start_node)
+    nodes = {k0: (start_node, None, [])}
+    g = {k0: 0.0}
+    heap = [(h(start[0], start[1]), 0, k0)]
+    closed = set()
+    count = 0
+    kappas = (-1.0 / rmin, 0.0, 1.0 / rmin)
+    while heap and len(closed) < MAX_EXPAND:
+        _, _, k = heapq.heappop(heap)
+        if k in closed:
+            continue
+        closed.add(k)
+        (x, y, th), _par, _arc = nodes[k]
+        if math.hypot(goal[0] - x, goal[1] - y) <= tol and \
+                segment_free(grid, blocked, (x, y), goal):
+            path = [goal]
+            cur = k
+            while cur is not None:
+                path.append(nodes[cur][0][:2])
+                path.extend(reversed(nodes[cur][2]))   # arc points, 0.1 m
+                cur = nodes[cur][1]
+            return path[::-1]
+        for kap in kappas:
+            if kap == 0.0:
+                th1 = th
+                x1, y1 = x + step * math.cos(th), y + step * math.sin(th)
+            else:
+                th1 = th + kap * step
+                x1 = x + (math.sin(th1) - math.sin(th)) / kap
+                y1 = y - (math.cos(th1) - math.cos(th)) / kap
+            ok = True
+            arc = []
+            for f in (1.0 / 3.0, 2.0 / 3.0):
+                th_f = th + kap * step * f
+                if kap == 0.0:
+                    px, py = x + step * f * math.cos(th), y + step * f * \
+                        math.sin(th)
+                else:
+                    px = x + (math.sin(th_f) - math.sin(th)) / kap
+                    py = y - (math.cos(th_f) - math.cos(th)) / kap
+                i, j = grid.to_cell(px, py)
+                if not grid.inside(i, j) or blocked[i, j]:
+                    ok = False
+                    break
+                arc.append((px, py))
+            i, j = grid.to_cell(x1, y1)
+            if ok and (not grid.inside(i, j) or blocked[i, j]):
+                ok = False
+            if not ok:
+                continue
+            k1 = key(x1, y1, th1)
+            if k1 in closed:
+                continue
+            cost = g[k] + step * (1.0 if kap == 0.0 else 1.2)
+            if cost < g.get(k1, math.inf):
+                g[k1] = cost
+                nodes[k1] = ((x1, y1, th1), k, arc)
+                count += 1
+                heapq.heappush(heap, (cost + h(x1, y1), count, k1))
+    return None
 
 
 def segment_free(grid, blocked, a, b):
