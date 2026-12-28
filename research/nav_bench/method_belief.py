@@ -1,6 +1,4 @@
 """R15: dev's behavior with a belief-map search (SIM ONLY)."""
-import math
-
 from nav_bench.baseline_dev import DevBaseline
 from nav_bench.belief import BeliefSearch
 
