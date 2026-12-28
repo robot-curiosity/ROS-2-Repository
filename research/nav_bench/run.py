@@ -23,6 +23,12 @@ def make_method(name):
     if name == 'dev_baseline':
         from nav_bench.baseline_dev import DevBaseline
         return DevBaseline()
+    if name.startswith('dev_baseline:'):
+        # 'dev_baseline:stale=4' = dev with one parameter changed (R17)
+        from nav_bench.baseline_dev import DevBaseline
+        opts = dict(p.split('=') for p in name.split(':', 1)[1].split(','))
+        return DevBaseline({'sonar_stale_timeout': float(opts['stale'])},
+                           name=name)
     if name.startswith('pat:'):
         # 'pat:<pattern>' or 'pat:<pattern>@<spacing m>' (R14)
         from nav_bench.method_patterns import PatternMethod
@@ -38,22 +44,33 @@ def make_method(name):
         from nav_bench.method_order import OrderMethod, parse
         policy, options = parse(name)
         return OrderMethod(policy, name=name, **options)
+    if name.startswith('local'):
+        # 'local:<planner>[,margin=0.15][,mem=2][,<planner option>=x]' (R17)
+        from nav_bench.method_local import LocalMethod, parse
+        planner, options = parse(name)
+        return LocalMethod(planner, name=name, **options)
     raise SystemExit('unknown method %r' % name)
 
 
 def run_one(job):
     """Run one episode (module level so multiprocessing can pickle it)."""
-    method, layout, litter, seed, duration = job
+    method, layout, litter, seed, duration = job[:5]
     world = wl.make_world(layout, litter, seed)
     params = sim.SimParams(duration_s=duration)
+    if len(job) > 5 and job[5]:
+        params.settle_gap_s = float(job[5])   # R17: slower sonar cycle
     return sim.Episode(world, make_method(method), params, seed=seed).run()
 
 
 def jobs_for(method, seeds, duration=600.0, layouts=wl.LAYOUTS,
-             litters=wl.LITTER):
-    """All (method, layout, litter, seed, duration) jobs for a seed list."""
-    return [(method, a, b, s, duration) for a in layouts for b in litters
-            for s in seeds]
+             litters=wl.LITTER, sonar_gap=0.0):
+    """All (method, layout, litter, seed, duration[, gap]) jobs for seeds.
+
+    ``sonar_gap`` > 0 overrides the sim's sonar settle gap (default 0.06 s).
+    """
+    extra = (sonar_gap,) if sonar_gap else ()
+    return [(method, a, b, s, duration) + extra for a in layouts
+            for b in litters for s in seeds]
 
 
 def main(argv=None):
@@ -66,11 +83,14 @@ def main(argv=None):
     ap.add_argument('--duration', type=float, default=600.0)
     ap.add_argument('--n-seeds', type=int, default=0,
                     help='use only the first N seeds (cheap TUNE runs)')
+    ap.add_argument('--sonar-gap', type=float, default=0.0,
+                    help='sonar settle gap in s (sim default 0.06; R17 delay)')
     args = ap.parse_args(argv)
     seeds = wl.TEST_SEEDS if args.seeds == 'test' else wl.TUNE_SEEDS
     if args.n_seeds:
         seeds = seeds[:args.n_seeds]
-    jobs = jobs_for(args.method, seeds, args.duration)
+    jobs = jobs_for(args.method, seeds, args.duration,
+                    sonar_gap=args.sonar_gap)
     start = time.time()
     with mp.Pool(args.workers) as pool:
         rows = pool.map(run_one, jobs, chunksize=2)

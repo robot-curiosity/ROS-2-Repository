@@ -88,3 +88,17 @@ Real-robot needs of the baseline: 8 sonars, wheel encoders, the CAD camera and a
 YOLO detector at about 5 Hz on the Pi 5, calibrated `blind_pick_x` and arm
 reach. Biggest sim-to-real risk: the turning loss and the sonar blind spots
 (narrow poles between the cones) are guesses.
+
+## Local avoidance methods (R17)
+
+`method_local.LocalMethod` keeps dev's state machine and replaces only the
+obstacle handling in SEARCH and APPROACH (see the module docstring and
+RESULTS.md R17). Names: `local:<filter|potfield|vfh|dwa|pursuit|mppi>` with
+options `margin=` (gap in m), `mem=` (s of sonar memory), `stale=` (dev's
+stale timeout) and one planner option, for example
+`local:potfield,k_rep=0.016,mem=2`. `dev_baseline:stale=4` is dev with a
+longer stale timeout. `--sonar-gap 0.15` slows the sonar cycle (sim default
+0.06 s settle gap); with dev's 2.0 s stale timeout a gap above about 0.09 s
+stops the robot completely (round of 18 slots). `python3 research/r17_pick.py
+tune|mem|test|stress` runs the R17 sweep, `python3 research/r17_report.py`
+prints the tables.
