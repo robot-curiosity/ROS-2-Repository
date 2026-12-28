@@ -1,0 +1,7 @@
+grid 140 x 140 cells, 504 blocked
+astar      median   16.5 ms  worst   23.5 ms  path 12.12 m (median)
+thetastar  median  167.3 ms  worst  178.0 ms  path 11.79 m (median)
+rrtstar    median   19.3 ms  worst   21.3 ms  path 14.00 m (median)
+dstarlite  median  187.3 ms  worst  191.1 ms  path 12.12 m (median)
+hybrid     median  146.5 ms  worst  155.5 ms  path 12.34 m (median)
+dstarlite first plan median 187.1 ms, repair after a move and a change 57.3 ms (291 expansions), A* from scratch 16.4 ms

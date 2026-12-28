@@ -18,7 +18,8 @@ R17 = os.path.join(HERE, 'r17')
 BASE = os.path.join(HERE, 'nav_bench_v2_dev_baseline_test.csv')
 POT = os.path.join(R17, 'test_local_potfield_k_rep_0.016_mem_2.csv')
 FAMILIES = ('glob:astar', 'glob:thetastar', 'glob:rrtstar',
-            'glob:astar,map=prior')
+            'glob:astar,map=prior', 'glob:dstarlite', 'glob:hybrid',
+            'glob:astar,map=prior,perr=0.2,pyaw=10')
 RADII = (0.30, 0.40)
 LAYOUTS = ('yard_obstacles', 'walls_corners', 'corridor')
 
