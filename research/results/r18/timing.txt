@@ -1,0 +1,4 @@
+grid 140 x 140 cells, 504 blocked
+astar      median   16.4 ms  worst   23.1 ms  path 12.12 m (median)
+thetastar  median  169.9 ms  worst  290.1 ms  path 11.79 m (median)
+rrtstar    median   20.1 ms  worst   24.6 ms  path 14.00 m (median)

@@ -1,0 +1,4 @@
+glob:astar,inflate=0.30
+glob:thetastar,inflate=0.30
+glob:rrtstar,inflate=0.30
+glob:astar,map=prior,inflate=0.30

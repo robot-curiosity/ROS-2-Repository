@@ -102,3 +102,10 @@ longer stale timeout. `--sonar-gap 0.15` slows the sonar cycle (sim default
 stops the robot completely (round of 18 slots). `python3 research/r17_pick.py
 tune|mem|test|stress` runs the R17 sweep, `python3 research/r17_report.py`
 prints the tables.
+
+## Drawn map (R18)
+
+`EpisodeInfo.prior_map` is a function `f(points (N, 2) in the odom frame) ->
+bool (N,)`, True inside an obstacle or outside a walled arena (exact geometry,
+no litter, aligned at the start pose, so only odometry drift misplaces it).
+Only `glob:...,map=prior` uses it; every other method ignores it.
