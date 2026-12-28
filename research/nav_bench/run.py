@@ -33,6 +33,11 @@ def make_method(name):
         # 'belief:find=4,scan=1,edge=0' (R15)
         from nav_bench.method_belief import BeliefMethod, parse
         return BeliefMethod(name=name, **parse(name))
+    if name.startswith('order'):
+        # 'order:nearest|tour|orient|row[,ms=3]' (R16)
+        from nav_bench.method_order import OrderMethod, parse
+        policy, options = parse(name)
+        return OrderMethod(policy, name=name, **options)
     raise SystemExit('unknown method %r' % name)
 
 
