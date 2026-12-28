@@ -44,6 +44,11 @@ def make_method(name):
         from nav_bench.method_order import OrderMethod, parse
         policy, options = parse(name)
         return OrderMethod(policy, name=name, **options)
+    if name.startswith('glob'):
+        # 'glob:<astar|thetastar|rrtstar>[,map=prior][,inflate=0.33]' (R18)
+        from nav_bench.method_global import GlobalMethod, parse
+        planner, options = parse(name)
+        return GlobalMethod(planner, name=name, **options)
     if name.startswith('local'):
         # 'local:<planner>[,margin=0.15][,mem=2][,<planner option>=x]' (R17)
         from nav_bench.method_local import LocalMethod, parse

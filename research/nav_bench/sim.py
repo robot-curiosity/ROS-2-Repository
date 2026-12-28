@@ -409,13 +409,22 @@ class Episode:
 
     # -- main loop -----------------------------------------------------------
 
+    def _drawn_map(self, pts):
+        """R18 drawn map: True where odom-frame points are inside an
+        obstacle or outside a walled arena (exact geometry, no litter)."""
+        sx, sy, sth = self.w.start
+        c, s = math.cos(sth), math.sin(sth)
+        wx = sx + c * pts[:, 0] - s * pts[:, 1]
+        wy = sy + s * pts[:, 0] + c * pts[:, 1]
+        return self.w.signed_distance(np.stack([wx, wy], 1)) <= 0.02
+
     def run(self):
         """Run the episode and return the metrics dict."""
         p = self.p
         info = itf.EpisodeInfo(
             search_area=wl.search_area_odom(self.w), duration_s=p.duration_s,
             rate_hz=p.rate_hz, pick_zone=p.pick_zone, camera=p.camera,
-            layout=self.w.layout)
+            layout=self.w.layout, prior_map=self._drawn_map)
         self.m.reset(info, np.random.default_rng(
             [int(self.w.seed), 5, wl.LAYOUTS.index(self.w.layout)]))
         ticks = int(round(p.duration_s / p.dt))
