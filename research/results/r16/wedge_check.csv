@@ -1,0 +1,7 @@
+layout,litter,seed,distance_m,coverage,collisions
+yard_obstacles,dense,1000,4.1,0.27,80
+yard_obstacles,sparse,1001,18.8,0.46,42
+yard_obstacles,dense,1002,2.7,0.22,40
+walls_corners,dense,1000,12.8,0.29,19
+walls_corners,sparse,1001,15.1,0.27,32
+open_yard,dense,1000,53.2,0.95,0
