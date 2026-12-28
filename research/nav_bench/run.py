@@ -49,6 +49,12 @@ def make_method(name):
         from nav_bench.method_global import GlobalMethod, parse
         planner, options = parse(name)
         return GlobalMethod(planner, name=name, **options)
+    if name.startswith('appr'):
+        # 'appr:<dev|turn|polar|pursuit|pid>[,lat=1][,relook=3][,trig=0.8]...'
+        # (R19)
+        from nav_bench.method_approach import ApproachMethod, parse
+        law, options = parse(name)
+        return ApproachMethod(law, name=name, **options)
     if name.startswith('local'):
         # 'local:<planner>[,margin=0.15][,mem=2][,<planner option>=x]' (R17)
         from nav_bench.method_local import LocalMethod, parse

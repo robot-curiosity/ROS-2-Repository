@@ -23,7 +23,7 @@ def read(path):
     with open(path) as fh:
         for r in csv.DictReader(fh):
             rows.append({k: (float(v) if k not in (
-                'layout', 'litter', 'method', 'seeds') else v)
+                'layout', 'litter', 'method', 'seeds', 'pick_errors') else v)
                 for k, v in r.items()})
     return rows
 

@@ -173,6 +173,7 @@ class Episode:
         self.collect_times = []
         self.false_picks = 0
         self.picks_started = 0
+        self.pick_log = []          # R19: true item (x, y) in base_link
         self.arm_time = 0.0
         self.distance = 0.0
         self.turning = 0.0
@@ -396,11 +397,29 @@ class Episode:
                'stow': p.stow_time_s}[action]
         self.arm = (action, self.t + dur, ok)
 
+    def _log_pick(self, base):
+        """R19: true base_link position of the remaining item nearest to
+        the pick point (0.48, 0) when a pick finishes (the robot has stood
+        still for the whole pick, so wheel coast is over); (nan, nan) if none
+        is within 1 m (a pick on a false detection). Logging only: no random
+        numbers, nothing the methods see."""
+        rem = np.nonzero(self.remaining)[0]
+        if len(rem):
+            d = np.hypot(base[rem, 0] - 0.48, base[rem, 1])
+            k = int(np.argmin(d))
+            if d[k] < 1.0:
+                self.pick_log.append((float(base[rem[k], 0]),
+                                      float(base[rem[k], 1])))
+                return
+        self.pick_log.append((float('nan'), float('nan')))
+
     def _finish_arm(self):
         action, end, ok = self.arm
         if self.t < end:
             return
         self.arm = None
+        if action == 'pick':
+            self._log_pick(self._to_base(self.w.items))
         if action == 'pick' and ok:
             self.remaining[self._pick_index] = False
             self.collected += 1
@@ -479,5 +498,7 @@ class Episode:
             'time_outside_s': self.time_outside,
             'picks_started': self.picks_started,
             'false_picks': self.false_picks,
+            # R19: 'x:y;x:y' true item position in base_link at each pick
+            'pick_errors': ';'.join('%.4f:%.4f' % q for q in self.pick_log),
             'arm_busy_frac': self.arm_time / p.duration_s,
         }
