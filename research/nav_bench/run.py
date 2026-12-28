@@ -29,6 +29,10 @@ def make_method(name):
         body = name[4:]
         pattern, _, sp_ = body.partition('@')
         return PatternMethod(pattern, float(sp_) if sp_ else None, name=name)
+    if name.startswith('belief'):
+        # 'belief:find=4,scan=1,edge=0' (R15)
+        from nav_bench.method_belief import BeliefMethod, parse
+        return BeliefMethod(name=name, **parse(name))
     raise SystemExit('unknown method %r' % name)
 
 
