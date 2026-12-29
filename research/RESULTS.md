@@ -1530,3 +1530,50 @@ and the Dec 24 "Bag drop test" row of `docs/HARDWARE_TESTS.md` has an empty Resu
 * **Not done, and not doable from here:** frame, front rail and hoop as obstacles (no real positions on any branch); deformable bag, bounce, non-rigid litter; grip force during the carry (the gripper command is already 0, the minimum, so the squeeze cannot be raised by the command; only the torque limit sets it); the real-robot comparison. 
 * **Closed under the three-run rule.** What the item gives Bryan: bag hard, soft or none make no clear difference (runs 1-2); success rises steeply with jaw friction (0.2: almost nothing is lifted); 19 percent of held items are lost on the way and slower carries lose more; the release height, opening speed and release pitch do not matter, an off-centre release by 0.08 m or more does. Everything is SIM ONLY with an invented bag; the one real test that would confirm it is the Dec 24 bag drop test, which has no Result yet.
 
+
+## R23: which design parameters matter (nav_bench v2 + dev behavior, SIM ONLY, TUNE seed, one run)
+
+Command: `research/r23_sweep.sh` (code in `research/sensitivity/`, data and tables in `research/results/r23/`, tests in `research/tests/test_sensitivity.py`).
+**Every number is SIM ONLY. Nothing was measured on the robot, all ranges are design questions, not measurements.**
+
+* **Method.** The behavior is the real `dev` code (`DevBaseline`, snapshot in `research/dev_snapshot`). A design point sets 13 factors (table below) and is scored as the mean over six fixed
+  (layout, litter) conditions, one seed each (TUNE seed 1000, the same worlds at every point, so points differ only by the factors; sensitivity analysis is exploration, not a reported method row, so TEST seeds were
+  not used). Stage 1: Morris screening, 10 trajectories x 13 factors = 140 points. Stage 2: Sobol indices (Saltelli sampling, Jansen total order, own numpy code checked on the Ishigami function in the tests)
+  for the 7 factors with the largest Morris mu* (rule: sum over both outputs of mu* / max mu*), N=32, 288 points, the other 6 at nominal. Bootstrap 95 percent intervals, 500 resamples. The nominal design reproduces the
+  dev baseline exactly on those six conditions (0.62 items per minute, 0.54 collected, 20 collisions, checked against `nav_bench.run`).
+* **What one number means.** Morris mu* is the typical change of the output when that factor alone moves across its WHOLE range (units: items per minute or fraction). Ranges are wide on purpose, so mu* ranks factors,
+  it does not say that the robot will ever vary that much. Over the Morris design the output ranges from 0 to 0.75 items per minute (mean 0.13, the nominal design is 0.62): many corners of the space are poor.
+
+| Factor | Range (nominal) | mu* items/min | mu* collected | mu* collisions | Plain-language reading |
+|---|---|---|---|---|---|
+| `sonars` (fitted, rear and sides dropped first, software configured for the number fitted) | 2 to 8 (8) | 0.30 | 0.23 | 36.7 | FEWER sonars gave MORE items and far MORE collisions. The metric does not punish collisions, so read this as "dev's sonar stop rules cost time", not "fewer sonars are better" |
+| `sonar_gap` (delay between pings) | 0.03 to 0.30 s (0.06) | 0.28 | 0.24 | 15.9 | Slower sonar cycles cost items and collisions. Largest single effect on the fraction collected |
+| `cam_height` | 0.40 to 0.90 m (0.627) | 0.19 | 0.13 | 8.3 | Camera geometry together (height, vfov, pitch) is the second block, each worth about half the sonar effect |
+| `slip` (skid steer) | 0 to 1 (0.5) | 0.16 | 0.11 | 10.9 | More slip: fewer items, clear and one-directional (mu = -0.15). Gyro fusion from R20 attacks this |
+| `cam_vfov` | 30 to 60 deg (41) | 0.15 | 0.12 | 7.0 | Wider is better on average (mu +0.07) but depends on the other camera values (sigma 0.22) |
+| `cam_pitch` | 25 to 60 deg (35) | 0.14 | 0.12 | 5.3 | Same: matters through interaction with height and field of view, not alone (Sobol S1 about 0) |
+| `zone_scale` (arm pick zone) | 0.4 to 1.6 x (1) | 0.12 | 0.12 | 1.3 | Bigger zone, more items; clear and one-directional. The easiest one to buy with arm design |
+| `speed` | 0.5 to 1.5 x (1) | 0.11 | 0.08 | 6.2 | Faster approach gives more collisions and slightly fewer items |
+| `detect_hz` | 1 to 15 Hz (5) | 0.07 | 0.04 | 5.9 | Small above about 5 Hz |
+| `odom_err` | 0 to 3 x (1) | 0.04 | 0.04 | 11.9 | Little effect on items, notable effect on collisions |
+| `detect_p` (detector hit rate) | 0.60 to 0.99 (0.90) | 0.03 | 0.02 | 2.1 | Almost no effect in this range: false negatives only delay a pick |
+| `pick_time` | 4 to 16 s (8) | 0.03 | 0.02 | 4.1 | Almost no effect: the arm is busy a small part of the time |
+| `grasp_p` (STAND-IN for grasp position error and gripper torque) | 0.40 to 1.00 (1.0) | 0.02 | 0.02 | 1.2 | Almost no effect on search, because a failed grasp just retries |
+
+* **Sobol, items per minute (ST = total effect, with interactions; bootstrap 95 percent).** `sonars` 0.63 (0.32-1.27), `sonar_gap` 0.49 (0.21-0.87), `cam_pitch` 0.16 (0.03-0.39), `cam_height` 0.16 (0.04-0.41),
+  `cam_vfov` 0.10 (0.03-0.21), `slip` 0.06 (0.02-0.15), `zone_scale` 0.06 (0.01-0.16). Sum of S1 is 0.94 for items per minute and 0.71 for the fraction collected, so the fraction collected has more interactions.
+  Fraction collected gives the same order (sonars 0.64, sonar_gap 0.53, camera three about 0.1-0.2, zone and slip 0.05-0.06). Read: **the sonar block (count and delay) explains roughly half or more of all
+  the variance, the three camera numbers together about 0.4 in summed total effect and almost entirely through interactions (S1 about 0), slip and pick-zone size are small but their effect is direct.** With
+  N=32 the intervals for `sonars` and `sonar_gap` overlap, so NO CLEAR DIFFERENCE between them, and the order among the four middle factors is not resolved either (see plots `morris.png`, `sobol.png`).
+* **Answer to "which design parameters most affect pickup accuracy and efficiency" (sim only):** (1) how the sonar safety logic is configured, i.e. how fast the sonar cycle is and how much the robot stops for them,
+  (2) camera geometry as a set (choose pitch, height and view together, any one alone matters little), (3) skid-steer slip, (4) arm pick-zone size. Detector hit rate, pick time and grasp reliability did not matter
+  for the pickup rate in the tested ranges, which is a statement about this bench (where a failed grasp only costs a retry), not about the real arm.
+* **Not done / limits.** (a) `grasp_p` stands in for grasp position error and gripper torque: `grasp_bench` was not rerun, so those two are NOT measured here, and the factor's tiny effect says only that retry-on-failure is cheap
+  in the nav sim. Their real effect on the pick success itself is in the M-items (shelf and friction tables). (b) Landscape or portrait camera mounting is categorical and was left to R3. (c) The study uses the dev
+  behavior with its parameters unchanged except where a factor sets them, so a factor's effect is "what happens if the design changes and the software is not retuned". For example, the camera geometry
+  would need `pick_floor_y` and the blind approach re-checked. (d) One seed per condition and N=32: indices carry wide intervals, only the top block is clear. (e) The output does not penalize collisions, which is why fewer sonars
+  looks good. A score with a collision cost would change the sign of the sonar-count effect; that was not run. (f) The detector's far-range probability is scaled with `detect_p` (0.35/0.90 of it), an assumption.
+* **What it needs on the real robot (rule 9).** Nothing new: this is analysis only. The shortest real tests it points to: time the real sonar cycle (the `sonar_gap` row in `docs/HARDWARE_TESTS.md` item 15 already asks for it) and
+  measure real slip (turn ratio) with `calibrate_drive`; the biggest sim-to-real risk is that every range and the six conditions are assumptions.
+* **Decisions, agent's:** 13 factors and ranges as in the table; Morris with 4 levels, 10 trajectories, unoptimized; Sobol on the top 7 by the rule above (speed, rank 8, was left out); sonars removed means software configured
+  without them (they report "nothing", fresh), the front pair never removed; episodes at the sim's 600 s; TUNE seed because this is not a method row.
