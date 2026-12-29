@@ -216,7 +216,7 @@ def test_episode_is_deterministic():
         return sim.Episode(w, DevBaseline(), sim.SimParams(duration_s=40.0),
                            seed=3).run()
     a, b = once(), once()
-    assert a == b
+    assert repr(a) == repr(b)        # repr: NaN columns compare equal
 
 
 def test_dev_baseline_loads_pinned_config_and_runs():
