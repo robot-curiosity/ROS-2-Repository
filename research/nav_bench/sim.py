@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from nav_bench import interface as itf
+from nav_bench import sensors as sn
 from nav_bench import world as wl
 from dev_snapshot import detection_logic as dl
 from dev_snapshot import ground_projection as gp
@@ -41,6 +42,10 @@ SONAR_POSE = {
     'right_1': (0.10, -0.26, -math.pi / 2),
     'right_2': (-0.10, -0.26, -math.pi / 2),
 }
+
+
+# R20: lags (s) at which the return-to-item error is reported.
+RETURN_LAGS = (30, 60, 120, 300)
 
 
 @dataclass
@@ -193,6 +198,14 @@ class Episode:
         self.cov_pts = np.stack([gx.ravel(), gy.ravel()], 1)
         self.cov_free = world.signed_distance(self.cov_pts) > 0.1
         self.cov_seen = np.zeros(len(self.cov_pts), dtype=bool)
+        # R20: extra sensors only for methods that ask (own random stream),
+        # and a log of the pose error the method was given.
+        self.sens = None
+        if getattr(method, 'needs_sensors', False):
+            self.sens = sn.SensorSuite(
+                world, sn.SensorParams(), seed,
+                tag_count=getattr(method, 'tag_count', 0))
+        self.err_log = []                 # (t, ex, ey, eyaw) every 5 s
 
     # -- geometry helpers -------------------------------------------------
 
@@ -210,6 +223,7 @@ class Episode:
 
     def _drive(self, dt):
         p = self.p
+        before = self.pose.copy()
         v_cmd = float(np.clip(self.cmd[0], -p.max_linear, p.max_linear))
         w_cmd = float(np.clip(self.cmd[1], -p.max_angular, p.max_angular))
         if self.arm is not None:
@@ -249,6 +263,56 @@ class Episode:
         self.turning += abs(step[2])
         self.pose = moved
         self.pose[2] = wl.wrap(self.pose[2])
+        if self.sens is not None:
+            self.sens.drive_tick(dt, before, self.pose)
+
+    def _tag_visible(self, base):
+        """Tag centres (base_link) inside the floor footprint, 0.05 margin."""
+        return visible_mask(floor_to_image(base, self.p.camera), 0.05)
+
+    def _log_pose_error(self, k):
+        """R20, LOGGING ONLY: error of the pose the method was given.
+
+        Every 5 s: (t, ex, ey, eyaw) of the estimate (``est_pose`` of the
+        method, else the raw wheel odometry) against the true pose in the
+        odom frame. Nothing here is visible to the method.
+        """
+        every = int(round(5.0 / self.p.dt))
+        if k % every != 0 or k == 0:
+            return
+        est = getattr(self.m, 'est_pose', None)
+        if est is None:
+            est = tuple(self.odom)
+        tx, ty = wl.to_odom(self.w, self.pose[0], self.pose[1])
+        tyaw = wl.wrap(self.pose[2] - self.w.start[2])
+        self.err_log.append((self.t, est[0] - tx, est[1] - ty,
+                             wl.wrap(est[2] - tyaw)))
+
+    def _tracking_metrics(self):
+        """Pose error columns and the return-to-item error at lags."""
+        out = {}
+        log = np.array(self.err_log) if self.err_log else np.zeros((0, 4))
+        if len(log) == 0:
+            nan = float('nan')
+            out.update(pose_err_mean_m=nan, pose_err_max_m=nan,
+                       pose_err_final_m=nan, yaw_err_mean_deg=nan)
+            for lag in RETURN_LAGS:
+                out['return_err_%ds_m' % lag] = nan
+            return out
+        e = np.hypot(log[:, 1], log[:, 2])
+        out.update(pose_err_mean_m=float(e.mean()),
+                   pose_err_max_m=float(e.max()),
+                   pose_err_final_m=float(e[-1]),
+                   yaw_err_mean_deg=float(np.degrees(np.abs(log[:, 3])).mean()))
+        step = 5.0
+        for lag in RETURN_LAGS:
+            n = int(round(lag / step))
+            if len(log) > n:
+                d = np.hypot(log[n:, 1] - log[:-n, 1], log[n:, 2] - log[:-n, 2])
+                out['return_err_%ds_m' % lag] = float(d.mean())
+            else:
+                out['return_err_%ds_m' % lag] = float('nan')
+        return out
 
     def _contact_metrics(self):
         clear = wl.clearance(self.w, self.pose)
@@ -443,7 +507,8 @@ class Episode:
         info = itf.EpisodeInfo(
             search_area=wl.search_area_odom(self.w), duration_s=p.duration_s,
             rate_hz=p.rate_hz, pick_zone=p.pick_zone, camera=p.camera,
-            layout=self.w.layout, prior_map=self._drawn_map)
+            layout=self.w.layout, prior_map=self._drawn_map,
+            tags=self.sens.tags_survey if self.sens else None)
         self.m.reset(info, np.random.default_rng(
             [int(self.w.seed), 5, wl.LAYOUTS.index(self.w.layout)]))
         ticks = int(round(p.duration_s / p.dt))
@@ -454,17 +519,23 @@ class Episode:
             self._fire_sonars()
             if k % every_detect == 0:
                 self._detect()
+                if self.sens is not None:
+                    self.sens.detect_tick(
+                        self.t, self.pose, self._to_base, self._tag_visible)
             self._deliver_targets()
             if self.arm is not None:
                 self.arm_time += p.dt
                 self._finish_arm()
             if k % every_method == 0:
+                extras = self.sens.sample(self.t, self.pose) \
+                    if self.sens is not None else None
                 obs = itf.Observation(
                     t=self.t, odom=tuple(self.odom), sonar=dict(self.sonar),
                     sonar_stamp=dict(self.sonar_stamp), target=self.target,
                     target_stamp=self.target_stamp,
-                    arm_busy=self.arm is not None)
+                    arm_busy=self.arm is not None, extras=extras)
                 act = self.m.step(obs)
+                self._log_pose_error(k)
                 self.cmd = (float(act.linear), float(act.angular))
                 if not all(math.isfinite(c) for c in self.cmd):
                     self.cmd = (0.0, 0.0)
@@ -501,4 +572,5 @@ class Episode:
             # R19: 'x:y;x:y' true item position in base_link at each pick
             'pick_errors': ';'.join('%.4f:%.4f' % q for q in self.pick_log),
             'arm_busy_frac': self.arm_time / p.duration_s,
+            **self._tracking_metrics(),
         }

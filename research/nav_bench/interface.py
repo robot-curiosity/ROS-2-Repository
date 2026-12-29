@@ -32,6 +32,8 @@ class EpisodeInfo:
     # None = no map (the real situation today). R18 may pass a drawn map.
     prior_map: Optional[object] = None
     layout: str = ''                 # scenario name, for logs only
+    # R20: surveyed floor tags [(id, x, y)] in the odom frame, or None.
+    tags: Optional[list] = None
 
 
 @dataclass
@@ -45,6 +47,9 @@ class Observation:
     target: Optional[dict] = None               # detector JSON dict or None
     target_stamp: Optional[float] = None        # when it was received
     arm_busy: bool = False
+    # R20: gyro, GPS, tag and VO readings; None unless the method asks for
+    # them (``needs_sensors = True``), see nav_bench/sensors.py.
+    extras: Optional[dict] = None
 
 
 @dataclass

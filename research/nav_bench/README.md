@@ -120,3 +120,10 @@ no item is within 1 m (a pick on a false detection). It is logging only: no
 random numbers, no change to what methods see or to any other column, so no
 version bump and no earlier row changes. Methods `appr:...` (R19) are in
 `method_approach.py`.
+
+## R20 addition: extra sensors and a pose estimator
+
+`sensors.py` (gyro, 1 Hz GPS, floor tags, modelled VO) is created only for methods with `needs_sensors = True`, uses its own random stream, and fills
+`Observation.extras` and `EpisodeInfo.tags`; every other method sees the same simulation as before (tested: `trk:odom` equals `dev_baseline`). The sim also
+logs, for every method, the error of the pose it was given (`pose_err_*`, `yaw_err_mean_deg`, `return_err_<lag>s_m` columns; logging only). Methods `trk:...`
+(R20) are in `method_tracking.py`; the estimator is `tracking.py`. All sensor error levels are assumptions.
