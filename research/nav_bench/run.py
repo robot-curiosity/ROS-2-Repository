@@ -64,6 +64,11 @@ def make_method(name):
         from nav_bench.method_local import LocalMethod, parse
         planner, options = parse(name)
         return LocalMethod(planner, name=name, **options)
+    if name.startswith('stack'):
+        # 'stack:pose=gyro,search=square,order=nearest,avoid=potfield,
+        #  appr=tight' (R22); every key is optional, see method_stack.py
+        from nav_bench.method_stack import StackMethod, parse
+        return StackMethod(parse(name), name=name)
     raise SystemExit('unknown method %r' % name)
 
 
