@@ -127,3 +127,7 @@ version bump and no earlier row changes. Methods `appr:...` (R19) are in
 `Observation.extras` and `EpisodeInfo.tags`; every other method sees the same simulation as before (tested: `trk:odom` equals `dev_baseline`). The sim also
 logs, for every method, the error of the pose it was given (`pose_err_*`, `yaw_err_mean_deg`, `return_err_<lag>s_m` columns; logging only). Methods `trk:...`
 (R20) are in `method_tracking.py`; the estimator is `tracking.py`. All sensor error levels are assumptions.
+
+## R22 addition: stacked methods
+
+`method_stack.py`: `stack:pose=gyro|odom,search=square|belief|lawn,order=nearest|none,avoid=potfield|dev,appr=tight|dev` (all keys optional; defaults are the full stack). It layers the best setting of R14, R16, R17, R19 and R20 on dev's behavior (see RESULTS.md R22); `stack:pose=odom,search=lawn,order=none,avoid=dev,appr=dev` equals `dev_baseline` (tested). Rows by `research/r22_sweep.sh`.
