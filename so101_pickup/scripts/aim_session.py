@@ -52,6 +52,13 @@ def walk(prompts, save, undo, ask=input):
     return True
 
 
+def others(state, min_conf):
+    """Centres of confident detections outside the selected box (parts of the item itself do not count)."""
+    s = state["selection"]["detection"]
+    centres = [((d["x1"] + d["x2"]) / 2, (d["y1"] + d["y2"]) / 2) for d in state.get("detections", []) if d["conf"] >= min_conf]
+    return [(round(x), round(y)) for x, y in centres if not (s["x1"] <= x <= s["x2"] and s["y1"] <= y <= s["y2"])]
+
+
 def set_aside(path):
     if path.exists():
         path.rename(path.with_name(f"{path.stem}.{time.strftime('%Y%m%d-%H%M%S')}{path.suffix}"))
@@ -75,6 +82,9 @@ def camera(a):
         if st is None:
             return why
         px = st["selection"]["center_px"]
+        extra = others(st, cc.CFG["pickup"]["min_confidence"])
+        if extra:
+            return f"the detector also sees something at pixel {extra}. Cover it or take it away"
         if last and math.dist(px, last[-1]) < MIN_MOVE_PX:
             return "the detector still sees the same place. Something else in view may look like litter"
         cc.save_point(px, spot, st["selection"]["detection"]["conf"])

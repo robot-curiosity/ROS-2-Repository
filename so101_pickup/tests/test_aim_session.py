@@ -28,7 +28,7 @@ def cam(tmp_path, monkeypatch):
     def target():
         f, l = ai.SPOTS[seen["spot"]]
         px = apply_homography(TABLE_TO_PX, f / 100 + cc.PAN_AXIS_X, l / 100)
-        return {"selection": {"center_px": list(px), "detection": {"conf": 0.9}}}, ""
+        return {"selection": {"center_px": list(px), "detection": {"conf": 0.9, "x1": 0, "y1": 0, "x2": 640, "y2": 480}}}, ""
     monkeypatch.setattr(cc, "fresh_stable_target", target)
     return seen
 
@@ -67,6 +67,14 @@ def test_nine_spots_on_the_sheet_are_enough_for_the_arm(tmp_path, monkeypatch):
     vf.fit(kin, cal, vf.load_points())
     saved = ArmCalibration.load(vf.JOINT_CAL_PATH)
     assert all(j.validated for j in saved.joints.values())
+
+
+def test_a_second_thing_in_view_is_reported_but_not_a_part_of_the_item():
+    def box(x, y, r, conf):
+        return {"x1": x - r, "y1": y - r, "x2": x + r, "y2": y + r, "conf": conf}
+    item = box(300, 200, 30, 0.9)
+    state = {"selection": {"detection": item}, "detections": [item, box(310, 210, 8, 0.8), box(50, 60, 9, 0.7), box(500, 60, 9, 0.3)]}
+    assert ai.others(state, 0.45) == [(50, 60)]
 
 
 def test_quit_stops(monkeypatch):
