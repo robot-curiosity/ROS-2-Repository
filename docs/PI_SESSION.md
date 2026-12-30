@@ -179,6 +179,57 @@ background, so this does not prove the height was the cause.
 
 **Next:** film 10 or more picks for a real rate, and correct the drop point for the jaw.
 
+## Second session, Dec 30 afternoon: AprilTag calibration, and a jaw change request
+
+The camera was calibrated again from the AprilTag sheet (10 tags, worst 2.2 mm). The arm still used its calibration from the old sheet.
+Log: `docs/real_logs/2026-12-30-desk-afternoon.jsonl`. Not filmed; rise and hold were not measured, so nothing here is a scored success.
+
+| Time | Run by | Aim added forward | Jaw gap | Seen |
+|---|---|---|---|---|
+| 14:12 | Claude | 0 | 1.8 deg | Missed. Ball pushed 1.9 cm away from the base and 3.0 cm left |
+| 14:15 | Claude | 2.7 cm | 1.7 deg | Missed. Ball pushed 1.6 cm towards the base and 3.3 cm left. Reach stretched to 26 cm |
+| 14:17 | Claude | 1.2 cm | 10.2 deg | Moved from right to left, about 1 cm from the drop point |
+| 14:18 | Claude | 1.2 cm | 11.8 deg | Put back, about 1 cm from the drop point |
+| 14:20 | Christopher | 1.2 cm | 10.2 deg | Gripped by the jaw reading; what was seen was not written down |
+| 14:23 | Christopher | 1.2 cm | 8.1 deg | Lifted and deposited |
+| 14:27 | Christopher | 1.2 cm | 16.2 deg | Lifted and deposited |
+| 14:28 | Christopher | 1.2 cm | 8.3 deg | Lifted and deposited |
+| 14:29 | Christopher | 1.2 cm | 1.8 deg | Missed |
+| 14:30 | Christopher | 1.2 cm | **53.5 deg** | **Missed, but the program called it a candidate success** |
+| 14:32 | Christopher | 1.2 cm | 1.8 deg | Missed |
+
+With 1.2 cm added: 6 of 9 gripped, 3 missed. The item in Christopher's runs was not recorded. A roll of tape was on the table at the end, so
+some of them may not have been the ball. Do not quote 6 of 9 as a rate for the ball.
+
+- **The 1.2 cm is a stopgap**, chosen between two misses. The proper fix is `aim_session.py arm --redo` on the tag sheet.
+- **The drop fix works:** about 1 cm off in the two measured drops, against 4 to 10 cm in the morning.
+- **A large gap is not a grip either.** At 53.5 deg the jaw stopped far from closed and nothing was carried. The grip check has no upper limit.
+- **Settings:** as in the morning (14:12 at 45 deg/s, the rest at 30), and `jaw_offset_m` 0.042 from 14:18 on, because at 0.045 the fixed jaw would have left the workspace box.
+
+### Request: change the moving jaw
+
+Christopher asks for a change to the moving jaw. The points below are Claude's proposal from the logs, not a finished design.
+
+| Problem | How sure |
+|---|---|
+| With the aim about 1.2 cm short or 1.5 cm far, the ball squirts out, forward or back | 2 misses, ball measured by camera before and after. Assumes that +1.2 cm is the true aim |
+| Little room: the ball is 5 to 6 cm wide by the camera, the opening about 9 cm (seen Dec 24, not measured) | Rough numbers |
+| The moving jaw swings down from above, its tip 1.5 to 3 cm higher than the fixed one, so it may land on an item instead of beside it | Tip height seen Dec 24. That it caused the 53.5 deg stop is a guess |
+
+Asked for, in this order:
+
+1. **A wider, slightly cupped tip** on the moving jaw, so that an item cannot slide out forward or back when the aim is 1 to 1.5 cm off.
+2. **A tip that reaches down level with the fixed one while open,** so that it comes in from the side.
+3. **A soft, replaceable pad** (rubber or TPU) on the gripping face.
+
+It must still fit the same servo horn, clear the table with the tips 0.9 cm up, and open at least as far as now.
+
+**Before anyone prints:** measure the opening at the tips and halfway in, and both tip heights when open (12 V off). Then film the old and the new jaw,
+10 picks each with the same ball: 5 aimed at its centre, 5 aimed 1.5 cm off. The new jaw is better only if it holds more of the second five.
+
+This reopens the Dec 24 decision to wait with a redesign until pads are tested (`DECISIONS.md`). Bryan and Christopher decide. Taping a pad on
+the present jaw first is the cheapest test. A new jaw also needs `jaw_offset_m`, `held_offset_m` and `stall_gap_deg` set again.
+
 ## Best use of the first two hours
 
 Level 0 steps 1-4 (30 min), level 1 steps 1-5 (45 min), level 2 steps 1 and 4 (30 min). That gives the numbers both sims

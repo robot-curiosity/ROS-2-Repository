@@ -98,7 +98,7 @@ Christopher held the camera over one wood floor indoors. What was in view was ch
 | Benchmark with correct contacts, friction sweep, both planners on real litter sizes | Bryan's agent (M0-M4) | done, on `research` |
 | Shelf height tolerance, drop into the bag, collisions by part | Bryan's agent (M6, M7) | queued |
 | Reinforcement learning | nobody | paused until the sims match measurements |
-| Gripper redesign | nobody | paused until rubber or TPU pads are tested |
+| Gripper redesign | nobody yet | change to the moving jaw requested by Christopher on Dec 30, see `PI_SESSION.md`. Was paused until rubber or TPU pads are tested; Bryan and Christopher decide |
 
 ## Detector photo checklist
 
