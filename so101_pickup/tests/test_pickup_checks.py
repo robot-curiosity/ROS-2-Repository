@@ -70,6 +70,18 @@ def test_refusal_says_what_was_seen_and_where():
     assert seen is None and "(60, 30) cm outside the reach box" in why
 
 
+def test_the_sheet_under_the_ball_is_not_a_target_and_not_a_leftover():
+    ball = box(0.20, 0.03)
+    sheet = box(0.19, 0.0, conf=0.95, half=110)
+    seen, _ = watch(lambda k: [sheet, ball])
+    assert seen[1] == pytest.approx((0.20, 0.03))
+    seen, why = watch(lambda k: [sheet])
+    assert seen is None and "too big" in why
+    c = Clock()
+    px = ((sheet["x1"] + sheet["x2"]) / 2, (sheet["y1"] + sheet["y2"]) / 2)
+    assert pc.left_on_table(camera(c, lambda k: [sheet]), px, CFG, Cam(), clock=c, sleep=c.sleep) == "no"
+
+
 def test_moving_item_and_frozen_picture_are_refused():
     assert watch(lambda k: [box(0.15 + 0.03 * (k % 4), 0.0)])[0] is None
     c = Clock()

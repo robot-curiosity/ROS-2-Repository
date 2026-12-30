@@ -28,6 +28,8 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
   connects again by itself. It also joins a bottle and its cap into one item.
 - Camera uploads to the map server are off by default (`mapping_enabled`, Q2). Set it to `true` in `robot.yaml` to use the mapping.
 - New: `so101_pickup/scripts/aim_session.py`, camera and arm calibration by pressing Enter at 9 spots each, then the pickup.
+- New, simulated only: `aim_session.py tags`. A sheet with AprilTags and the outline of the arm base replaces the camera's 9 spots, and
+  `pick` looks at it again before every pickup, so a moved camera needs no new calibration.
 - New: [CAMERA_AIM.md](../so101_pickup/docs/CAMERA_AIM.md), the short way from fitted camera to a pickup the detector aims, with a
   printable placement sheet.
 

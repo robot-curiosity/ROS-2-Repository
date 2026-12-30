@@ -4,6 +4,7 @@ No camera, network or serial access. Use scripts/in_vision_container.sh calib_to
 
   intrinsics IMAGE_DIR --cols 9 --rows 6 --square-mm 20    chessboard INNER corners
   markers IMAGE                                            ArUco (4x4_50) marker centres
+  tags IMAGE_DIR                                           corners of the AprilTags (36h11) on docs/tag_sheet.pdf, per image
   sheet > OUT.png                                          printable markers, ids 0-19
   selftest                                                 synthetic images, known answers
 """
@@ -15,7 +16,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from so101_pickup.tag_sheet import TAG_M, TAGS  # noqa: E402
+
 DICT = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+TAG_DICT = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
 
 
 def find_corners(gray, cols, rows):
@@ -73,6 +78,117 @@ def markers(gray):
         s = np.linalg.solve(np.c_[cc - a, b - d], b - a)[0]
         out[int(i)] = (a + s * (cc - a)).tolist()
     return out
+
+
+def read_tags(gray, faint=False):
+    """{id: 4 corners in px}. An id seen twice is left out. `faint`: accept grey, streaky prints; ids may then be wrong."""
+    p = cv2.aruco.DetectorParameters()
+    p.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+    if faint:
+        p.adaptiveThreshWinSizeMax, p.adaptiveThreshWinSizeStep, p.adaptiveThreshConstant = 101, 8, 3
+    corners, ids, _ = cv2.aruco.ArucoDetector(TAG_DICT, p).detectMarkers(gray)
+    ids = [] if ids is None else ids.ravel().tolist()
+    return {i: c.reshape(4, 2).astype(float) for c, i in zip(corners, ids) if ids.count(i) == 1}
+
+
+def _without_overlay(bgr):
+    """Grey picture with the preview's coloured boxes and cross painted over."""
+    spread = bgr.max(axis=2).astype(int) - bgr.min(axis=2)
+    mask = cv2.dilate((spread > 90).astype(np.uint8), np.ones((3, 3), np.uint8))
+    return cv2.cvtColor(cv2.inpaint(bgr, mask, 3, cv2.INPAINT_TELEA) if mask.any() else bgr, cv2.COLOR_BGR2GRAY)
+
+
+def _first_guess(gray):
+    """Sheet (cm) -> pixel homography from the few tags that can be read outright, or None."""
+    big = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    src, dst = [], []
+    for blur in (0, 3, 5, 9, 13):
+        for clip in (0, 3, 6):
+            g = cv2.medianBlur(big, blur) if blur else big
+            g = cv2.createCLAHE(clip, (8, 8)).apply(g) if clip else g
+            for i, c in read_tags(g, faint=True).items():
+                if i in TAGS:
+                    src.append(_square(i))
+                    dst.append((c + 0.5) / 2 - 0.5)
+    if len(src) < 2:
+        return None
+    H, ok = cv2.findHomography(np.concatenate(src), np.concatenate(dst), cv2.RANSAC, 4.0)
+    return H if H is not None and ok.reshape(-1, 4).all(axis=1).sum() >= 2 else None
+
+
+CELL = 8                    # pixels per tag cell in the straightened patch
+REACH = 12                  # how far, in those pixels, a tag may be from where the others say it is
+MIN_MATCH = 0.5             # correlation with the drawn tag; paper without that tag stays well below
+
+
+def _square(i, half=TAG_M * 50):
+    """Corners of a square around tag i in sheet cm (right, down), in OpenCV's order."""
+    f, left = TAGS[i]
+    return np.array([[-left - half, -f - half], [-left + half, -f - half], [-left + half, -f + half], [-left - half, -f + half]])
+
+
+def _flat(a):
+    """Without its brightness gradient: a fading print or a shadow must not decide the match."""
+    y, x = np.mgrid[:a.shape[0], :a.shape[1]] / a.shape[0]
+    A = np.c_[x.ravel(), y.ravel(), np.ones(a.size)]
+    return (a.ravel() - A @ np.linalg.lstsq(A, a.ravel(), rcond=None)[0]).reshape(a.shape).astype(np.float32)
+
+
+def _match(gray, H, i):
+    """(correlation, corners) of tag i near where H puts it, or None if it is partly outside the picture."""
+    n = 10 * CELL + 2 * REACH                               # the tag, one white cell around it, and the search margin
+    half = TAG_M * 50 * n / (8 * CELL)
+    P = cv2.getPerspectiveTransform(cv2.perspectiveTransform(_square(i, half)[None], H)[0].astype(np.float32),
+                                    np.float32([[0, 0], [n, 0], [n, n], [0, n]]) - 0.5)
+    core = np.array([[REACH, REACH], [n - REACH, REACH], [n - REACH, n - REACH], [REACH, n - REACH]], float)
+    seen = cv2.perspectiveTransform(core[None], np.linalg.inv(P))[0]
+    if (seen < 0).any() or (seen > np.array(gray.shape[::-1]) - 1).any():
+        return None
+    patch = cv2.GaussianBlur(cv2.warpPerspective(gray, P, (n, n), borderMode=cv2.BORDER_REPLICATE), (0, 0), CELL / 4)
+    want = np.full((10 * CELL, 10 * CELL), 255, np.uint8)
+    want[CELL:-CELL, CELL:-CELL] = cv2.aruco.generateImageMarker(TAG_DICT, i, 8 * CELL)
+    want = cv2.GaussianBlur(want, (0, 0), CELL / 4).astype(np.float32)
+    score = cv2.matchTemplate(_flat(patch.astype(float)), want, cv2.TM_CCOEFF_NORMED)
+    r, c = np.unravel_index(score.argmax(), score.shape)
+    if not (0 < r < len(score) - 1 and 0 < c < len(score) - 1):
+        return 0.0, None                                    # best at the rim: not found
+    top = score[r, c]
+
+    def peak(a, b):                                         # between the samples: a parabola through three of them
+        return (a - b) / (2 * (a + b - 2 * top) - 1e-12)
+    at = np.array([c + peak(score[r, c - 1], score[r, c + 1]), r + peak(score[r - 1, c], score[r + 1, c])])
+    corners = at + CELL * np.array([[1, 1], [9, 1], [9, 9], [1, 9]]) - 0.5
+    return float(top), cv2.perspectiveTransform(corners[None], np.linalg.inv(P))[0]
+
+
+def _find_all(gray, H, rounds):
+    """Every tag of the sheet that is really there, found by comparing the picture with the drawing."""
+    found = {}
+    for _ in range(rounds):
+        got = {i: _match(gray, H, i) for i in TAGS}
+        found = {i: g[1] for i, g in got.items() if g and g[0] >= MIN_MATCH}
+        if len(found) < 2:
+            return {}
+        G, _ = cv2.findHomography(np.concatenate([_square(i) for i in found]), np.concatenate(list(found.values())), cv2.RANSAC, 4.0)
+        if G is None:
+            return {}
+        H = G
+    return found
+
+
+def tags(pictures):
+    """Per picture {id: corners in px} for the tags of docs/tag_sheet.pdf, also when it is printed grey and streaky.
+    A few tags read outright show where the sheet is; then every tag is looked for at its own place."""
+    grays = [_without_overlay(p) for p in pictures]
+    mean = np.mean(grays, axis=0).astype(np.uint8)
+    H = _first_guess(mean)
+    if H is None:
+        return [{} for _ in grays]
+    start = _find_all(mean, H, 4)
+    if len(start) < 2:
+        return [{} for _ in grays]
+    H = cv2.findHomography(np.concatenate([_square(i) for i in start]), np.concatenate(list(start.values())), cv2.RANSAC, 4.0)[0]
+    return [{i: c.tolist() for i, c in _find_all(g, H, 1).items()} for g in grays]
 
 
 def sheet():
@@ -143,6 +259,11 @@ def selftest():
     checks["marker centres within 0.5 px"] = bool(errs) and max(errs) < 0.5
     checks["blank image finds nothing"] = markers(np.full((480, 640), 200, np.uint8)) == {}
     checks["printed sheet is readable"] = sorted(markers(cv2.resize(sheet(), None, fx=0.4, fy=0.4))) == list(range(20))
+    tag = np.full((200, 200), 255, np.uint8)
+    tag[50:130, 60:140] = cv2.aruco.generateImageMarker(TAG_DICT, 3, 80)
+    at = read_tags(tag).get(3)
+    checks["AprilTag corners in the expected order"] = at is not None and np.abs(
+        np.array(at) - [[60, 50], [139, 50], [139, 129], [60, 129]]).max() < 1.5
     print(json.dumps({"checks": {k: bool(v) for k, v in checks.items()}, "intrinsics": r,
                       "marker_err_px": errs}, indent=1, default=float))
     return all(checks.values())
@@ -157,6 +278,7 @@ if __name__ == "__main__":
     s.add_argument("--rows", type=int, required=True)
     s.add_argument("--square-mm", type=float, required=True)
     sub.add_parser("markers").add_argument("image", type=Path)
+    sub.add_parser("tags").add_argument("images", type=Path)
     sub.add_parser("sheet")
     sub.add_parser("selftest")
     a = ap.parse_args()
@@ -170,6 +292,11 @@ if __name__ == "__main__":
         if g is None:
             sys.exit(f"cannot read {a.image}")
         print(json.dumps(markers(g)))
+    elif a.cmd == "tags":
+        gs = [cv2.imread(str(p)) for p in sorted(a.images.glob("*.jpg"))]
+        if not gs or any(g is None for g in gs):
+            sys.exit("no readable .jpg images")
+        print(json.dumps({"size": gs[0].shape[1::-1], "frames": tags(gs)}))
     else:
         gs = [g for g in (cv2.imread(str(p), cv2.IMREAD_GRAYSCALE) for p in sorted(a.images.glob("*.jpg"))) if g is not None]
         if not gs:

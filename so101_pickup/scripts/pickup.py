@@ -167,7 +167,7 @@ def main():
             # drop it, so lift and look. The jaw keeps its closed command.
             log("jaw closed almost fully: a thin or soft item, or nothing. Lifting to find out")
         if leg.name == "lift" and px is not None and a.execute:    # a dry run leaves the real item where it is
-            verdict["left_on_table"] = left_on_table(vision_state, px, CFG)
+            verdict["left_on_table"] = left_on_table(vision_state, px, CFG, load_camera_calibration(CAMERA_CAL_PATH))
             log(f"post-lift vision: object still at original spot? {verdict['left_on_table']}")
             if verdict["left_on_table"] == "yes":
                 return False
