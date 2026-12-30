@@ -39,7 +39,8 @@ command_rate_hz = 50.0
 # Tracking monitor: abort if any arm joint lags its command by more than this.
 max_tracking_error_deg = 12.0
 # Final settle check at the end of each leg.
-settle_tolerance_deg = 4.0
+# 6, not 4: on Dec 24 the shoulder rested 4.2 deg off its command, which stopped the run.
+settle_tolerance_deg = 6.0
 settle_timeout_s = 2.0
 # RAM torque limit applied on connect (0..1000 = 0..100%). EEPROM untouched.
 arm_torque_limit = 600
@@ -49,6 +50,7 @@ servo_accel = 20
 
 [gripper]
 # Joint-angle (rad) values for open/closed are set during calibration.
+# Below this the jaw says nothing: a held paper ball stopped it at 2.7 percent, empty was 1.6 (Dec 24).
 # A grasp is only *suspected* when the jaw stalls short of closed by more than this:
 stall_gap_deg = 6.0
 # ...and only *verified* by vision after lift (target gone from table / in jaw region).

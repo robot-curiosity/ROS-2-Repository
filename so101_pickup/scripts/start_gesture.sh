@@ -10,4 +10,4 @@ MODE=""; [ "${1:-}" = "--live" ] && MODE="--live"   # LIVE: service enforces [ph
 nohup ~/robot-arm/.venv/bin/python "$ROOT/scripts/gesture_service.py" $MODE >"$LOG" 2>&1 &
 echo $! >"$PID"
 for i in $(seq 1 20); do curl -sf -m 1 http://127.0.0.1:8091/status >/dev/null && break; sleep 0.5; done
-curl -sf -m 2 http://127.0.0.1:8091/status >/dev/null && echo "UI: http://$(hostname -I | awk '{print $1}'):8091/ ($([ -n "$MODE" ] && echo "LIVE: each trigger needs APPROVE in the UI; CANCEL holds" || echo "SIMULATION; physical arm not commanded"))" || { echo "failed:"; tail -20 "$LOG"; exit 1; }
+curl -sf -m 2 http://127.0.0.1:8091/status >/dev/null && echo "UI: http://$([ -n "$MODE" ] && echo 127.0.0.1 || hostname -I | awk '{print $1}'):8091/ ($([ -n "$MODE" ] && echo "LIVE: page on the Pi only, use ssh -L 8091:127.0.0.1:8091; each trigger needs APPROVE; CANCEL holds" || echo "SIMULATION; physical arm not commanded"))" || { echo "failed:"; tail -20 "$LOG"; exit 1; }

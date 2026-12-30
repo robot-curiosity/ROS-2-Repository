@@ -8,6 +8,15 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 - **Fixed: `so101_pickup` put the fixed jaw on top of the item.** Its reference point is the tip of the fixed jaw, and that was sent to
   the item's centre. It now goes 45 mm beside it (`jaw_offset_m`), as the `arm` node and `arm_aim.py` already do. Simulated only.
 - **Fixed: it lost its squeeze before lifting** (P13). It now keeps commanding 3 degrees tighter than where the jaw stopped.
+- **Fixed: it dropped items it was holding.** A nearly closed jaw counted as "nothing", and it opened. On Dec 24 the real arm held the
+  paper ball at 2.7 percent and read 1.6 empty, so the jaw cannot tell. It now lifts first and lets the camera decide.
+- **Fixed: it could refuse items in reach.** It planned with the model's wrist limit, not this arm's. With limits 3.5 degrees tighter,
+  0 of 4 test spots could be planned; now 3 or 4 of 4.
+- **Fixed: after a miss it could not back out.** With a few degrees of sag the way up was refused 14 of 14 times; now 0 of 28.
+- It only aims at items in reach and not at the drop point, joins a bottle and its cap into one item, and checks again after the typed
+  "yes" that neither the item nor the limp arm has moved. A dry run that does not finish now ends with an error code.
+- `settle_tolerance_deg` 4 to 6: on Dec 24 the shoulder rested 4.2 degrees off, which would have stopped the run.
+- The gesture page is reachable from the Pi only when it runs live (P12). All of this is tested in simulation only.
 - New: `so101_pickup/scripts/aim_session.py`, camera and arm calibration by pressing Enter at 9 spots each, then the pickup.
 - New: [CAMERA_AIM.md](../so101_pickup/docs/CAMERA_AIM.md), the short way from fitted camera to a pickup the detector aims, with a
   printable placement sheet.

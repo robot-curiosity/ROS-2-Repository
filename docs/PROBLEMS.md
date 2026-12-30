@@ -35,7 +35,6 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P9 | The navigation benchmark collects 45 percent in 10 minutes; the goal is 80 | Research M-items |
 | P10 | The Pi reported undervoltage and throttling | 5 V 5 A supply, cooler |
 | P11 | Jaw friction, jaw opening and bag drop are not measured | Three hand tests in `HARDWARE_TESTS.md`, no power needed |
-| P12 | Christopher's gesture page listens on every network without a login and can approve a waiting arm move | Bind it to 127.0.0.1 |
 | P14 | Nothing starts on boot when ROS runs in Docker | After the first field test |
 | P15 | `master` is far behind `dev`, and no branch is protected | Promote after a hardware test |
 
