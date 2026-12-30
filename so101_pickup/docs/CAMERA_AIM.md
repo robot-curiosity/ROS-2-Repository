@@ -25,6 +25,7 @@ spots on the table and take the sheet away.
 For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, the same 9 spots and the real outline of the base.
 
 1. Print at 100 percent, check the 10 cm line. Arm power off. Put **both front feet of the base on the outline**, paper flat, tape it, clamp the base.
+   Base already clamped? Cut the two feet out along the outline and slide the sheet around them instead of lifting the arm.
 2. `$PY scripts/aim_session.py tags`. No item and no spots to visit. The camera only has to see most of the sheet.
 3. Leave the sheet there. `pick` looks at the tags again by itself before it plans, so a bumped or moved camera needs nothing.
    It stops if it cannot see enough tags; it never falls back to the old camera position.
