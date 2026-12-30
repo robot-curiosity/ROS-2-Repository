@@ -29,6 +29,13 @@ def make_cal(validated=True):
     return ArmCalibration(joints, GripperCal(6, 1800, 3100, validated), "test", "now")
 
 
+def make_wide_cal():
+    cal = make_cal()
+    for j in cal.joints.values():
+        j.min_ticks, j.max_ticks = 0, 4095
+    return cal
+
+
 def cfg_with_deposit():
     import copy
     c = copy.deepcopy(CFG)
@@ -155,6 +162,26 @@ def test_plan_ok_and_every_waypoint_in_bounds(kin):
             assert set(wp) == set(JOINT_ORDER)
 
 
+def test_fixed_jaw_goes_beside_the_object_not_onto_it(kin):
+    cfg, target = cfg_with_deposit(), np.array([0.22, 0.03, 0.015])
+    cfg["deposit"]["x_m"] = 0.20        # 0.15 is out of reach with the wrist turned
+    for roll_deg in (0, -90):
+        start = np.array([0, 0, 0, 0, math.radians(roll_deg)])
+        plan = plan_pickup(target, start, 0.0, kin, make_wide_cal(), cfg)
+        q = next(leg for leg in plan.legs if leg.name == "close").q_to
+        tip, side = kin.tcp_position(q), kin.jaw_side(q)
+        gap = cfg["pickup"]["jaw_offset_m"]
+        assert np.linalg.norm((tip - target)[:2]) == pytest.approx(gap, abs=0.003)
+        assert np.linalg.norm((tip + gap * side - target)[:2]) < 0.004   # object is centred between the jaws
+
+
+def test_jaw_side_points_to_the_moving_jaw(kin):
+    for roll_deg in (-90, 0, 90):
+        q = kin.solve(np.array([0.2, 0.0, 0.03]), wrist_roll=math.radians(roll_deg)).q
+        pivot = (kin.frames(q)["gripper_link"] @ kin.joints["gripper"].T_origin)[:3, 3]
+        assert (pivot - kin.tcp_position(q)) @ kin.jaw_side(q) > 0.01
+
+
 # ---------------------------------------------------------------- execution / cancellation
 def _sim_for(plan, cal, **kw):
     ids = {n: i + 1 for i, n in enumerate(JOINT_ORDER)}
@@ -215,3 +242,14 @@ def test_grip_classification_empty_vs_stalled(kin):
     io = _sim_for(plan, cal, gripper_block_ticks=2300)  # object stops the jaw
     res = Executor(io, cal, cfg, on_leg_done=stop_after_close, log=lambda *_: None).run(plan)
     assert res.grasp == "stalled"
+
+
+def test_squeeze_is_kept_after_closing(kin):
+    cfg, cal = fast_cfg(), make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    io = _sim_for(plan, cal, gripper_block_ticks=2300)      # closed is 1800, so tighter is lower
+    res = Executor(io, cal, cfg, on_leg_done=lambda leg, r: leg.name != "lift", log=lambda *_: None).run(plan)
+    lift = next(leg for leg in plan.legs if leg.name == "lift")
+    assert res.grasp == "stalled"
+    commanded = {wp["gripper"] for wp in lift.waypoints_ticks}
+    assert len(commanded) == 1 and 2300 - commanded.pop() == pytest.approx(34, abs=2)    # 3 degrees tighter

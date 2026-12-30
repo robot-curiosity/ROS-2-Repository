@@ -98,6 +98,20 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
             notes.append(f"{np.round(p, 3)} needs {math.degrees(r.tilt_rad):.0f} deg tilt from vertical")
         return r.q
 
+    # The TCP is the tip of the FIXED jaw. Sent to the object's centre it would land on top of the object, so put it
+    # beside the object, on the side away from the moving jaw. The jaw direction depends on pan: iterate.
+    offset = pk.get("jaw_offset_m", 0.0)
+    if offset:
+        centre = grasp.copy()
+        for _ in range(4):
+            grasp = centre - offset * kin.jaw_side(ik(grasp + np.array([0, 0, pk["approach_height_m"]])))
+        above = grasp + np.array([0, 0, pk["approach_height_m"]])
+        lifted = grasp + np.array([0, 0, pk["lift_height_m"]])
+        if not inside_box(grasp, ws):
+            raise PlanError(f"fixed jaw point {np.round(grasp, 3)} is outside the workspace box {ws}")
+        notes.clear()
+        notes.append(f"fixed jaw goes to {np.round(grasp, 3)}, {offset * 1000:.0f} mm beside the object's centre")
+
     q_above = ik(above)
     q_grasp = ik(grasp, seed=q_above)
     q_lift = ik(lifted, seed=q_grasp)

@@ -1,6 +1,6 @@
 # Open problems and decisions needed
 
-One list, worst first. Updated Dec 25, 2026. When one is solved, move it to [CHANGELOG.md](CHANGELOG.md).
+One list, worst first. Updated Dec 30, 2026. When one is solved, move it to [CHANGELOG.md](CHANGELOG.md).
 Background for the numbers: [AUDIT.md](AUDIT.md).
 
 ## Decisions needed
@@ -22,7 +22,7 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P1 | The Pi has 2.9 GB free; the ROS image needs about 6 | Bigger SD card, 64 GB or more |
 | P2 | The front sonars may see litter as an obstacle; then the robot gives up before every pick (simulation: 0 of 8 instead of 8 of 8) | Two-minute test in `HARDWARE_TESTS.md` before the mounts are final |
 | P3 | Joint calibration is not validated, so the robot's arm node refuses the real arm | `verify_fk.py`, 9 dots |
-| P4 | Camera pose is not measured, so the robot's own detector has never aimed a pickup | Christopher's calibration, then `calibrate_camera` |
+| P4 | The camera is not calibrated, so the robot's own detector has never aimed a pickup. Mount arrived Dec 30. At the planned 35 degrees it cannot see where the arm grabs; at about 60 it can | `so101_pickup/docs/CAMERA_AIM.md` |
 | P5 | Arm poses `carry`, `deposit` and the grab come from August, before the arm was recalibrated (joint zeros moved by up to 5 degrees). `deposit` reaches behind the arm | Check slowly with nobody in reach, or teach them again |
 | P6 | None of the wheel hardware values are set, and the Pico has never run the firmware | `BRINGUP.md` steps 2 to 4 |
 
@@ -36,7 +36,6 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P10 | The Pi reported undervoltage and throttling | 5 V 5 A supply, cooler |
 | P11 | Jaw friction, jaw opening and bag drop are not measured | Three hand tests in `HARDWARE_TESTS.md`, no power needed |
 | P12 | Christopher's gesture page listens on every network without a login and can approve a waiting arm move | Bind it to 127.0.0.1 |
-| P13 | His pickup program keeps the measured jaw position after closing, which loses the squeeze (the `arm` node keeps the closed command) | Fix in `so101_pickup` |
 | P14 | Nothing starts on boot when ROS runs in Docker | After the first field test |
 | P15 | `master` is far behind `dev`, and no branch is protected | Promote after a hardware test |
 
