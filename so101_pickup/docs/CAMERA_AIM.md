@@ -1,67 +1,40 @@
 # From fitted camera to a pickup the detector aims
 
-The short way, on the bench. **Nothing here has been run on the real arm yet**; reach and aim numbers are from simulation.
-Run from `so101_pickup/` with `PY=~/robot-arm/.venv/bin/python`. Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter).
+Three commands, run from `so101_pickup/`. **None of this has run on the real arm yet**; reach and aim numbers are from simulation.
+Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) first.
 
-Steps 1 to 4 need no arm power. **From step 5 on a person stays at the 12 V switch.** Only a person opens the servo lock and the
-`[physical]` gates ([PI_SESSION.md](../../docs/PI_SESSION.md)).
+    PY=~/robot-arm/.venv/bin/python
+    $PY scripts/aim_session.py camera      # 9 spots, arm power off
+    $PY scripts/aim_session.py arm         # 9 spots, 12 V on, motors limp. Skips itself if already done
+    $PY scripts/aim_session.py pick        # dry run, then the real pickup if you type yes
 
-## 1. Fit the camera
-- Arm base and litter stand on the **same flat surface** (no book under the arm). Clamp the base.
-- Point the camera so all 12 spots of the sheet are in view with room around them. With the camera at its planned place on the robot,
-  0.627 m up, that means about **60 degrees down** (chosen by Bryan, Dec 30). At the planned 35 degrees none of the spots is in view.
-- Fix everything. If the camera, arm or table moves later, repeat steps 3 and 4.
+## 1. Set up, arm power off
+- Arm base and litter on the **same flat surface**, no book under the arm. Clamp the base.
+- Camera about **60 degrees down** (chosen by Bryan, Dec 30), all 9 spots in the picture at `http://<pi>:8090/`. At the 35 degrees from
+  CAD none of the spots is in view. Fix everything: if the camera, arm or table moves, run `camera` again.
+- Sheet: the 10 cm line must measure 10 cm. Push the bottom edge against the front of the base, centre line on the middle of the base,
+  tape it down. The arm's turning axis should be 25.8 mm behind the front of the base.
 
-## 2. Lay the sheet
-- Measure the 10 cm line on the print. Off by more than 1 mm: print again without scaling.
-- Push the "arm base" edge against the front of the base, centre line on the middle of the base. Tape it down.
-- Check: pan axis to the front edge of the base should be 25.8 mm. If not, all "forward" numbers are off by the difference.
+## 2. `camera`
+Arm out of the picture, one paper ball of 5 to 7 cm (or an empty can lying down) in view. Middle of the item on spot 1, hands away, Enter,
+next spot. It starts the camera and detector itself. It must end with `validated=True`. White ball not seen on the white sheet: mark the
+spots on the table and take the sheet away.
 
-## 3. Start the camera and detector
-    LENS_POSITION=1.5 scripts/start_camera.sh      # 1 / distance in metres: 1.5 = 0.67 m
-    scripts/start_vision.sh                        # then open http://<pi>:8090/
+## 3. `arm`
+**From here on a person stays at the 12 V switch.** A person opens the servo lock (`so101_pickup/hardware_lock.py`). Nearly closed jaw tips
+on each spot, Enter. **Lean the gripper as it asks**, upright and leaned over in turn; it matters. It must say `PASS`; type `yes` to save. Then close and open the jaws once by hand.
 
-- Keep the same `LENS_POSITION` from now on; focus changes the mapping.
-- The arm must be out of the picture, with **one** item in view.
+## 4. `pick`
+Take the sheet away or leave it. Put the ball **16 to 21 cm forward, at most 8 cm to the side**, everything else out of view. The dry run
+must say `PLAN OK` and a target within about 1 cm of where the ball is. Then clear the area and type `yes`.
 
-## 4. Calibrate camera to arm
-Use one item for all 12 spots: a paper ball of 5 to 7 cm, or an empty can **lying down**. If white paper on the white sheet is not
-detected, mark the spots on the table and take the sheet away.
+Missed? Run the same pickup without the camera, ball exactly at 18 cm forward on the centre line:
+`$PY scripts/pickup.py --target 18 0 --deposit 16 -10 4 --execute`. Misses too: arm calibration (`arm --redo`). Works: camera (`camera`).
+Log every try, misses too ([GRASP_LOG_FORMAT.md](../../docs/GRASP_LOG_FORMAT.md)).
 
-    mv ~/so101-data/calibration/camera_points.jsonl{,.old}     # only if it exists
-    $PY scripts/calibrate_camera.py collect
-
-Put the item's middle on spot 1, hands away, type its numbers. Go in order: every third spot is kept back as a check.
-
-| Spot | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Type | 14 9 | 14 -9 | 14 -3 | 24 9 | 24 -9 | 24 3 | 14 3 | 24 -3 | 19 -9 | 19 3 | 19 -3 | 19 9 |
-
-    $PY scripts/calibrate_camera.py fit        # must say validated=True (held-out error 10 mm or less)
-    $PY scripts/calibrate_camera.py check      # three new places inside the sheet
-
-Simulated aim error of a good fit is 1 to 7 mm for balls and lying cans. **An upright can or cup is about 20 mm off** with the tilted
-camera, because the middle of its box is higher up. Do not use those yet.
-
-## 5. Calibrate the arm (12 V on, motors limp, moved by hand)
-    $PY scripts/verify_fk.py collect           # nearly closed jaws on 9 or more spots; type "14 9 0", the last number is height
-    $PY scripts/verify_fk.py fit               # must say PASS
-    $PY scripts/arm_tool.py gripper-cal
-
-The same sheet works. Do a few spots on top of a block and type its height in cm.
-
-## 6. Settings, then a dry run
-In `config/settings.toml`: `object_height_m` = measured height of the item; `jaw_offset_m` = half the measured opening between the open
-jaws (0.045 until measured). Put the item **16 to 21 cm forward, at most 8 cm to the side**: that is what the arm reached in simulation
-with the wrist straight or turned a quarter.
-
-    $PY scripts/pickup.py --deposit 16 -10 4        # dry run: the arm does not move, must say PLAN OK
-
-## 7. First live try
-Paper ball first: it leaves the most room between the jaws. Keep hands and faces out of reach.
-
-    $PY scripts/pickup.py --target 18 0 --deposit 16 -10 4 --execute     # ball on 18 0: tests the arm without the camera
-    $PY scripts/pickup.py --deposit 16 -10 4 --execute                   # now the detector picks the target
-
-Write down every try, misses too ([GRASP_LOG_FORMAT.md](../../docs/GRASP_LOG_FORMAT.md)). Miss always to the same side: arm or sheet
-offset. Miss that changes with the place: repeat step 4.
+## Good to know
+- Simulated camera error with 9 spots placed to 3 mm: 3 mm typical, 9 mm at worst (95 percent) for balls and lying cans. **Upright cans and
+  cups are about 20 mm off** with the tilted camera, so not those yet.
+- `config/settings.toml`: `object_height_m` = 0.03 suits a ball; for a lying can use its measured height. `jaw_offset_m` = half the
+  measured opening between the open jaws (0.045 until measured).
+- `LENS_POSITION` is 1 / distance in metres (the session uses 1.5). If the camera was already running with another value, stop it first.
