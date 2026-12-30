@@ -2,6 +2,8 @@
 """The aiming session with as little typing as possible. Lay docs/placement_sheet.pdf in front of the arm first.
 
   $PY scripts/aim_session.py camera    arm power off. Item on spots 1 to 9, Enter at each. Fits and saves.
+  $PY scripts/aim_session.py tags      instead of `camera`, with docs/tag_sheet.pdf under the arm: one look, no item, arm power off.
+                                       After that `pick` looks again by itself, so a moved camera needs nothing.
   $PY scripts/aim_session.py arm       12 V on, motors limp. Jaw tips on spots 1 to 9, Enter at each. Fits, then the jaw range.
                                        Says so and stops if the arm is already calibrated (--redo to do it again).
   $PY scripts/aim_session.py pick      dry run of a pickup the detector aims; then, only if you type yes, the real one.
@@ -10,11 +12,14 @@ It uses calibrate_camera.py, verify_fk.py, arm_tool.py and pickup.py; their limi
 open the servo lock. At a spot: Enter = save, r = redo the previous spot, q = stop.
 """
 import argparse
+import json
 import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -68,11 +73,15 @@ def drop_last_line(path):
     path.write_text("".join(path.read_text().splitlines(keepends=True)[:-1]))
 
 
-def camera(a):
-    import calibrate_camera as cc
+def start_camera():
     env = dict(os.environ, LENS_POSITION=os.environ.get("LENS_POSITION", "1.5"))
     for script in ("start_camera.sh", "start_vision.sh"):
         subprocess.run([str(HERE / script)], env=env, check=True)
+
+
+def camera(a):
+    import calibrate_camera as cc
+    start_camera()
     set_aside(cc.PTS)
     print("Arm out of the picture, ONE item in view. Use a paper ball of 5 to 7 cm, or an empty can lying down.")
     last = []
@@ -99,6 +108,85 @@ def camera(a):
     cc.fit()
 
 
+def grab_frames(folder, count=6, timeout_s=10.0):
+    """New pictures from the detector's preview. It repeats its last picture first, so that one is skipped."""
+    from so101_pickup.runtime import CFG
+    end = time.time() + timeout_s
+    got = -1
+    with urllib.request.urlopen(f"http://127.0.0.1:{CFG['vision']['http_port']}/stream.mjpg", timeout=timeout_s) as r:
+        while got < count and time.time() < end:
+            line = r.readline()
+            if not line:
+                break
+            if line.lower().startswith(b"content-length:"):
+                size = int(line.split(b":")[1])
+                r.readline()
+                jpg = r.read(size)
+                got += 1
+                if got:
+                    (Path(folder) / f"{got:02d}.jpg").write_bytes(jpg)
+    if got < count:
+        raise OSError(f"only {max(got, 0)} new pictures in {timeout_s:.0f} s")
+
+
+def see_tags():
+    """(size, [{id: corners}, ...]). OpenCV is only in the vision container."""
+    with tempfile.TemporaryDirectory() as d:
+        os.chmod(d, 0o755)
+        grab_frames(d)
+        out = subprocess.run([str(HERE / "in_vision_container.sh"), "calib_tools.py", "tags", "/data"],
+                             env=dict(os.environ, DATA=d), capture_output=True, text=True, timeout=60)
+    if out.returncode:
+        raise OSError(out.stderr.strip()[-300:] or "tag reader failed")
+    r = json.loads(out.stdout.strip().splitlines()[-1])
+    return r["size"], r["frames"]
+
+
+def scan(item_cm):
+    """One look at the sheet -> (calibration, details), or stop with the reason. Saves nothing."""
+    import calibrate_camera as cc
+    from so101_pickup import tag_sheet as ts
+    try:
+        size, frames = see_tags()
+        cal, info = ts.calibrate(ts.combine(frames), size, cc.plane_z(), item_cm / 100)
+    except (ts.TagError, OSError, subprocess.SubprocessError, ValueError) as exc:
+        sys.exit(f"tags: {exc}. Whole sheet in view and lit? Arm out of the way? Nothing was changed")
+    print(f"{len(info['used'])} tags used{', did not fit: ' + str(info['dropped']) if info['dropped'] else ''}. Camera: "
+          f"{info['forward_cm']:.0f} cm forward of the arm's turning axis, {info['left_cm']:.0f} left, {info['up_cm']:.0f} above "
+          f"the table, {info['down_deg']:.0f} degrees down. Tags left out of the fit are found within {cal.holdout_max_m * 1000:.1f} mm")
+    if not cal.validated:
+        sys.exit("NOT good enough: " + "; ".join(cal.notes[1:]) + ". Is the paper flat? Nothing was changed")
+    return cal, info
+
+
+def tags(a):
+    import calibrate_camera as cc
+    import numpy as np
+    from so101_pickup import tag_sheet as ts
+    start_camera()
+    cal, _ = scan(a.item_cm)
+    old = cc.load_camera_calibration(cc.CAMERA_CAL_PATH)
+    if old is not None and not ts.is_from_tags(old):
+        if cc.load_points():
+            d = ts.compare(cal, cc.load_points())
+            print("Against the item spots measured before (forward, left, mm):", np.round(d).astype(int).tolist())
+            print(f"  average {d.mean(0)[0]:+.0f} forward, {d.mean(0)[1]:+.0f} left; largest {np.linalg.norm(d, axis=1).max():.0f} mm. "
+                  "Only means something if camera and arm have not moved since; then expect under 10.")
+        if input("Use the tags from now on? The old calibration is kept beside it. Type 'yes': ").strip() != "yes":
+            sys.exit("not saved")
+        set_aside(cc.CAMERA_CAL_PATH)
+    cal.save(cc.CAMERA_CAL_PATH)
+    print(f"saved {cc.CAMERA_CAL_PATH}")
+
+
+def look_again(a):
+    """If the camera was calibrated from tags, do it again now: the camera may have moved."""
+    import calibrate_camera as cc
+    from so101_pickup import tag_sheet as ts
+    if ts.is_from_tags(cc.load_camera_calibration(cc.CAMERA_CAL_PATH)):
+        scan(a.item_cm)[0].save(cc.CAMERA_CAL_PATH)
+
+
 def arm(a):
     import verify_fk as vf
     cal = vf.load_joint_cal()
@@ -122,6 +210,7 @@ def arm(a):
 
 
 def pick(a):
+    look_again(a)
     cmd = [sys.executable, str(HERE / "pickup.py"), "--deposit", *DEPOSIT]
     if subprocess.run(cmd).returncode:
         sys.exit("dry run refused; the arm was not moved")
@@ -133,7 +222,8 @@ def pick(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["camera", "arm", "pick"])
+    ap.add_argument("cmd", choices=["camera", "tags", "arm", "pick"])
+    ap.add_argument("--item-cm", type=float, default=6.0, help="tags, pick: height of the item, lying as it will be picked")
     ap.add_argument("--redo", action="store_true", help="arm: calibrate again even if already done")
     args = ap.parse_args()
-    {"camera": camera, "arm": arm, "pick": pick}[args.cmd](args)
+    {"camera": camera, "tags": tags, "arm": arm, "pick": pick}[args.cmd](args)

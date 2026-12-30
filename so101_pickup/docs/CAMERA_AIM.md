@@ -1,10 +1,11 @@
 # From fitted camera to a pickup the detector aims
 
-Three commands, run from `so101_pickup/`. **None of this has run on the real arm yet**; reach and aim numbers are from simulation.
+Three steps, run from `so101_pickup/`. **None of this has run on the real arm yet**; reach and aim numbers are from simulation.
 Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) first.
 
     PY=~/robot-arm/.venv/bin/python
     $PY scripts/aim_session.py camera      # 9 spots, arm power off
+    $PY scripts/aim_session.py tags        # instead of `camera`: one look at the tag sheet, see 2b
     $PY scripts/aim_session.py arm         # 9 spots, 12 V on, motors limp. Skips itself if already done
     $PY scripts/aim_session.py pick        # dry run, then the real pickup if you type yes
 
@@ -19,6 +20,23 @@ Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) firs
 Arm out of the picture, one paper ball of 5 to 7 cm (or an empty can lying down) in view. Middle of the item on spot 1, hands away, Enter,
 next spot. It starts the camera and detector itself. It must end with `validated=True`. White ball not seen on the white sheet: mark the
 spots on the table and take the sheet away.
+
+## 2b. `tags`: one look instead of 9 spots
+For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, the same 9 spots and the real outline of the base.
+
+1. Print at 100 percent, check the 10 cm line. Arm power off. Put **both front feet of the base on the outline**, paper flat, tape it, clamp the base.
+2. `$PY scripts/aim_session.py tags`. No item and no spots to visit. The camera only has to see most of the sheet.
+3. Leave the sheet there. `pick` looks at the tags again by itself before it plans, so a bumped or moved camera needs nothing.
+   It stops if it cannot see enough tags; it never falls back to the old camera position.
+
+- **First time: do the 9 spots, then `tags` without touching the camera or the arm.** It prints how far the two disagree. Expect under 10 mm.
+- It replaces the 9 spots of the **camera** only. The 9 spots of the **arm** (step 3) stay, and can be done on this sheet.
+- Moved the arm or the paper? Put the base back on the outline. The tags cannot see where the arm stands, nor a wrong print size.
+- `--item-cm` is the height of the item (6 for the paper ball). 1 cm wrong is about 3 mm off with the camera 60 degrees down, more when flatter.
+- **Simulated only**: under 1 mm from the tags themselves, also with a quarter of them hidden. On the real table the outline, the print and
+  the item height will decide. Not known: whether the detector takes a tag for litter. If it does, `camera` refuses the spot; use the plain sheet there.
+- On the finished robot there is no sheet. The same method works with a few tags fixed to the arm's shelf in view of the camera; their places
+  then have to be measured once.
 
 ## 3. `arm`
 **From here on a person stays at the 12 V switch.** A person opens the servo lock (`so101_pickup/hardware_lock.py`). Nearly closed jaw tips
