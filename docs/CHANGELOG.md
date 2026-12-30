@@ -5,6 +5,8 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 ## Dec 30, 2026
 
+- **First pickups aimed by the detector on the real arm.** Camera and arm calibration passed on the desk, and the arm moved a paper ball in
+  3 of 4 tries. Not scored as successes, because rise and hold were not measured. See [PI_SESSION.md](PI_SESSION.md); new problems P16 to P19.
 - **Fixed: `so101_pickup` put the fixed jaw on top of the item.** Its reference point is the tip of the fixed jaw, and that was sent to
   the item's centre. It now goes 45 mm beside it (`jaw_offset_m`), as the `arm` node and `arm_aim.py` already do. Simulated only.
 - **Fixed: it lost its squeeze before lifting** (P13). It now keeps commanding 3 degrees tighter than where the jaw stopped.

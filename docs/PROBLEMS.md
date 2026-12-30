@@ -20,8 +20,8 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 |---|---|---|
 | P1 | The Pi has 2.9 GB free; the ROS image needs about 6 | Bigger SD card, 64 GB or more |
 | P2 | The front sonars may see litter as an obstacle; then the robot gives up before every pick (simulation: 0 of 8 instead of 8 of 8) | Two-minute test in `HARDWARE_TESTS.md` before the mounts are final |
-| P3 | Joint calibration is not validated, so the robot's arm node refuses the real arm | `verify_fk.py`, 9 dots |
-| P4 | The camera is not calibrated, so the robot's own detector has never aimed a pickup. Mount arrived Dec 30. At the planned 35 degrees it cannot see where the arm grabs; at about 60 it can | `so101_pickup/docs/CAMERA_AIM.md` |
+| P3 | The 9-dot joint calibration passed on Dec 30 for `so101_pickup` (worst 9.5 mm). The robot's own arm node does not have it yet and still refuses the real arm | Carry the joint zeros over to the arm node and check them |
+| P4 | The camera is calibrated on the desk only (Dec 30, about 60 degrees down, worst 4.0 mm), and it was bumped twice since. On the robot it must be done again. At the planned 35 degrees it cannot see where the arm grabs | Firmer mount, then `so101_pickup/docs/CAMERA_AIM.md` |
 | P5 | Arm poses `carry`, `deposit` and the grab come from August, before the arm was recalibrated (joint zeros moved by up to 5 degrees). `deposit` reaches behind the arm | Check slowly with nobody in reach, or teach them again |
 | P6 | None of the wheel hardware values are set, and the Pico has never run the firmware | `BRINGUP.md` steps 2 to 4 |
 
@@ -35,6 +35,10 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P10 | The Pi reported undervoltage and throttling | 5 V 5 A supply, cooler |
 | P11 | Jaw friction, jaw opening and bag drop are not measured | Three hand tests in `HARDWARE_TESTS.md`, no power needed |
 | P14 | Nothing starts on boot when ROS runs in Docker | After the first field test |
+| P16 | `aim_session.py pick` can never reach the real pickup: its dry run asks the camera whether the item is gone, the real item is still there, so it always ends with an error | Skip that check in a dry run. Until then run `pickup.py` without and then with `--execute` |
+| P17 | `so101_pickup` closes the jaws again right after letting go, when the grip was "stalled": `retreat` in `executor.py` keeps the closed command. Read from the code | Leave `retreat` out of that list |
+| P18 | `so101_pickup` drops items 4 to 10 cm from the drop point, to the right and too near the base | Aim the item, not the fixed jaw, at the drop point |
+| P19 | The detector takes the placement sheet and pale patches on the table for litter, with up to 0.93 confidence | Dark clean surface; training pictures without litter (P8) |
 | P15 | `master` is far behind `dev`, and no branch is protected | Promote after a hardware test |
 
 ## Useful, easy to miss
