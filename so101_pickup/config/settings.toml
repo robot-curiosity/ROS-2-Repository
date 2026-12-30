@@ -50,9 +50,11 @@ servo_accel = 20
 
 [gripper]
 # Joint-angle (rad) values for open/closed are set during calibration.
-# Below this the jaw says nothing: a held paper ball stopped it at 2.7 percent, empty was 1.6 (Dec 24).
 # A grasp is only *suspected* when the jaw stalls short of closed by more than this:
-stall_gap_deg = 6.0
+# Real gaps so far, paper ball: about 1.7 empty or slipped (twice); about 3, 4.8, 5.4 and 6.9 held. Six tries, so a hint only.
+stall_gap_deg = 2.5
+# After closing, keep commanding this much tighter than where the jaw stopped (about 5 held it for whole carries, Dec 30).
+squeeze_deg = 5.0
 # ...and only *verified* by vision after lift (target gone from table / in jaw region).
 
 [pickup]
@@ -62,6 +64,9 @@ lift_height_m = 0.10
 # The fixed jaw goes down this far beside the object's centre, so the object is between the jaws.
 # Half the opening: about 9 cm was seen on Dec 24 (docs/PI_SESSION.md). Measure it; 0 = old behaviour.
 jaw_offset_m = 0.045
+# The held item is beside the fixed jaw, so that jaw lets go this far beside the drop point. From ONE low drop on Dec 30
+# (41 mm); two drops from 4 cm up were 54 and 78 mm off. Measure again; 0 = old behaviour.
+held_offset_m = 0.04
 object_height_m = 0.03        # APPROXIMATE height of the demo object; measure it
 # Gripper pitch for top-down grasps (rad, angle of tool z w.r.t. -Z base).
 approach_pitch_rad = 0.0

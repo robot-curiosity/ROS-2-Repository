@@ -7,6 +7,11 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 - **First pickups aimed by the detector on the real arm.** Camera and arm calibration passed on the desk, and the arm moved a paper ball in
   3 of 4 tries. Not scored as successes, because rise and hold were not measured. See [PI_SESSION.md](PI_SESSION.md); new problems P16 to P19.
+- **Fixed: the jaws closed again right after letting go** (P17), when the grip was "stalled".
+- **Changed: the item, not the fixed jaw, goes to the drop point** (P18). The jaw lets go 4 cm beside it, less at the edge of the reach.
+- **Fixed: a dry run no longer fails because the real item is still on the table** (P16).
+- The grip counts as holding something from 2.5 degrees of jaw gap, not 6, and the squeeze is its own setting (`squeeze_deg`, 5). From six
+  tries with a paper ball, so a hint; the camera still decides. None of these four has run on the real arm.
 - **Fixed: `so101_pickup` put the fixed jaw on top of the item.** Its reference point is the tip of the fixed jaw, and that was sent to
   the item's centre. It now goes 45 mm beside it (`jaw_offset_m`), as the `arm` node and `arm_aim.py` already do. Simulated only.
 - **Fixed: it lost its squeeze before lifting** (P13). It now keeps commanding 3 degrees tighter than where the jaw stopped.
