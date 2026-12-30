@@ -1,0 +1,117 @@
+{
+  "clean": {
+    "wins": 2,
+    "losses": 5,
+    "p": 0.453125
+  },
+  "ragged": {
+    "wins": 4,
+    "losses": 4,
+    "p": 1.0
+  },
+  "incomplete": {
+    "wins": 2,
+    "losses": 3,
+    "p": 1.0
+  },
+  "occluded": {
+    "wins": 3,
+    "losses": 4,
+    "p": 1.0
+  },
+  "perspective": {
+    "wins": 3,
+    "losses": 2,
+    "p": 1.0
+  },
+  "floor": {
+    "wins": 4,
+    "losses": 2,
+    "p": 0.6875
+  },
+  "mount": {
+    "wins": 2,
+    "losses": 0,
+    "p": 0.5
+  },
+  "bias": {
+    "wins": 6,
+    "losses": 7,
+    "p": 1.0
+  },
+  "offset2": {
+    "wins": 3,
+    "losses": 6,
+    "p": 0.5078125
+  },
+  "offset5": {
+    "wins": 6,
+    "losses": 5,
+    "p": 1.0
+  },
+  "offset10": {
+    "wins": 4,
+    "losses": 1,
+    "p": 0.375
+  },
+  "offset15": {
+    "wins": 2,
+    "losses": 4,
+    "p": 0.6875
+  },
+  "mixed": {
+    "wins": 5,
+    "losses": 9,
+    "p": 0.4239501953125
+  },
+  "delay80": {
+    "wins": 2,
+    "losses": 5,
+    "p": 0.453125
+  },
+  "delay150": {
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+  },
+  "validation_repeat_vs_single": {
+    "wins": 9,
+    "losses": 0,
+    "p": 0.00390625
+  },
+  "validation_diverse_vs_repeat": {
+    "wins": 0,
+    "losses": 1,
+    "p": 1.0
+  },
+  "validation_learned_vs_repeat": {
+    "wins": 0,
+    "losses": 0,
+    "p": 1.0
+  },
+  "validation_learned_vs_diverse": {
+    "wins": 1,
+    "losses": 0,
+    "p": 1.0
+  },
+  "test_repeat_vs_single": {
+    "wins": 11,
+    "losses": 0,
+    "p": 0.0009765625
+  },
+  "test_diverse_vs_repeat": {
+    "wins": 3,
+    "losses": 1,
+    "p": 0.625
+  },
+  "test_learned_vs_repeat": {
+    "wins": 1,
+    "losses": 1,
+    "p": 1.0
+  },
+  "test_learned_vs_diverse": {
+    "wins": 0,
+    "losses": 2,
+    "p": 0.5
+  }
+}

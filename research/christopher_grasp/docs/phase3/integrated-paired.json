@@ -1,0 +1,22 @@
+{
+  "offset5": {
+    "wins": 5,
+    "losses": 0,
+    "p": 0.0625
+  },
+  "offset10": {
+    "wins": 10,
+    "losses": 0,
+    "p": 0.001953125
+  },
+  "shared5": {
+    "wins": 3,
+    "losses": 0,
+    "p": 0.25
+  },
+  "bias": {
+    "wins": 7,
+    "losses": 0,
+    "p": 0.015625
+  }
+}
