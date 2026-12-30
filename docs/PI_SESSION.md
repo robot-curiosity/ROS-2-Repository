@@ -198,37 +198,46 @@ Log: `docs/real_logs/2026-12-30-desk-afternoon.jsonl`. Not filmed; rise and hold
 | 14:30 | Christopher | 1.2 cm | **53.5 deg** | **Missed, but the program called it a candidate success** |
 | 14:32 | Christopher | 1.2 cm | 1.8 deg | Missed |
 
-With 1.2 cm added: 6 of 9 gripped, 3 missed. The item in Christopher's runs was not recorded. A roll of tape was on the table at the end, so
-some of them may not have been the ball. Do not quote 6 of 9 as a rate for the ball.
+With 1.2 cm added: 6 of 9 gripped. Christopher asks to ignore the three misses at the end. The item in those seven runs was not recorded, and a
+roll of tape was on the table at the end. They stay in the table and the log, but do not quote a success rate from this session.
 
 - **The 1.2 cm is a stopgap**, chosen between two misses. The proper fix is `aim_session.py arm --redo` on the tag sheet.
 - **The drop fix works:** about 1 cm off in the two measured drops, against 4 to 10 cm in the morning.
 - **A large gap is not a grip either.** At 53.5 deg the jaw stopped far from closed and nothing was carried. The grip check has no upper limit.
 - **Settings:** as in the morning (14:12 at 45 deg/s, the rest at 30), and `jaw_offset_m` 0.042 from 14:18 on, because at 0.045 the fixed jaw would have left the workspace box.
 
-### Request: change the moving jaw
+### Request: a fork-shaped moving jaw
 
-Christopher asks for a change to the moving jaw. The points below are Claude's proposal from the logs, not a finished design.
+Christopher asks for this: **the moving jaw becomes a fork with two prongs, and the fixed jaw passes between them** as it closes. The fixed jaw stays as it is.
 
-| Problem | How sure |
+```
+seen from the tips          open                 closed
+
+  moving jaw (fork)     ||        ||          ||        ||
+                                              ||  [##]  ||
+  fixed jaw                  [##]
+```
+
+The missed picks are not part of the case for it (Christopher: ignore them; the item was not recorded). What it should bring, not tested: an item is
+held at three places instead of two, so it should turn and slide less, and thin items can be gripped because the jaws can close past each other.
+
+Not in the request, but the design has to settle these (Claude's notes):
+
+| Point | Why |
 |---|---|
-| With the aim about 1.2 cm short or 1.5 cm far, the ball squirts out, forward or back | 2 misses, ball measured by camera before and after. Assumes that +1.2 cm is the true aim |
-| Little room: the ball is 5 to 6 cm wide by the camera, the opening about 9 cm (seen Dec 24, not measured) | Rough numbers |
-| The moving jaw swings down from above, its tip 1.5 to 3 cm higher than the fixed one, so it may land on an item instead of beside it | Tip height seen Dec 24. That it caused the 53.5 deg stop is a guess |
+| Gap between the prongs = width of the fixed jaw at its widest overlapping part, plus play on both sides | Not measured, and no 3D model of the jaws is in this repository. Suggested start: 2 mm of play per side |
+| How far the prongs go past the fixed jaw, with a hard stop | They swing down as they close and may end lower than the fixed tip, which is only 0.9 cm above the table |
+| Prongs stiff enough not to spread or twist | A prong that bends inwards rubs on the fixed jaw or jams |
+| Same servo horn, opening at least as wide as now | The ball is 5 to 6 cm wide by the camera; the opening is about 9 cm (seen Dec 24, not measured) |
 
-Asked for, in this order:
+**Measure first, 12 V off:** width and thickness of the fixed jaw from the tip to where the prongs would reach, the opening at the tips, and the height of
+both tips when open and closed.
 
-1. **A wider, slightly cupped tip** on the moving jaw, so that an item cannot slide out forward or back when the aim is 1 to 1.5 cm off.
-2. **A tip that reaches down level with the fixed one while open,** so that it comes in from the side.
-3. **A soft, replaceable pad** (rubber or TPU) on the gripping face.
+**After fitting it:** move it by hand through its whole range before any power. Then set the gripper's closed position and limits again, and
+`stall_gap_deg`, `jaw_offset_m` and `held_offset_m`: "closed" is no longer jaw against jaw, so the old empty reading (about 1.7 deg) does not hold. Then
+film 10 picks each with the old and the new jaw, same ball, same places.
 
-It must still fit the same servo horn, clear the table with the tips 0.9 cm up, and open at least as far as now.
-
-**Before anyone prints:** measure the opening at the tips and halfway in, and both tip heights when open (12 V off). Then film the old and the new jaw,
-10 picks each with the same ball: 5 aimed at its centre, 5 aimed 1.5 cm off. The new jaw is better only if it holds more of the second five.
-
-This reopens the Dec 24 decision to wait with a redesign until pads are tested (`DECISIONS.md`). Bryan and Christopher decide. Taping a pad on
-the present jaw first is the cheapest test. A new jaw also needs `jaw_offset_m`, `held_offset_m` and `stall_gap_deg` set again.
+This reopens the Dec 24 decision to wait with a redesign until pads are tested (`DECISIONS.md`). Bryan and Christopher decide.
 
 ## Best use of the first two hours
 
