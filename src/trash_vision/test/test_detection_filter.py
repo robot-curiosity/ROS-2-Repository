@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from trash_vision.detection_filter import (
-    Candidate, DetectionFilter, in_region, parse_regions)
+    Candidate, DetectionFilter, drop_parts, in_region, parse_regions)
 
 
 def cand(x=0.5, y=0.5, conf=0.8, dist=None, size=0.05):
@@ -125,3 +125,12 @@ def test_detector_node_feeds_empty_frames_to_the_filter():
     empty = text.split('if num_boxes == 0:', 1)[1].split('return', 1)[0]
     assert 'self.detection_filter.update([])' in empty
 
+
+
+def test_cap_inside_the_bottle_box_is_not_a_second_target():
+    bottle = Candidate(0.30, 0.40, 0.60, 0.55, 0.80, 1.00)
+    cap = Candidate(0.55, 0.44, 0.605, 0.56, 0.95, 0.95)
+    other = Candidate(0.58, 0.50, 0.75, 0.70, 0.70, 0.90)
+    assert drop_parts([cap, bottle, other]) == [bottle, other]
+    keep = DetectionFilter(confirm_frames=1, window_frames=1)
+    assert keep.update([cap, bottle]) is bottle     # not the nearer cap

@@ -17,6 +17,8 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
   "yes" that neither the item nor the limp arm has moved. A dry run that does not finish now ends with an error code.
 - `settle_tolerance_deg` 4 to 6: on Dec 24 the shoulder rested 4.2 degrees off, which would have stopped the run.
 - The gesture page is reachable from the Pi only when it runs live (P12). All of this is tested in simulation only.
+- **Fixed: the robot's detector stayed blind after the camera stream broke**, and died if the camera started later than it did. It now
+  connects again by itself. It also joins a bottle and its cap into one item.
 - New: `so101_pickup/scripts/aim_session.py`, camera and arm calibration by pressing Enter at 9 spots each, then the pickup.
 - New: [CAMERA_AIM.md](../so101_pickup/docs/CAMERA_AIM.md), the short way from fitted camera to a pickup the detector aims, with a
   printable placement sheet.

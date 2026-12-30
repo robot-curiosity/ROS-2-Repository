@@ -126,3 +126,41 @@ def test_timer_period_from_rate_parameter():
     assert abs(fg.timer_period_s(0.0) - 2.0) < 1e-9   # clamped to 0.5 Hz
     assert abs(fg.timer_period_s(1000.0) - 1 / 60.0) < 1e-9
     assert abs(fg.timer_period_s('bad') - 0.1) < 1e-9
+
+
+class FakeCapture:
+    """Gives `frames` good frames, then only failures."""
+
+    def __init__(self, frames, opened=True):
+        self.frames, self.opened, self.released = frames, opened, False
+
+    def isOpened(self):  # noqa: N802
+        return self.opened
+
+    def read(self):
+        self.frames -= 1
+        return (True, 'f') if self.frames >= 0 else (False, None)
+
+    def release(self):
+        self.released = True
+
+
+def test_stream_that_is_late_and_then_breaks_comes_back():
+    clock, events = Clock(), []
+    captures = [FakeCapture(0, opened=False), FakeCapture(2), FakeCapture(9)]
+    queue = list(captures)
+    stream = fg.ReconnectingStream(
+        lambda: queue.pop(0), failures=3, retry_s=2.0, clock=clock,
+        on_event=events.append)
+    assert stream.read() == (False, None)       # camera not started yet
+    assert len(queue) == 2 and captures[0].released
+    assert stream.read() == (False, None) and len(queue) == 2   # waits 2 s
+    clock.t = 2.0
+    assert stream.read() == (True, 'f') and stream.read() == (True, 'f')
+    for _ in range(3):
+        assert stream.read()[0] is False
+    assert captures[1].released
+    clock.t = 5.0
+    assert stream.read() == (True, 'f')
+    assert events[-2:] == ['camera stream lost, opening it again',
+                           'camera stream open']

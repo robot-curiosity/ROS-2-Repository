@@ -230,13 +230,12 @@ class TrashDetector(Node):
         )
 
         # Camera (self.camera is the ground-projection pose):
-        self.capture = cv2.VideoCapture(camera_source)
-
-        # Validation:
-        if not self.capture.isOpened():
-            raise RuntimeError(
-                f'Could not open camera source: {camera_source}'
-            )
+        # Opens again by itself when the stream is late or breaks off:
+        self.capture = frame_grabber.ReconnectingStream(
+            lambda: cv2.VideoCapture(camera_source),
+            on_event=lambda text: self.get_logger().warning(
+                f'{text}: {camera_source}', throttle_duration_sec=10.0),
+        )
 
         # Variables (Assignment):
         # Frame:
@@ -916,8 +915,7 @@ class TrashDetector(Node):
 
         # Camera:
         self.grabber.stop()
-        if self.capture.isOpened():
-            self.capture.release()
+        self.capture.release()
 
         # Node:
         super().destroy_node()

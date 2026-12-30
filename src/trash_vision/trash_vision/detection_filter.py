@@ -53,6 +53,25 @@ def in_region(candidate: Candidate, regions: Sequence[tuple]) -> bool:
                for x1, y1, x2, y2 in regions)
 
 
+def drop_parts(candidates: Sequence[Candidate], inside=0.8):
+    """
+    Leave out boxes that lie (almost) inside a bigger one.
+
+    A bottle's cap was boxed as a second object in about a third of the
+    results on Dec 24, 2026.
+    """
+    def area(c):
+        return max(c.x2 - c.x1, 0.0) * max(c.y2 - c.y1, 0.0)
+
+    def covered(c, big):
+        w = min(c.x2, big.x2) - max(c.x1, big.x1)
+        h = min(c.y2, big.y2) - max(c.y1, big.y1)
+        return (w > 0 and h > 0 and area(big) > area(c)
+                and w * h >= inside * area(c))
+    return [c for c in candidates
+            if not any(covered(c, big) for big in candidates)]
+
+
 class _Track:
 
     def __init__(self, center, window):
@@ -96,8 +115,7 @@ class DetectionFilter:
 
     def update(self, candidates: Sequence[Candidate]) -> Optional[Candidate]:
         """Feed one frame (possibly empty); return the best confirmed one."""
-        usable = [c for c in candidates
-                  if self._is_usable(c)]
+        usable = drop_parts([c for c in candidates if self._is_usable(c)])
         for track in self._tracks:
             track.matched_now = False
             track.candidate = None
