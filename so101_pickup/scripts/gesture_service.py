@@ -3,6 +3,7 @@
 
   SIM (default): the servo bus is never opened. A simulated arm starts from a made-up pose
                  and limits, or from --sim-pose FILE (servo_dump.py format).
+                 (LIVE: page on this machine only; from a laptop: ssh -L 8091:127.0.0.1:8091 <pi>)
   LIVE (--live): only if every [physical] gate in settings.toml is true; every gesture also
                  needs an operator click on "Approve" in the UI within approval_timeout.
 
@@ -295,6 +296,10 @@ def make_handler(svc: Service):
     return H
 
 
+def listen_address(live: bool) -> str:
+    return "127.0.0.1" if live else "0.0.0.0"
+
+
 def _sigterm(*_):
     raise KeyboardInterrupt
 
@@ -310,8 +315,9 @@ def main():
     svc = Service(a.live, a.sim_pose)
     threading.Thread(target=svc.vision_loop, daemon=True).start()
     threading.Thread(target=svc.exec_loop, daemon=True).start()
-    srv = ThreadingHTTPServer(("0.0.0.0", G["http_port"]), make_handler(svc))
-    log(f"UI: http://<pi-ip>:{G['http_port']}/  mode={'LIVE' if svc.live else 'SIM'}")
+    # The page has no login and its button approves a live move, so live is reachable from this machine only.
+    srv = ThreadingHTTPServer((listen_address(svc.live), G["http_port"]), make_handler(svc))
+    log(f"UI: http://{'127.0.0.1' if svc.live else '<pi-ip>'}:{G['http_port']}/  mode={'LIVE' if svc.live else 'SIM'}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

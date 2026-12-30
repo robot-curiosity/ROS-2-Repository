@@ -45,6 +45,64 @@ class LatestFrame:
             return self._frame, self._seq, self._clock() - self._time
 
 
+class ReconnectingStream:
+    """Camera stream that opens itself again after it broke.
+
+    ``open_fn()`` returns an object with ``isOpened``, ``read`` and
+    ``release`` (a cv2.VideoCapture). A stream that ended never gives another
+    frame, so without this the robot would stay blind until a restart.
+    """
+
+    def __init__(self, open_fn, failures=20, retry_s=2.0,
+                 clock=time.monotonic, on_event=None):
+        """Remember how to open the stream; the first read opens it."""
+        self._open = open_fn
+        self._limit = failures
+        self._retry_s = retry_s
+        self._clock = clock
+        self._event = on_event or (lambda text: None)
+        self._capture = None
+        self._bad = 0
+        self._next_try = -math.inf
+
+    def read(self):
+        """Return (ok, frame); reopen after ``failures`` bad reads."""
+        if self._capture is None and not self._connect():
+            return False, None
+        try:
+            ok, frame = self._capture.read()
+        except Exception:
+            ok, frame = False, None
+        if ok and frame is not None:
+            self._bad = 0
+            return True, frame
+        self._bad += 1
+        if self._bad >= self._limit:
+            self._event('camera stream lost, opening it again')
+            self.release()
+        return False, None
+
+    def _connect(self):
+        now = self._clock()
+        if now < self._next_try:
+            return False
+        self._next_try = now + self._retry_s
+        capture = self._open()
+        if not capture.isOpened():
+            capture.release()
+            self._event('camera stream not available, trying again')
+            return False
+        self._capture, self._bad = capture, 0
+        self._event('camera stream open')
+        return True
+
+    def release(self):
+        """Close the stream; the next read opens it again."""
+        if self._capture is not None:
+            self._capture.release()
+            self._capture = None
+
+
 class FrameGrabber:
     """Reads ``read_fn() -> (ok, frame)`` in a thread into a LatestFrame."""
 

@@ -22,6 +22,7 @@ user `christopherg`, who is in the `docker` group. Edits to `robot.yaml` count a
 
 - Camera: the container reads the stream at `detector.camera_source`. Start it outside the container:
   `rpicam-vid -t 0 -n --width 1280 --height 720 --framerate 15 --codec mjpeg --autofocus-mode manual --lens-position 1.0 --listen -o tcp://127.0.0.1:8888`.
+  For a run without anyone watching, put it in a loop: `while true; do rpicam-vid ...; sleep 1; done`. The detector connects again by itself.
   (The focus is fixed at 1 m so the calibration stays valid.) Only one program can use the camera, so stop Christopher's vision page first.
 - Arm: set `arm.so101_pickup_dir: "/repo/so101_pickup"`. Christopher's calibration is mounted read-only.
 - Starting on boot (`deploy/`) is for a Pi with ROS installed directly, not for Docker.

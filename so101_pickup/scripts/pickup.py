@@ -31,11 +31,13 @@ from so101_pickup.executor import Executor  # noqa: E402
 from so101_pickup.feetech import BusError, FeetechBus  # noqa: E402
 from so101_pickup.hardware_lock import HardwareLocked  # noqa: E402
 from so101_pickup.planner import Leg, PickupPlan, PlanError, interpolate_leg, plan_pickup, preflight  # noqa: E402
-from so101_pickup.runtime import (CAMERA_CAL_PATH, CFG, IDS, append_jsonl, confirm, fresh_stable_target,  # noqa: E402
-                                  kinematics, load_joint_cal, vision_state)
+from so101_pickup.pickup_checks import (arm_moved, left_on_table, limit_to_calibration, outside_limits,  # noqa: E402
+                                        watch_reachable)
+from so101_pickup.runtime import (CAMERA_CAL_PATH, CFG, IDS, append_jsonl, confirm, kinematics,  # noqa: E402
+                                  load_joint_cal, vision_state)
 
 PAN_AXIS_X, TABLE_Z = 0.0388353, -0.0024
-LEFT_ON_TABLE_PX = 25.0
+MOVED_M = 0.015              # item moved more than this between planning and the typed yes: plan again
 
 
 def log(msg):
@@ -53,43 +55,22 @@ def get_target(a):
     if cam is None or not cam.validated:
         raise SystemExit("no VALIDATED camera calibration (camera/arm not yet secured+calibrated); "
                          "use --target FWD_CM LEFT_CM for a tape-measured target")
-    st, why = fresh_stable_target()
-    if st is None:
-        raise SystemExit(f"no fresh, stable target: {why}")
-    u, v = st["selection"]["center_px"]
-    x, y, _ = cam.pixel_to_table(u, v)
-    return np.array([x, y, z]), {"source": "vision", "px": [u, v], "conf": st["selection"]["detection"]["conf"],
-                                 "frame_age_s": time.time() - st["frame_time"]}, (u, v)
+    seen, why = watch_reachable(vision_state, cam, CFG)
+    if seen is None:
+        raise SystemExit(f"no fresh, stable target within reach: {why}")
+    det, (x, y), frame_time = seen
+    return np.array([x, y, z]), {"source": "vision", "px": [det.cx, det.cy], "conf": det.conf,
+                                 "frame_age_s": time.time() - frame_time}, (det.cx, det.cy)
 
 
-def object_still_on_table(px) -> str:
-    """After lift: 'yes' if the object is still detected at its original pixel spot."""
-    try:
-        st = vision_state()
-    except Exception as exc:  # noqa: BLE001
-        return f"unknown (vision unreachable: {exc})"
-    if time.time() - (st.get("frame_time") or 0) > CFG["pickup"]["max_frame_age_s"]:
-        return "unknown (stale frame)"
-    for d in st.get("detections", []):
-        cx, cy = (d["x1"] + d["x2"]) / 2, (d["y1"] + d["y2"]) / 2
-        if d["conf"] >= CFG["pickup"]["min_confidence"] and math.hypot(cx - px[0], cy - px[1]) < LEFT_ON_TABLE_PX:
-            return "yes"
-    return "no"
-
-
-def recovery_plan(io, kin, cal, start_q):
-    """Open the jaws, then straight up to approach height, from the MEASURED pose."""
+def recovery_plan(io, kin, cal, up_q):
+    """Open the jaws, then go to the raised pose `up_q` of the plan. Joint moves from the MEASURED pose, held inside the
+    limits: following a straight line from a pose that sagged a few degrees was refused every time in simulation."""
     ticks = io.read_ticks()
-    q = np.array(cal.ticks_to_q(ticks))
-    grip = cal.gripper.to_fraction(ticks["gripper"])
-    p = kin.tcp_position(q)
-    up = p.copy()
-    up[2] = min(p[2] + CFG["pickup"]["approach_height_m"], CFG["workspace"]["z_max_m"])
-    r = kin.solve(up, tilt_rad=float(math.acos(np.clip(-kin.approach_dir(q)[2], -1, 1))), wrist_roll=float(q[4]), seed=q)
-    if not r.ok:
-        raise PlanError(f"recovery IK failed: {r.message}")
-    legs = [Leg("recover_open", "gripper", q, q, grip, 1.0, False), Leg("recover_up", "linear", q, r.q, 1.0, 1.0, False)]
-    plan = PickupPlan(p, up, legs, [])
+    q = np.clip(np.array(cal.ticks_to_q(ticks)), kin.lower, kin.upper)
+    grip = float(np.clip(cal.gripper.to_fraction(ticks["gripper"]), 0.0, 1.0))
+    legs = [Leg("recover_open", "gripper", q, q, grip, 1.0, False), Leg("recover_up", "joint", q, up_q, 1.0, 1.0, False)]
+    plan = PickupPlan(kin.tcp_position(q), kin.tcp_position(up_q), legs, [])
     for leg in legs:
         interpolate_leg(leg, kin, CFG)
     preflight(plan, kin, cal, CFG)
@@ -107,6 +88,7 @@ def main():
         CFG["deposit"] = {"x_m": a.deposit[0] / 100 + PAN_AXIS_X, "y_m": a.deposit[1] / 100,
                           "z_m": a.deposit[2] / 100 + TABLE_Z}
     kin, cal = kinematics(), load_joint_cal()
+    limit_to_calibration(kin, cal)
     target, tinfo, px = get_target(a)
     log(f"target {np.round(target, 3)} m from {tinfo}")
 
@@ -132,6 +114,11 @@ def main():
     else:
         start_q, start_grip = np.array(cal.ticks_to_q(start_ticks)), cal.gripper.to_fraction(start_ticks["gripper"])
 
+    bad = outside_limits(start_q, kin)
+    if bad:
+        bus.close()
+        raise SystemExit("the arm starts outside its limits: " + "; ".join(bad) + ". Turn that joint back by hand, then try again")
+
     try:
         plan = plan_pickup(target, start_q, start_grip, kin, cal, CFG)
     except PlanError as exc:
@@ -147,6 +134,17 @@ def main():
         if not confirm("LIVE pickup: operator present, hand near power/E-stop, area clear?"):
             sys.exit("not executed")
         io = ServoIO(bus, IDS)
+        # Planning and the typed yes take a while; the limp arm or the item may have moved since.
+        if px is not None:
+            now_at = get_target(a)[0]
+            moved = float(np.linalg.norm(now_at - target))
+            if moved > MOVED_M:
+                bus.close()
+                raise SystemExit(f"the item is now {moved * 100:.1f} cm from where it was planned; run this again")
+        moved = arm_moved(start_ticks, io.read_ticks())
+        if moved:
+            bus.close()
+            raise SystemExit(f"the arm moved since it was planned ({moved}); nothing was switched on, run this again")
         io.configure(CFG["motion"]["arm_torque_limit"], CFG["motion"]["gripper_torque_limit"], CFG["motion"]["servo_accel"])
         io.engage()
     else:
@@ -160,11 +158,16 @@ def main():
     verdict = {"left_on_table": None}
 
     def after_leg(leg, res):
+        if leg.name == "descend":
+            tip = kin.tcp_position(np.array(cal.ticks_to_q(io.read_ticks())))
+            off = (tip - kin.tcp_position(leg.q_to)) * 1000
+            log(f"jaw tip is off its planned place by {off[0]:+.0f} mm forward, {off[1]:+.0f} left, {off[2]:+.0f} up")
         if leg.name == "close" and res.grasp == "empty":
-            log("grasp EMPTY (jaw closed fully): aborting, will open + retreat")
-            return False
+            # Not proof: on Dec 24 a held paper ball stopped the jaw at 2.7 percent, empty was 1.6. Opening here would
+            # drop it, so lift and look. The jaw keeps its closed command.
+            log("jaw closed almost fully: a thin or soft item, or nothing. Lifting to find out")
         if leg.name == "lift" and px is not None:
-            verdict["left_on_table"] = object_still_on_table(px)
+            verdict["left_on_table"] = left_on_table(vision_state, px, CFG)
             log(f"post-lift vision: object still at original spot? {verdict['left_on_table']}")
             if verdict["left_on_table"] == "yes":
                 return False
@@ -172,18 +175,19 @@ def main():
 
     res = Executor(io, cal, CFG, on_leg_done=after_leg, log=log).run(plan)
     recovery = None
-    if res.stopped_in in ("close", "lift") and res.reason == "aborted by check after leg":
+    if res.stopped_in == "lift" and res.reason == "aborted by check after leg":
         try:
-            recovery = Executor(io, cal, CFG, log=log).run(recovery_plan(io, kin, cal, start_q))
+            up_q = next(leg for leg in plan.legs if leg.name == "lift").q_to
+            recovery = Executor(io, cal, CFG, log=log).run(recovery_plan(io, kin, cal, up_q))
             log(f"recovery: {recovery.reason}")
         except PlanError as exc:
             log(f"recovery not planned ({exc}); HOLDING measured pose")
 
     if res.stopped_in is None:
-        auto = "candidate success (grip stalled on object" + (
-            ", vision: not left on table)" if verdict["left_on_table"] == "no" else ", no vision confirmation)")
-        if res.grasp != "stalled":
-            auto = "completed motion WITHOUT a stalled grip -> not a pickup"
+        jaw = "grip stalled on object" if res.grasp == "stalled" else "jaw almost closed: thin item or nothing"
+        gone = verdict["left_on_table"] == "no"
+        auto = ("candidate success" if gone or res.grasp == "stalled" else "NOT KNOWN whether it held anything") + (
+            f" ({jaw}, {'vision: not left on table' if gone else 'no vision confirmation'})")
     else:
         auto = f"stopped in {res.stopped_in}: {res.reason}"
     log(f"RESULT ({'LIVE' if a.execute else 'DRY RUN'}): {auto}; max tracking err {res.max_tracking_err_deg:.1f} deg")
@@ -206,6 +210,8 @@ def main():
             "scripts/arm_tool.py release --execute")
     if bus:
         bus.close()
+    elif res.stopped_in is not None:
+        sys.exit(3)         # a dry run that did not finish must not lead to a live one
 
 
 if __name__ == "__main__":

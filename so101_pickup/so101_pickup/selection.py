@@ -47,6 +47,18 @@ class Selection:
         return d
 
 
+def drop_parts(detections: list[Detection], inside: float = 0.8) -> list[Detection]:
+    """Leave out boxes that lie (almost) inside a bigger one: a bottle's cap is often boxed on its own."""
+    def area(d):
+        return max(d.x2 - d.x1, 0.0) * max(d.y2 - d.y1, 0.0)
+
+    def covered(d, big):
+        w = min(d.x2, big.x2) - max(d.x1, big.x1)
+        h = min(d.y2, big.y2) - max(d.y1, big.y1)
+        return w > 0 and h > 0 and area(big) > area(d) and w * h >= inside * area(d)
+    return [d for d in detections if not any(covered(d, big) for big in detections)]
+
+
 class TargetSelector:
     def __init__(self, min_stable_frames: int = 5, max_jitter_px: float = 12.0,
                  min_confidence: float = 0.45, max_frame_age_s: float = 0.5):
@@ -67,7 +79,7 @@ class TargetSelector:
         if age > self.max_frame_age_s:
             self.reset()
             return Selection(None, False, 0, f"stale frame ({age:.2f}s old)", frame_time, frame_id)
-        cands = [d for d in detections if d.conf >= self.min_confidence]
+        cands = drop_parts([d for d in detections if d.conf >= self.min_confidence])
         if not cands:
             self.reset()
             return Selection(None, False, 0, "no detection above confidence", frame_time, frame_id)

@@ -124,7 +124,7 @@ detector:
     process_rate_hz: 10.0     # max detector cycles per second (Hz); frames are always the newest, measured rate is on /vision/fps
     deadband: 0.12            # normalized horizontal error treated as centred
     mapping_upload_url: "http://192.168.0.102:5000/frame"  # map server upload URL
-    mapping_enabled: true     # upload frames to the map server
+    mapping_enabled: false    # true = upload a camera frame every mapping_interval_seconds, not encrypted; set mapping_upload_url first
     mapping_interval_seconds: 2.0   # seconds between map uploads
     mapping_jpeg_quality: 80        # JPEG quality 1..100 for uploads
     gpt_fallback_enabled: false   # cloud vision stays off until on-device pickup works
