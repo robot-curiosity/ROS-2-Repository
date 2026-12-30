@@ -1,4 +1,7 @@
 # Camera mount and bench calibration checklist (Saturday 2026-12-26)
+> **To aim a pickup with the detector, use [CAMERA_AIM.md](CAMERA_AIM.md) instead. It is shorter.** `pickup.py` does not read the
+> `cal.json` made here. This checklist is for the 1 mm cube work, with the camera looking straight down.
+
 Camera and ruler only. **12 V stays off, the servo lock stays closed, all four gates stay false.** The arm is parked outside the view and
 is not moved, by hand or by motor. Run from `so101_pickup/`:
 `PY=~/robot-arm/.venv/bin/python`, `BOX=scripts/in_vision_container.sh`, `D=~/so101-data/precision/day1`

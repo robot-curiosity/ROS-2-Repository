@@ -47,6 +47,19 @@ def arm_xy():
     return kinematics().tcp_position(np.array(cal.ticks_to_q(ticks)))[:2]
 
 
+def store(u, v, x, y, conf):
+    n = len(load_points())
+    rec = {"time": time.strftime("%H:%M:%S"), "px": [u, v], "xy_m": [x, y], "conf": conf,
+           "role": "holdout" if n % 3 == 2 else "fit"}
+    with open(PTS, "a") as fh:
+        fh.write(json.dumps(rec) + "\n")
+    print(f"  point {n} ({rec['role']}): px=({u:.0f},{v:.0f}) -> ({x:.3f},{y:.3f}) m")
+
+
+def save_point(px, spot_cm, conf):
+    store(*px, spot_cm[0] / 100 + PAN_AXIS_X, spot_cm[1] / 100, conf)
+
+
 def collect():
     while True:
         s = input("Object on mark. Enter 'fwd_cm left_cm', 'arm', or blank to finish: ").strip()
@@ -66,12 +79,7 @@ def collect():
                 print("  need two numbers")
                 continue
             x, y = f / 100 + PAN_AXIS_X, l / 100
-        n = len(load_points())
-        rec = {"time": time.strftime("%H:%M:%S"), "px": [u, v], "xy_m": [x, y], "conf":
-               st["selection"]["detection"]["conf"], "role": "holdout" if n % 3 == 2 else "fit"}
-        with open(PTS, "a") as fh:
-            fh.write(json.dumps(rec) + "\n")
-        print(f"  point {n} ({rec['role']}): px=({u:.0f},{v:.0f}) -> ({x:.3f},{y:.3f}) m")
+        store(u, v, x, y, st["selection"]["detection"]["conf"])
 
 
 def fit():

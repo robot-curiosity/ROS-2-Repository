@@ -118,11 +118,10 @@ class Executor:
             # does not keep pulling hard against the object and trip overload (arm-sim lesson).
             closing_dir = 1 if cmd > last else -1
             hold = int(last + closing_dir * min(gap, self.stall_gap_ticks / 2))
-            final = dict(self.io.read_ticks())
-            final["gripper"] = hold
             arm_cmd = dict(leg.waypoints_ticks[-1])
             arm_cmd["gripper"] = hold
             self.io.write_goals(arm_cmd)
+            self._grip_hold = hold      # the COMMAND: holding the measured position would drop the squeeze
         self.log(f"grip: cmd {cmd} reached {last} gap {res.grip_gap_deg:.1f} deg -> {res.grasp}")
 
     def run(self, plan: PickupPlan) -> ExecResult:
@@ -141,7 +140,6 @@ class Executor:
                 meas = self._stream(leg, res)
                 if leg.name == "close":
                     self._classify_grip(leg, meas, res)
-                    self._grip_hold = self.io.read_ticks()["gripper"]
                 res.completed_legs.append(leg.name)
                 if self.on_leg_done is not None and self.on_leg_done(leg, res) is False:
                     res.stopped_in, res.reason = leg.name, "aborted by check after leg"

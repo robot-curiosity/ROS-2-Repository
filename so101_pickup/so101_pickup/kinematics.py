@@ -127,6 +127,12 @@ class SO101Kinematics:
     def approach_dir(self, q) -> np.ndarray:
         return self.fk(q)[:3, :3] @ self.approach_local
 
+    def jaw_side(self, q) -> np.ndarray:
+        """Horizontal unit vector from the fixed jaw (the TCP) towards the moving jaw."""
+        d = -self.fk(q)[:3, 0]
+        d[2] = 0.0
+        return d / np.linalg.norm(d)
+
     def within_limits(self, q, margin_rad: float = 0.0) -> bool:
         q = np.asarray(q)[:5]
         eps = 1e-9
