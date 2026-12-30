@@ -252,4 +252,26 @@ def test_squeeze_is_kept_after_closing(kin):
     lift = next(leg for leg in plan.legs if leg.name == "lift")
     assert res.grasp == "stalled"
     commanded = {wp["gripper"] for wp in lift.waypoints_ticks}
-    assert len(commanded) == 1 and 2300 - commanded.pop() == pytest.approx(34, abs=2)    # 3 degrees tighter
+    assert len(commanded) == 1 and 2300 - commanded.pop() == pytest.approx(57, abs=2)    # 5 degrees tighter
+
+
+def test_jaws_stay_open_after_letting_go(kin):
+    cfg, cal = fast_cfg(), make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    io = _sim_for(plan, cal, gripper_block_ticks=2300)
+    res = Executor(io, cal, cfg, log=lambda *_: None).run(plan)
+    assert res.stopped_in is None and res.grasp == "stalled"
+    opened = cal.gripper.to_ticks(1.0)
+    release, retreat = plan.legs[-2:]
+    assert release.waypoints_ticks[-1]["gripper"] == opened
+    assert {wp["gripper"] for wp in retreat.waypoints_ticks} == {opened}
+
+
+@pytest.mark.parametrize("deposit_y, aside", [(-0.05, 0.04), (0.10, 0.02)])     # 0.10: the full offset leaves the box
+def test_item_and_not_the_jaw_goes_to_the_drop_point(kin, deposit_y, aside):
+    cfg = cfg_with_deposit()
+    cfg["deposit"] = {"x_m": 0.199, "y_m": deposit_y, "z_m": 0.0126}
+    plan = plan_pickup((0.215, -0.05, 0.015), np.radians([0, 0, 0, 0, -90]), 0.0, kin, make_wide_cal(), cfg)
+    q = next(leg for leg in plan.legs if leg.name == "lower").q_to
+    item = kin.tcp_position(q) + aside * kin.jaw_side(q)
+    assert np.linalg.norm((item - plan.deposit_xyz)[:2]) < 0.004

@@ -86,7 +86,6 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
             raise PlanError(f"{name} point {np.round(p, 3)} is outside the workspace box {ws}")
     above = grasp + np.array([0, 0, pk["approach_height_m"]])
     lifted = grasp + np.array([0, 0, pk["lift_height_m"]])
-    dep_above = deposit + np.array([0, 0, pk["approach_height_m"]])
 
     roll = float(start_q[4])  # keep the current wrist roll: yaw is not controlled (5 DOF)
 
@@ -115,8 +114,9 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
     q_above = ik(above)
     q_grasp = ik(grasp, seed=q_above)
     q_lift = ik(lifted, seed=q_grasp)
-    q_dep_above = ik(dep_above, seed=q_lift)
-    q_dep = ik(deposit, seed=q_dep_above)
+    q_dep_above, q_dep, aside = _drop_poses(deposit, pk, ws, kin, ik, q_lift)
+    notes.append(f"fixed jaw lets go {aside * 1000:.0f} mm beside the drop point, so that the item lands on it" + (
+        "" if aside >= held_offset(pk) else f"; the reach allows no more, expect it about {(held_offset(pk) - aside) * 100:.0f} cm off"))
     start_q = np.asarray(start_q, float)
     OPEN, CLOSED = 1.0, 0.0
 
@@ -136,6 +136,29 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
         interpolate_leg(leg, kin, cfg)
     preflight(plan, kin, cal, cfg)
     return plan
+
+
+def held_offset(pk) -> float:
+    return pk.get("held_offset_m", 0.04) if pk.get("jaw_offset_m", 0.0) else 0.0
+
+
+def _drop_poses(deposit, pk, ws, kin, ik, seed):
+    """(q above, q at the drop, offset used). The item is beside the fixed jaw, so that jaw stops short of the drop point.
+    Near the edge of the reach the offset is halved, then left out: a drop a little off beats no pickup."""
+    up = np.array([0, 0, pk["approach_height_m"]])
+    full = held_offset(pk)
+    for offset in ((full, full / 2, 0.0) if full else (0.0,)):
+        try:
+            tip = deposit
+            for _ in range(4 if offset else 0):
+                tip = deposit - offset * kin.jaw_side(ik(tip + up, seed=seed))
+            if offset and not inside_box(tip, ws):
+                continue
+            q_above = ik(tip + up, seed=seed)
+            return q_above, ik(tip, seed=q_above), offset
+        except PlanError:
+            if not offset:
+                raise
 
 
 def interpolate_leg(leg: Leg, kin: SO101Kinematics, cfg: dict) -> None:

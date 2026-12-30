@@ -35,9 +35,7 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P10 | The Pi reported undervoltage and throttling | 5 V 5 A supply, cooler |
 | P11 | Jaw friction, jaw opening and bag drop are not measured | Three hand tests in `HARDWARE_TESTS.md`, no power needed |
 | P14 | Nothing starts on boot when ROS runs in Docker | After the first field test |
-| P16 | `aim_session.py pick` can never reach the real pickup: its dry run asks the camera whether the item is gone, the real item is still there, so it always ends with an error | Skip that check in a dry run. Until then run `pickup.py` without and then with `--execute` |
-| P17 | `so101_pickup` closes the jaws again right after letting go, when the grip was "stalled": `retreat` in `executor.py` keeps the closed command. Read from the code | Leave `retreat` out of that list |
-| P18 | `so101_pickup` drops items 4 to 10 cm from the drop point, to the right and too near the base | Aim the item, not the fixed jaw, at the drop point |
+| P18 | Items landed 4 to 8 cm beside the drop point on Dec 30, and 2 to 6 cm too near the base. The sideways part is now corrected by 4 cm (`held_offset_m`, from one low drop); the other part is not explained | Let go at 1.5 cm, not 4. Measure 5 drops, then set `held_offset_m` |
 | P19 | The detector takes the placement sheet and pale patches on the table for litter, with up to 0.93 confidence | `pick` now ignores boxes over 16 cm wide both ways (the sheet). Pale patches remain: dark clean surface; training pictures without litter (P8) |
 | P15 | `master` is far behind `dev`, and no branch is protected | Promote after a hardware test |
 

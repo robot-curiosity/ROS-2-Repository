@@ -1,7 +1,7 @@
 # From fitted camera to a pickup the detector aims
 
 Three steps, run from `so101_pickup/`. First run on the real arm on Dec 30:
-`camera` and `arm` passed; `pick` cannot get past its dry run (P16 in [PROBLEMS.md](../../docs/PROBLEMS.md)). Results and lessons: [PI_SESSION.md](../../docs/PI_SESSION.md).
+`camera` and `arm` passed; `pick` stopped after its dry run (P16, fixed since). Results and lessons: [PI_SESSION.md](../../docs/PI_SESSION.md).
 **The detector sees the white sheet as litter:** mark the spots on a dark table and take the sheet away before `camera`. Reach numbers are from simulation.
 Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) first.
 

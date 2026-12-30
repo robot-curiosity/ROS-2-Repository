@@ -4,6 +4,7 @@ deposit -> release -> retreat.
 
 DRY RUN (default): reads the arm's measured pose read-only (if the bus is free),
 plans + preflights the full trajectory and executes it on a simulated arm.
+The dry run does not ask the camera whether the item is gone.
 LIVE: --execute plus typed confirmation; refuses unless joint + gripper calibration
 are validated, the camera calibration is validated (when using vision) and a deposit
 pose is configured.
@@ -17,7 +18,6 @@ Outcomes are appended to logs/attempts.jsonl. A pickup is recorded as successful
 from the operator's own observation; the software verdict is at best "candidate".
 """
 import argparse
-import math
 import sys
 import time
 from pathlib import Path
@@ -166,8 +166,8 @@ def main():
             # Not proof: on Dec 24 a held paper ball stopped the jaw at 2.7 percent, empty was 1.6. Opening here would
             # drop it, so lift and look. The jaw keeps its closed command.
             log("jaw closed almost fully: a thin or soft item, or nothing. Lifting to find out")
-        if leg.name == "lift" and px is not None:
-            verdict["left_on_table"] = left_on_table(vision_state, px, CFG)
+        if leg.name == "lift" and px is not None and a.execute:    # a dry run leaves the real item where it is
+            verdict["left_on_table"] = left_on_table(vision_state, px, CFG, load_camera_calibration(CAMERA_CAL_PATH))
             log(f"post-lift vision: object still at original spot? {verdict['left_on_table']}")
             if verdict["left_on_table"] == "yes":
                 return False
