@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 import pytest
@@ -130,6 +131,36 @@ def test_session_replaces_the_nine_spots_only_after_yes_then_follows_the_camera(
     look(monkeypatch, VIEWS[1])
     ai.look_again(NoArgs)                                           # item height remembered; camera moved: `pick` corrects itself
     assert item_error_mm(load_camera_calibration(cc.CAMERA_CAL_PATH), VIEWS[1]) < 2
+
+
+def test_where_and_pick_use_one_item_height(files, monkeypatch, capsys):
+    from so101_pickup import runtime
+    class Small:
+        item_cm = 3.8
+    look(monkeypatch, VIEWS[0])
+    ai.tags(Small)
+    look(monkeypatch, VIEWS[1])                                     # the camera moved since
+    ball = VIEWS[1].px([[0.19 + ts.PAN_AXIS_X, 0.0]], ts.TABLE_Z + 0.019)[0]
+    sheet = VIEWS[1].px([[0.10, 0.10], [0.10, -0.10], [0.30, 0.10], [0.30, -0.10]], ts.TABLE_Z)
+
+    def box(lo, hi, conf):
+        return {"x1": lo[0], "y1": lo[1], "x2": hi[0], "y2": hi[1], "conf": conf, "cls": 0}
+
+    def state():
+        t = time.time()
+        return {"frame_id": t, "frame_time": t, "error": "", "detections": [box(ball - 18, ball + 18, 0.6), box(sheet.min(0), sheet.max(0), 0.9)]}
+    monkeypatch.setattr(runtime, "vision_state", state)
+    keys = iter(["", "q"])
+    monkeypatch.setattr("builtins.input", lambda _: next(keys))
+    ai.where(NoArgs)
+    assert "Nearest printed spot is 9, 0.0 cm away" in capsys.readouterr().out
+
+    ran = []
+    monkeypatch.setattr(ai.subprocess, "run", lambda cmd, **k: ran.append(cmd) or type("R", (), {"returncode": 0}))
+    monkeypatch.setattr("builtins.input", lambda _: "no")
+    with pytest.raises(SystemExit, match="not executed"):
+        ai.pick(NoArgs)
+    assert len(ran) == 1 and "--execute" not in ran[0] and ran[0][-4:] == ["--item-cm", "3.8", "--lower-cm", "1"]
 
 
 def test_pick_stops_when_the_tags_cannot_be_seen(files, monkeypatch):

@@ -83,7 +83,13 @@ def main():
     ap.add_argument("--target", nargs=2, type=float, metavar=("FWD_CM", "LEFT_CM"))
     ap.add_argument("--deposit", nargs=3, type=float, metavar=("FWD_CM", "LEFT_CM", "UP_CM"),
                     help="tape-measured deposit point (overrides config [deposit])")
+    ap.add_argument("--item-cm", type=float, help="height of the item (overrides object_height_m)")
+    ap.add_argument("--lower-cm", type=float, help="jaw tips this far below the item's middle (overrides grasp_height_offset_m)")
     a = ap.parse_args()
+    if a.item_cm is not None:
+        CFG["pickup"]["object_height_m"] = a.item_cm / 100
+    if a.lower_cm is not None:
+        CFG["pickup"]["grasp_height_offset_m"] = -a.lower_cm / 100
     if a.deposit:
         CFG["deposit"] = {"x_m": a.deposit[0] / 100 + PAN_AXIS_X, "y_m": a.deposit[1] / 100,
                           "z_m": a.deposit[2] / 100 + TABLE_Z}
@@ -91,6 +97,9 @@ def main():
     limit_to_calibration(kin, cal)
     target, tinfo, px = get_target(a)
     log(f"target {np.round(target, 3)} m from {tinfo}")
+    log(f"that is {(target[0] - PAN_AXIS_X) * 100:.1f} cm forward and {target[1] * 100:+.1f} cm left; item "
+        f"{CFG['pickup']['object_height_m'] * 100:g} cm high, jaw tips "
+        f"{(target[2] - TABLE_Z + CFG['pickup']['grasp_height_offset_m']) * 100:.1f} cm above the table")
 
     if a.execute:
         problems = []

@@ -182,7 +182,7 @@ def state():
     there = not lifted or SCENE == 'missed'
     return dict(frame_id=k, frame_time=k / 20, error='', detections=[box(0.2188, 0.0)] * there + [box(0.2188, 0.0, half=110)] * (SCENE == 'on the sheet'))
 p.vision_state = state
-sys.argv = ['pickup.py', '--deposit', '16', '-10', '4'] + (['--execute'] if LIVE else [])
+sys.argv = ['pickup.py', '--deposit', '16', '-10', '1.5', '--item-cm', '3.8', '--lower-cm', '1'] + (['--execute'] if LIVE else [])
 p.main()
 """
 
