@@ -41,6 +41,7 @@ For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, th
   detector gives it a box of its own. For the camera's 9 spots the sheet still has to go.
 - **Simulated only**: under 1 mm from the tags themselves, also with a quarter of them hidden. On the real table the outline, the print and
   the item height will decide. Not known: whether the detector also boxes a single tag. **Check that the dry run's target is the ball.**
+- A faint, streaky print is fine (Dec 30: 14 of 17 tags found on a screenshot of it, tags left out of the fit within 1.5 mm). A wrong print size is not.
 - On the finished robot there is no sheet. The same method works with a few tags fixed to the arm's shelf in view of the camera; their places
   then have to be measured once.
 

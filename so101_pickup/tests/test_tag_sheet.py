@@ -154,13 +154,18 @@ def test_frames_come_from_the_preview_and_the_repeated_first_one_is_skipped(tmp_
         ai.grab_frames(tmp_path, count=5)
 
 
+@pytest.mark.parametrize("print_", ["good", "faint"])
 @pytest.mark.parametrize("view", VIEWS)
-def test_the_printed_sheet_is_read_correctly(view):
+def test_the_printed_sheet_is_read_correctly(view, print_):
     """docs/tag_sheet.pdf itself, photographed by the known camera with a ball on it, as a preview JPEG."""
     cv2, pdfium = pytest.importorskip("cv2"), pytest.importorskip("pypdfium2")
     import calib_tools
     dpi = 200
     page = pdfium.PdfDocument(ROOT / "docs" / "tag_sheet.pdf")[0].render(scale=dpi / 72).to_numpy()[..., 0].copy()
+    if print_ == "faint":                                           # a dying cartridge, as on Dec 30: light grey, fading, streaks
+        rng = np.random.default_rng(3)
+        ink = np.repeat(np.clip(rng.normal(0.28, 0.25, page.shape[1] // 3 + 1), 0, 1), 3)[:page.shape[1]]
+        page = (255 - (255 - page) * ink * np.linspace(0.5, 1, page.shape[1])).astype(np.uint8)
     m = 0.0254 / dpi
     u, v = np.meshgrid(np.arange(1280), np.arange(960))             # twice the size, then averaged down like a sensor
     ideal = np.c_[u.ravel(), v.ravel()] / 2 - 0.25 - view.centre
@@ -181,8 +186,28 @@ def test_the_printed_sheet_is_read_correctly(view):
     for s in range(6):
         noisy = np.clip(img + np.random.default_rng(s).normal(0, 4, img.shape), 0, 255).astype(np.uint8)
         noisy[:22] = 0                                              # the preview's text bar
+        noisy = cv2.cvtColor(noisy, cv2.COLOR_GRAY2BGR)
+        cv2.rectangle(noisy, (30, 30), (600, 440), (0, 255, 0), 3)  # the detector's box around the sheet
+        cv2.drawMarker(noisy, (315, 235), (0, 255, 0), cv2.MARKER_CROSS, 18, 2)
         jpg = cv2.imencode(".jpg", noisy, [cv2.IMWRITE_JPEG_QUALITY, 75])[1]
-        frames.append(calib_tools.tags(cv2.imdecode(jpg, cv2.IMREAD_GRAYSCALE)))
-    cal, info = ts.calibrate(ts.combine(frames), SIZE, 0.0126, 0.06)
+        frames.append(cv2.imdecode(jpg, cv2.IMREAD_COLOR))
+    if print_ == "faint":
+        assert len(calib_tools.read_tags(cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY))) < ts.MIN_TAGS
+    cal, info = ts.calibrate(ts.combine(calib_tools.tags(frames)), SIZE, 0.0126, 0.06)
     assert cal.validated and len(info["used"]) >= 9
     assert item_error_mm(cal, view) < 3
+
+
+def test_no_sheet_and_a_different_sheet_give_nothing():
+    cv2 = pytest.importorskip("cv2")
+    import calib_tools
+    rng = np.random.default_rng(0)
+    blank = np.clip(rng.normal(180, 8, (480, 640, 3)), 0, 255).astype(np.uint8)
+    assert calib_tools.tags([blank] * 3) == [{}] * 3
+    page = np.full((480, 640), 230, np.uint8)                       # real tags, but not where the sheet has them
+    for n, i in enumerate((0, 16, 7, 9, 3, 12)):
+        y, x = 60 + 200 * (n // 3), 60 + 190 * (n % 3)
+        page[y:y + 80, x:x + 80] = cv2.aruco.generateImageMarker(calib_tools.TAG_DICT, i, 80)
+    seen = calib_tools.tags([cv2.cvtColor(page, cv2.COLOR_GRAY2BGR)] * 3)
+    with pytest.raises(ts.TagError):
+        ts.calibrate(ts.combine(seen), SIZE, 0.0126, 0.06)

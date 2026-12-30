@@ -135,7 +135,7 @@ def see_tags():
         os.chmod(d, 0o755)
         grab_frames(d)
         out = subprocess.run([str(HERE / "in_vision_container.sh"), "calib_tools.py", "tags", "/data"],
-                             env=dict(os.environ, DATA=d), capture_output=True, text=True, timeout=60)
+                             env=dict(os.environ, DATA=d), capture_output=True, text=True, timeout=180)
     if out.returncode:
         raise OSError(out.stderr.strip()[-300:] or "tag reader failed")
     r = json.loads(out.stdout.strip().splitlines()[-1])
