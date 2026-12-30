@@ -19,6 +19,7 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 - The gesture page is reachable from the Pi only when it runs live (P12). All of this is tested in simulation only.
 - **Fixed: the robot's detector stayed blind after the camera stream broke**, and died if the camera started later than it did. It now
   connects again by itself. It also joins a bottle and its cap into one item.
+- Camera uploads to the map server are off by default (`mapping_enabled`, Q2). Set it to `true` in `robot.yaml` to use the mapping.
 - New: `so101_pickup/scripts/aim_session.py`, camera and arm calibration by pressing Enter at 9 spots each, then the pickup.
 - New: [CAMERA_AIM.md](../so101_pickup/docs/CAMERA_AIM.md), the short way from fitted camera to a pickup the detector aims, with a
   printable placement sheet.

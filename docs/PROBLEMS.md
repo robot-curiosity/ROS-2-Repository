@@ -8,7 +8,6 @@ Background for the numbers: [AUDIT.md](AUDIT.md).
 | # | Question | Who | Why it matters |
 |---|---|---|---|
 | Q1 | Research question, success criterion, surfaces and lighting for the trials | Bryan, Christopher | Field trials are planned from Dec 30 and these are still empty |
-| Q2 | Should camera frames be uploaded to `192.168.0.102:5000` every 2 s (`mapping_enabled`)? It is on by default and not encrypted | Bryan | Privacy, and the address is wrong on any other network. Recommendation: off |
 | Q3 | Merge PR #87 (Christopher's grasp planner)? | Christopher | It passes its tests; nothing on the robot uses it yet |
 | Q4 | A licence for this public repository | Bryan, Christopher | Without one nobody may reuse it, and it contains other people's parts |
 | Q5 | How to describe AI help in the LACSEF report | Bryan, Christopher | AI agents wrote much of the code. Check the fair's rules |

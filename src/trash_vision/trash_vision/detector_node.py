@@ -62,7 +62,7 @@ class TrashDetector(Node):
                 ),
 
                 # Mapping:
-                ('mapping_enabled', True),
+                ('mapping_enabled', False),
 
                 # Interval:
                 ('mapping_interval_seconds', 2.0),
