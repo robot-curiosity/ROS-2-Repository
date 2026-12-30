@@ -102,6 +102,10 @@ class Args:
     item_cm = 6.0
 
 
+class NoArgs:
+    item_cm = None
+
+
 def test_session_replaces_the_nine_spots_only_after_yes_then_follows_the_camera(files, monkeypatch, capsys):
     spots = [[f / 100 + ts.PAN_AXIS_X, left / 100] for f, left in ai.SPOTS]
     rows = [[*map(float, p), *s] for p, s in zip(VIEWS[0].px(spots, ts.TABLE_Z + 0.03), spots)]
@@ -124,7 +128,7 @@ def test_session_replaces_the_nine_spots_only_after_yes_then_follows_the_camera(
     assert item_error_mm(load_camera_calibration(cc.CAMERA_CAL_PATH), VIEWS[0]) < 2
 
     look(monkeypatch, VIEWS[1])
-    ai.look_again(Args)                                             # camera moved: `pick` corrects itself
+    ai.look_again(NoArgs)                                           # item height remembered; camera moved: `pick` corrects itself
     assert item_error_mm(load_camera_calibration(cc.CAMERA_CAL_PATH), VIEWS[1]) < 2
 
 

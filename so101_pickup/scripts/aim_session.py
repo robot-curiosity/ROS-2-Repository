@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 
 # (cm forward of the pan axis, cm left), numbered as on the sheet. Every third is held back as a check by both fits.
 SPOTS = [(14, 9), (14, -9), (14, 0), (24, 9), (24, -9), (19, -9), (19, 9), (24, 0), (19, 0)]
-DEPOSIT = ("16", "-10", "4")
+DEPOSIT = ("16", "-10", "1.5")        # on Dec 30 the ball rolled 5 to 8 cm when let go at 4 cm, about 4 cm at 1.5
 MIN_MOVE_PX = 15.0
 # The lean must vary, or the fit cannot tell the elbow from the wrist (simulated worst tip error 17 mm instead of 6).
 LEANS = ["jaw tips on it, gripper as upright as it goes", "jaw tips on it, gripper leaned well over"]
@@ -146,6 +146,11 @@ def scan(item_cm):
     """One look at the sheet -> (calibration, details), or stop with the reason. Saves nothing."""
     import calibrate_camera as cc
     from so101_pickup import tag_sheet as ts
+    set_cm = cc.CFG["pickup"]["object_height_m"] * 100
+    item_cm = item_cm or set_cm
+    print(f"for an item {item_cm:g} cm high")
+    if abs(item_cm - set_cm) > 0.5:
+        print(f"  CAREFUL: object_height_m in the settings is {set_cm:g} cm, and the arm aims for that height. Make them the same")
     try:
         size, frames = see_tags()
         cal, info = ts.calibrate(ts.combine(frames), size, cc.plane_z(), item_cm / 100)
@@ -156,6 +161,7 @@ def scan(item_cm):
           f"the table, {info['down_deg']:.0f} degrees down. Tags left out of the fit are found within {cal.holdout_max_m * 1000:.1f} mm")
     if not cal.validated:
         sys.exit("NOT good enough: " + "; ".join(cal.notes[1:]) + ". Is the paper flat? Nothing was changed")
+    cal.notes.append(ts.item_note(item_cm))
     return cal, info
 
 
@@ -183,8 +189,9 @@ def look_again(a):
     """If the camera was calibrated from tags, do it again now: the camera may have moved."""
     import calibrate_camera as cc
     from so101_pickup import tag_sheet as ts
-    if ts.is_from_tags(cc.load_camera_calibration(cc.CAMERA_CAL_PATH)):
-        scan(a.item_cm)[0].save(cc.CAMERA_CAL_PATH)
+    old = cc.load_camera_calibration(cc.CAMERA_CAL_PATH)
+    if ts.is_from_tags(old):
+        scan(a.item_cm or ts.item_cm_of(old))[0].save(cc.CAMERA_CAL_PATH)
 
 
 def arm(a):
@@ -223,7 +230,8 @@ def pick(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["camera", "tags", "arm", "pick"])
-    ap.add_argument("--item-cm", type=float, default=6.0, help="tags, pick: height of the item, lying as it will be picked")
+    ap.add_argument("--item-cm", type=float, help="tags, pick: height of the item as it lies there "
+                    "(default: what `tags` used, else object_height_m in the settings)")
     ap.add_argument("--redo", action="store_true", help="arm: calibrate again even if already done")
     args = ap.parse_args()
     {"camera": camera, "tags": tags, "arm": arm, "pick": pick}[args.cmd](args)

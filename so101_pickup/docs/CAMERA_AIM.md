@@ -1,6 +1,8 @@
 # From fitted camera to a pickup the detector aims
 
-Three steps, run from `so101_pickup/`. **None of this has run on the real arm yet**; reach and aim numbers are from simulation.
+Three steps, run from `so101_pickup/`. First run on the real arm on Dec 30:
+`camera` and `arm` passed; `pick` cannot get past its dry run (P16 in [PROBLEMS.md](../../docs/PROBLEMS.md)). Results and lessons: [PI_SESSION.md](../../docs/PI_SESSION.md).
+**The detector sees the white sheet as litter:** mark the spots on a dark table and take the sheet away before `camera`. Reach numbers are from simulation.
 Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) first.
 
     PY=~/robot-arm/.venv/bin/python
@@ -30,12 +32,15 @@ For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, th
 3. Leave the sheet there. `pick` looks at the tags again by itself before it plans, so a bumped or moved camera needs nothing.
    It stops if it cannot see enough tags; it never falls back to the old camera position.
 
-- **First time: do the 9 spots, then `tags` without touching the camera or the arm.** It prints how far the two disagree. Expect under 10 mm.
+- **To check it: do the 9 spots, then `tags` without touching the camera or the arm.** It prints how far the two disagree. Expect under 10 mm.
 - It replaces the 9 spots of the **camera** only. The 9 spots of the **arm** (step 3) stay, and can be done on this sheet.
 - Moved the arm or the paper? Put the base back on the outline. The tags cannot see where the arm stands, nor a wrong print size.
-- `--item-cm` is the height of the item (6 for the paper ball). 1 cm wrong is about 3 mm off with the camera 60 degrees down, more when flatter.
+- Item height: `object_height_m` from the settings, or `--item-cm 3.8`, which `pick` then remembers. The arm's own aim height always comes
+  from the settings, so set it there too. 1 cm wrong is about 3 mm off with the camera 60 degrees down, more when flatter.
+- The sheet itself is seen as litter (P19). `pick` ignores boxes wider than 16 cm on both sides, so a ball on the sheet can be picked if the
+  detector gives it a box of its own. For the camera's 9 spots the sheet still has to go.
 - **Simulated only**: under 1 mm from the tags themselves, also with a quarter of them hidden. On the real table the outline, the print and
-  the item height will decide. Not known: whether the detector takes a tag for litter. If it does, `camera` refuses the spot; use the plain sheet there.
+  the item height will decide. Not known: whether the detector also boxes a single tag. **Check that the dry run's target is the ball.**
 - On the finished robot there is no sheet. The same method works with a few tags fixed to the arm's shelf in view of the camera; their places
   then have to be measured once.
 
@@ -48,7 +53,7 @@ Take the sheet away or leave it. Put the ball **16 to 21 cm forward, at most 8 c
 must say `PLAN OK` and a target within about 1 cm of where the ball is. Then clear the area and type `yes`.
 
 Missed? Run the same pickup without the camera, ball exactly at 18 cm forward on the centre line:
-`$PY scripts/pickup.py --target 18 0 --deposit 16 -10 4 --execute`. Misses too: arm calibration (`arm --redo`). Works: camera (`camera`).
+`$PY scripts/pickup.py --target 18 0 --deposit 16 -10 1.5 --execute`. Misses too: arm calibration (`arm --redo`). Works: camera (`camera`).
 Log every try, misses too ([GRASP_LOG_FORMAT.md](../../docs/GRASP_LOG_FORMAT.md)).
 
 ## Good to know

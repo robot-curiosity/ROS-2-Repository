@@ -140,6 +140,45 @@ the person must not stand behind the arm.
 For Christopher's own code: `executor.py` sets `_grip_hold` to the MEASURED jaw position after closing, so the squeeze is
 mostly lost for the lift. `arm_session.py` keeps commanding a few degrees tighter instead.
 
+## First session aimed by the detector, Dec 30
+
+Both calibrations passed, then four powered picks of a paper ball about 3.8 cm tall, with a person at the 12 V switch.
+Log: `docs/real_logs/2026-12-30-desk.jsonl`. Claude ran the commands; Christopher moved the ball and the limp arm.
+
+| Calibration | Result on the held-back spots |
+|---|---|
+| Camera, 9 spots | RMS 3.3 mm, worst 4.0 mm, `validated=True` |
+| Arm, 9 spots | RMS 8.1 mm, worst 9.5 mm, PASS (limit 15). Before the fit the tips were about 45 mm off, mostly the elbow (149 ticks, 13 deg) |
+
+| Pick | Aim | What happened |
+|---|---|---|
+| 1 | Fixed point, read from the camera beforehand | Slipped out. Default heights, ball against a worn patch on the table |
+| 2 | Detector, live | Moved from right to left. Gone from its spot after the lift |
+| 3 | Detector box, worn patches left out | Moved from right to left, 1.5 times faster |
+| 4 | Same, placed on a chosen point | Moved, came to rest 4.7 cm from that point |
+
+**The ball was moved in 3 of 4 tries, but none counts as a success under our rule:** nobody measured the 10 cm rise or the 2 s hold.
+Four tries are far too few for a rate. Next time film it, or keep photos with times.
+
+**Settings that worked** (picks 2 to 4): `object_height_m` 0.038 (measured) and `grasp_height_offset_m` -0.010, so the tips go to about 0.9 cm above
+the table. They were used from a copy through `SO101_CONFIG`; `settings.toml` is unchanged. Pick 1 also differed in place and
+background, so this does not prove the height was the cause.
+
+**What we learned**
+
+- **The printed sheet is seen as litter** (0.60 to 0.76), and so are pale worn patches on the table (up to 0.93). With the ball on the sheet the
+  selector drops the ball as a part of the sheet, so `aim_session.py camera` refused spot 5. Spots 5 to 9 were saved from the ball's own box
+  instead. Mark the spots on a dark table and take the sheet away.
+- **A bumped camera can be corrected.** It moved 5 to 10 px twice. Matching the wood grain before and after (200 to 600 points, 0.7 px)
+  gave the shift, and the 9 points were moved by it and fitted again. That helper is not in the repo. Fix the camera more firmly.
+- **Lean:** the spots must be touched with clearly different leans. Close to the base, only leaning the fingers back towards it is easy.
+- **Speed:** at 45 deg/s (30 is the default) the joints lagged 9.5 to 10.0 deg; the arm stops at 12. Do not go faster without a new look at that limit.
+- **The ball lands to the right of the drop point and too near the base:** by 8 to 10 cm sideways from 4 cm up, by 3.7 cm from 1.5 cm up. The
+  drop point is sent to the fixed jaw, not to the ball. That explains part of it; the opening jaw may drag the ball too.
+- **Jaw gap:** 1.7 deg when the ball slipped out, 4.8 to 6.9 deg when it was carried. The program called two of those three "empty" (limit 6).
+
+**Next:** film 10 or more picks for a real rate, and correct the drop point for the jaw.
+
 ## Best use of the first two hours
 
 Level 0 steps 1-4 (30 min), level 1 steps 1-5 (45 min), level 2 steps 1 and 4 (30 min). That gives the numbers both sims

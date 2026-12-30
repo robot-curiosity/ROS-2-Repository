@@ -189,6 +189,15 @@ def calibrate(tags: dict, size, plane_z_m: float, item_height_m: float) -> tuple
     return cal, {**cam.describe(), "used": ids, "dropped": dropped}
 
 
+def item_note(item_cm: float) -> str:
+    return f"item {item_cm:g} cm high"
+
+
+def item_cm_of(cal) -> float | None:
+    """The item height a mapping was made for, if it says so."""
+    return next((float(n.split()[1]) for n in cal.notes if n.startswith("item ")), None)
+
+
 def is_from_tags(cal) -> bool:
     return cal is not None and NOTE in cal.notes
 
