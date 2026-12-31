@@ -5,8 +5,8 @@ Updated Dec 25, 2026. Short on purpose: who is doing what, and which numbers can
 **Decided Dec 25:** ROS in Docker, Christopher's motor code for the arm, wheels on the Pico. Open problems: [PROBLEMS.md](PROBLEMS.md).
 Changes: [CHANGELOG.md](CHANGELOG.md).
 
-**First pickup aimed from photos: Dec 24.** Claude aimed the real arm by reading photos: paper ball 1 of 1, crushed bottle 0 of 1. **The
-robot's own detector has not aimed a pickup yet**, which needs the camera calibration. Lessons and next steps: `PI_SESSION.md`. Every
+**First pickup aimed from photos: Dec 24.** Claude aimed the real arm by reading photos: paper ball 1 of 1, crushed bottle 0 of 1. **First pickups
+aimed by the detector: Dec 30**, on the desk: a paper ball moved in 3 of 4 tries, not scored (rise and hold not measured). Lessons and next steps: `PI_SESSION.md`. Every
 powered move still needs a person at the switch.
 
 ## CAD study (reported by Christopher, Dec 24; code and logs not in the repo yet)

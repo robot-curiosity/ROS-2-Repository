@@ -4,6 +4,7 @@ deposit -> release -> retreat.
 
 DRY RUN (default): reads the arm's measured pose read-only (if the bus is free),
 plans + preflights the full trajectory and executes it on a simulated arm.
+The dry run does not ask the camera whether the item is gone.
 LIVE: --execute plus typed confirmation; refuses unless joint + gripper calibration
 are validated, the camera calibration is validated (when using vision) and a deposit
 pose is configured.
@@ -17,7 +18,6 @@ Outcomes are appended to logs/attempts.jsonl. A pickup is recorded as successful
 from the operator's own observation; the software verdict is at best "candidate".
 """
 import argparse
-import math
 import sys
 import time
 from pathlib import Path
@@ -83,7 +83,13 @@ def main():
     ap.add_argument("--target", nargs=2, type=float, metavar=("FWD_CM", "LEFT_CM"))
     ap.add_argument("--deposit", nargs=3, type=float, metavar=("FWD_CM", "LEFT_CM", "UP_CM"),
                     help="tape-measured deposit point (overrides config [deposit])")
+    ap.add_argument("--item-cm", type=float, help="height of the item (overrides object_height_m)")
+    ap.add_argument("--lower-cm", type=float, help="jaw tips this far below the item's middle (overrides grasp_height_offset_m)")
     a = ap.parse_args()
+    if a.item_cm is not None:
+        CFG["pickup"]["object_height_m"] = a.item_cm / 100
+    if a.lower_cm is not None:
+        CFG["pickup"]["grasp_height_offset_m"] = -a.lower_cm / 100
     if a.deposit:
         CFG["deposit"] = {"x_m": a.deposit[0] / 100 + PAN_AXIS_X, "y_m": a.deposit[1] / 100,
                           "z_m": a.deposit[2] / 100 + TABLE_Z}
@@ -91,6 +97,9 @@ def main():
     limit_to_calibration(kin, cal)
     target, tinfo, px = get_target(a)
     log(f"target {np.round(target, 3)} m from {tinfo}")
+    log(f"that is {(target[0] - PAN_AXIS_X) * 100:.1f} cm forward and {target[1] * 100:+.1f} cm left; item "
+        f"{CFG['pickup']['object_height_m'] * 100:g} cm high, jaw tips "
+        f"{(target[2] - TABLE_Z + CFG['pickup']['grasp_height_offset_m']) * 100:.1f} cm above the table")
 
     if a.execute:
         problems = []
@@ -166,8 +175,8 @@ def main():
             # Not proof: on Dec 24 a held paper ball stopped the jaw at 2.7 percent, empty was 1.6. Opening here would
             # drop it, so lift and look. The jaw keeps its closed command.
             log("jaw closed almost fully: a thin or soft item, or nothing. Lifting to find out")
-        if leg.name == "lift" and px is not None:
-            verdict["left_on_table"] = left_on_table(vision_state, px, CFG)
+        if leg.name == "lift" and px is not None and a.execute:    # a dry run leaves the real item where it is
+            verdict["left_on_table"] = left_on_table(vision_state, px, CFG, load_camera_calibration(CAMERA_CAL_PATH))
             log(f"post-lift vision: object still at original spot? {verdict['left_on_table']}")
             if verdict["left_on_table"] == "yes":
                 return False

@@ -70,6 +70,18 @@ def test_refusal_says_what_was_seen_and_where():
     assert seen is None and "(60, 30) cm outside the reach box" in why
 
 
+def test_the_sheet_under_the_ball_is_not_a_target_and_not_a_leftover():
+    ball = box(0.20, 0.03)
+    sheet = box(0.19, 0.0, conf=0.95, half=110)
+    seen, _ = watch(lambda k: [sheet, ball])
+    assert seen[1] == pytest.approx((0.20, 0.03))
+    seen, why = watch(lambda k: [sheet])
+    assert seen is None and "too big" in why
+    c = Clock()
+    px = ((sheet["x1"] + sheet["x2"]) / 2, (sheet["y1"] + sheet["y2"]) / 2)
+    assert pc.left_on_table(camera(c, lambda k: [sheet]), px, CFG, Cam(), clock=c, sleep=c.sleep) == "no"
+
+
 def test_moving_item_and_frozen_picture_are_refused():
     assert watch(lambda k: [box(0.15 + 0.03 * (k % 4), 0.0)])[0] is None
     c = Clock()
@@ -112,11 +124,12 @@ def make_cal():
 
 def test_plan_uses_the_arms_own_limits():
     kin, cal = make_cal()
-    target = (0.18 + 0.0388, 0.0, 0.0276)
+    target = (0.16 + 0.0388, 0.06, 0.0276)
+    start = np.radians([0, 0, 0, 0, -90])        # wrist as on Dec 30
     with pytest.raises(PlanError, match="wrist_flex .* outside soft limits"):
-        plan_pickup(target, np.zeros(5), 0.0, kin, cal, CFG)
+        plan_pickup(target, start, 0.0, kin, cal, CFG)
     pc.limit_to_calibration(kin, cal)
-    plan_pickup(target, np.zeros(5), 0.0, kin, cal, CFG)
+    plan_pickup(target, start, 0.0, kin, cal, CFG)
 
 
 def test_start_pose_and_moved_arm_are_named():
@@ -135,7 +148,7 @@ import json, sys, time
 sys.path[:0] = [{root!r}, {root!r} + '/scripts', {root!r} + '/tests']
 import pickup as p
 from test_pickup_checks import make_cal, Cam, box
-SCENE = {scene!r}
+SCENE, GRIP, LIVE = {scene!r}, {grip!r}, {live!r}
 kin, cal = make_cal()
 p.kinematics, p.load_joint_cal = lambda: kin, lambda: cal
 p.CFG['paths']['log_dir'] = {tmp!r}
@@ -143,10 +156,18 @@ p.append_jsonl = lambda name, rec: print('RECORD', json.dumps(rec, default=float
 p.CFG['motion'].update(max_vel_deg_s=400.0, max_accel_deg_s2=4000.0, max_jerk_deg_s3=40000.0)
 lifted = []
 class Io(p.SimIO):
-    gripper_block = property(lambda s: cal.gripper.to_ticks(0.027), lambda s, v: None)     # the paper ball of Dec 24
+    gripper_block = property(lambda s: cal.gripper.to_ticks(GRIP), lambda s, v: None)
     def __init__(self, ids, start, **kw):
         super().__init__(ids, start, tau_s=0.02)
+    def configure(self, *a): pass
 p.SimIO = Io
+class Bus:
+    def __init__(self, *a): pass
+    def close(self): pass
+p.FeetechBus, p.confirm = Bus, lambda q: True
+start = dict(cal.q_to_ticks([0] * 5), gripper=2100)
+p.ServoIO = lambda bus, ids: Io(ids, start)
+import builtins; builtins.input = lambda q='': 'seen'
 class Cal(Cam):
     validated = True
 p.load_camera_calibration = lambda path: Cal()
@@ -159,15 +180,15 @@ p.Executor = Ex
 def state():
     k = int(time.time() * 20)
     there = not lifted or SCENE == 'missed'
-    return dict(frame_id=k, frame_time=k / 20, error='', detections=[box(0.2188, 0.0)] if there else [])
+    return dict(frame_id=k, frame_time=k / 20, error='', detections=[box(0.2188, 0.0)] * there + [box(0.2188, 0.0, half=110)] * (SCENE == 'on the sheet'))
 p.vision_state = state
-sys.argv = ['pickup.py', '--deposit', '16', '-10', '4']
+sys.argv = ['pickup.py', '--deposit', '16', '-10', '1.5', '--item-cm', '3.8', '--lower-cm', '1'] + (['--execute'] if LIVE else [])
 p.main()
 """
 
 
-def run_program(scene, tmp_path):
-    r = subprocess.run([sys.executable, "-c", RUN.format(root=str(ROOT), scene=scene, tmp=str(tmp_path))], cwd=ROOT,
+def run_program(scene, tmp_path, live=True, grip=0.018):
+    r = subprocess.run([sys.executable, "-c", RUN.format(root=str(ROOT), scene=scene, tmp=str(tmp_path), live=live, grip=grip)], cwd=ROOT,
                        capture_output=True, text=True, timeout=100)
     rec = [json.loads(x[7:]) for x in r.stdout.splitlines() if x.startswith("RECORD")]
     assert rec, r.stderr
@@ -181,10 +202,21 @@ def test_barely_held_ball_is_carried_not_dropped(tmp_path):
     assert rec["completed_legs"][-1] == "retreat" and rec["auto_verdict"].startswith("candidate success")
 
 
-def test_missed_item_opens_and_goes_up_and_exits_nonzero(tmp_path):
+def test_ball_on_the_sheet_is_carried_although_the_sheet_stays_in_view(tmp_path):
+    r, rec = run_program("on the sheet", tmp_path)               # P19, with the sheet's middle exactly under the ball
+    assert rec["left_on_table"] == "no" and rec["completed_legs"][-1] == "retreat", r.stderr
+
+
+def test_dry_run_with_the_item_still_there_ends_well(tmp_path):
+    r, rec = run_program("missed", tmp_path, live=False)        # P16: exited 3, so aim_session never went live
+    assert r.returncode == 0, r.stderr
+    assert rec["stopped_in"] is None and rec["left_on_table"] is None
+
+
+def test_missed_item_opens_and_goes_up(tmp_path):
     r, rec = run_program("missed", tmp_path)
     assert rec["left_on_table"] == "yes" and rec["stopped_in"] == "lift"
-    assert rec["recovery"] == "ok" and r.returncode == 3
+    assert rec["recovery"] == "ok"
 
 
 def test_recovery_can_be_planned_from_a_sagging_arm():

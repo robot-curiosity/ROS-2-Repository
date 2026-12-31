@@ -12,6 +12,7 @@ from .selection import Detection, TargetSelector
 NEAR_DEPOSIT_M = 0.06       # an item this close to the drop point was already picked up
 LEFT_ON_TABLE_PX = 25.0
 MOVED_DEG = 2.0
+TOO_WIDE_M = 0.16           # a box wider than this both ways is not litter the jaws could hold: the printed sheet (P19)
 
 
 def limit_to_calibration(kin, cal) -> None:
@@ -45,6 +46,13 @@ def why_not_reachable(xy, cfg) -> str | None:
     return None
 
 
+def too_big(d, cam) -> bool:
+    """`d`: a detection as the vision service sends it. Measured on the table, so it holds at any camera distance."""
+    cx, cy = (d["x1"] + d["x2"]) / 2, (d["y1"] + d["y2"]) / 2
+    ends = [((d["x1"], cy), (d["x2"], cy)), ((cx, d["y1"]), (cx, d["y2"]))]
+    return min(math.dist(cam.pixel_to_table(*a)[:2], cam.pixel_to_table(*b)[:2]) for a, b in ends) > TOO_WIDE_M
+
+
 def watch_reachable(read_state, cam, cfg, max_wait_s: float = 8.0, clock=time.time, sleep=time.sleep):
     """((detection, (x, y), frame_time), "") for an item the arm can reach, seen steadily, or (None, why).
 
@@ -68,6 +76,10 @@ def watch_reachable(read_state, cam, cfg, max_wait_s: float = 8.0, clock=time.ti
         last_id = st.get("frame_id")
         near, skipped = [], []
         for d in st.get("detections", []):
+            if too_big(d, cam):
+                if d["conf"] >= pk["min_confidence"]:
+                    skipped.append("something too big for the jaws, like the sheet")
+                continue
             d = Detection(d["x1"], d["y1"], d["x2"], d["y2"], d["conf"], d.get("cls", 0))
             x, y, _ = cam.pixel_to_table(d.cx, d.cy)
             no = why_not_reachable((x, y), cfg)
@@ -84,7 +96,7 @@ def watch_reachable(read_state, cam, cfg, max_wait_s: float = 8.0, clock=time.ti
     return None, why
 
 
-def left_on_table(read_state, px, cfg, frames: int = 3, max_wait_s: float = 3.0, clock=time.time, sleep=time.sleep) -> str:
+def left_on_table(read_state, px, cfg, cam=None, frames: int = 3, max_wait_s: float = 3.0, clock=time.time, sleep=time.sleep) -> str:
     """After the lift: 'yes' if most of the next few pictures still show an item at its old spot, 'no', or 'unknown (why)'.
     Only pictures taken after this call count; one false hit must not make the arm open its jaws."""
     begin, last_id, hits, why = clock(), None, [], "no new camera frames"
@@ -101,7 +113,7 @@ def left_on_table(read_state, px, cfg, frames: int = 3, max_wait_s: float = 3.0,
         last_id = st.get("frame_id")
         hits.append(any(d["conf"] >= cfg["pickup"]["min_confidence"] and math.hypot(
             (d["x1"] + d["x2"]) / 2 - px[0], (d["y1"] + d["y2"]) / 2 - px[1]) < LEFT_ON_TABLE_PX
-            for d in st.get("detections", [])))
+            for d in st.get("detections", []) if cam is None or not too_big(d, cam)))
     if len(hits) < frames:
         return f"unknown ({why})"
     return "yes" if 2 * sum(hits) > frames else "no"

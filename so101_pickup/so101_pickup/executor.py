@@ -53,6 +53,7 @@ class Executor:
         self.settle_ticks = math.radians(m["settle_tolerance_deg"]) / RAD_PER_TICK
         self.settle_timeout = m["settle_timeout_s"]
         self.stall_gap_ticks = math.radians(cfg["gripper"]["stall_gap_deg"]) / RAD_PER_TICK
+        self.squeeze_ticks = math.radians(cfg["gripper"].get("squeeze_deg", 5.0)) / RAD_PER_TICK
 
     def _check_cancel(self):
         if self.cancel.is_set():
@@ -117,7 +118,7 @@ class Executor:
             # Ease off: command where the jaw actually is plus a small squeeze, so the servo
             # does not keep pulling hard against the object and trip overload (arm-sim lesson).
             closing_dir = 1 if cmd > last else -1
-            hold = int(last + closing_dir * min(gap, self.stall_gap_ticks / 2))
+            hold = int(last + closing_dir * min(gap, self.squeeze_ticks))
             arm_cmd = dict(leg.waypoints_ticks[-1])
             arm_cmd["gripper"] = hold
             self.io.write_goals(arm_cmd)
@@ -131,12 +132,11 @@ class Executor:
             for leg in plan.legs:
                 current = leg.name
                 self.log(f"leg {leg.name} ({leg.duration_s:.1f}s)")
-                if leg.name in ("lift", "to_deposit", "lower", "release", "retreat") and res.grasp == "stalled":
+                if leg.name in ("lift", "to_deposit", "lower") and res.grasp == "stalled":
                     # Keep the eased-off gripper hold instead of the planned fully-closed command.
                     hold = self._grip_hold
                     for wp in leg.waypoints_ticks:
-                        if leg.name != "release":
-                            wp["gripper"] = hold
+                        wp["gripper"] = hold
                 meas = self._stream(leg, res)
                 if leg.name == "close":
                     self._classify_grip(leg, meas, res)
