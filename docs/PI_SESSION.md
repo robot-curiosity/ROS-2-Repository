@@ -179,6 +179,66 @@ background, so this does not prove the height was the cause.
 
 **Next:** film 10 or more picks for a real rate, and correct the drop point for the jaw.
 
+## Second session, Dec 30 afternoon: AprilTag calibration, and a jaw change request
+
+The camera was calibrated again from the AprilTag sheet (10 tags, worst 2.2 mm). The arm still used its calibration from the old sheet.
+Log: `docs/real_logs/2026-12-30-desk-afternoon.jsonl`. Not filmed; rise and hold were not measured, so nothing here is a scored success.
+
+| Time | Run by | Aim added forward | Jaw gap | Seen |
+|---|---|---|---|---|
+| 14:12 | Claude | 0 | 1.8 deg | Missed. Ball pushed 1.9 cm away from the base and 3.0 cm left |
+| 14:15 | Claude | 2.7 cm | 1.7 deg | Missed. Ball pushed 1.6 cm towards the base and 3.3 cm left. Reach stretched to 26 cm |
+| 14:17 | Claude | 1.2 cm | 10.2 deg | Moved from right to left, about 1 cm from the drop point |
+| 14:18 | Claude | 1.2 cm | 11.8 deg | Put back, about 1 cm from the drop point |
+| 14:20 | Christopher | 1.2 cm | 10.2 deg | Gripped by the jaw reading; what was seen was not written down |
+| 14:23 | Christopher | 1.2 cm | 8.1 deg | Lifted and deposited |
+| 14:27 | Christopher | 1.2 cm | 16.2 deg | Lifted and deposited |
+| 14:28 | Christopher | 1.2 cm | 8.3 deg | Lifted and deposited |
+| 14:29 | Christopher | 1.2 cm | 1.8 deg | Missed |
+| 14:30 | Christopher | 1.2 cm | **53.5 deg** | **Missed, but the program called it a candidate success** |
+| 14:32 | Christopher | 1.2 cm | 1.8 deg | Missed |
+
+With 1.2 cm added: 6 of 9 gripped. Christopher asks to ignore the three misses at the end. The item in those seven runs was not recorded, and a
+roll of tape was on the table at the end. They stay in the table and the log, but do not quote a success rate from this session.
+
+- **The 1.2 cm is a stopgap**, chosen between two misses. The proper fix is `aim_session.py arm --redo` on the tag sheet.
+- **The drop fix works:** about 1 cm off in the two measured drops, against 4 to 10 cm in the morning.
+- **A large gap is not a grip either.** At 53.5 deg the jaw stopped far from closed and nothing was carried. The grip check has no upper limit.
+- **Settings:** as in the morning (14:12 at 45 deg/s, the rest at 30), and `jaw_offset_m` 0.042 from 14:18 on, because at 0.045 the fixed jaw would have left the workspace box.
+
+### Request: a fork-shaped moving jaw
+
+Christopher asks for this: **the moving jaw becomes a fork with two prongs, and the fixed jaw passes between them** as it closes. The fixed jaw stays as it is.
+
+```
+seen from the tips          open                 closed
+
+  moving jaw (fork)     ||        ||          ||        ||
+                                              ||  [##]  ||
+  fixed jaw                  [##]
+```
+
+The missed picks are not part of the case for it (Christopher: ignore them; the item was not recorded). What it should bring, not tested: an item is
+held at three places instead of two, so it should turn and slide less, and thin items can be gripped because the jaws can close past each other.
+
+Not in the request, but the design has to settle these (Claude's notes):
+
+| Point | Why |
+|---|---|
+| Gap between the prongs = width of the fixed jaw at its widest overlapping part, plus play on both sides | Not measured, and no 3D model of the jaws is in this repository. Suggested start: 2 mm of play per side |
+| How far the prongs go past the fixed jaw, with a hard stop | They swing down as they close and may end lower than the fixed tip, which is only 0.9 cm above the table |
+| Prongs stiff enough not to spread or twist | A prong that bends inwards rubs on the fixed jaw or jams |
+| Same servo horn, opening at least as wide as now | The ball is 5 to 6 cm wide by the camera; the opening is about 9 cm (seen Dec 24, not measured) |
+
+**Measure first, 12 V off:** width and thickness of the fixed jaw from the tip to where the prongs would reach, the opening at the tips, and the height of
+both tips when open and closed.
+
+**After fitting it:** move it by hand through its whole range before any power. Then set the gripper's closed position and limits again, and
+`stall_gap_deg`, `jaw_offset_m` and `held_offset_m`: "closed" is no longer jaw against jaw, so the old empty reading (about 1.7 deg) does not hold. Then
+film 10 picks each with the old and the new jaw, same ball, same places.
+
+This reopens the Dec 24 decision to wait with a redesign until pads are tested (`DECISIONS.md`). Bryan and Christopher decide.
+
 ## Best use of the first two hours
 
 Level 0 steps 1-4 (30 min), level 1 steps 1-5 (45 min), level 2 steps 1 and 4 (30 min). That gives the numbers both sims
