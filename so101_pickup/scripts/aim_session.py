@@ -4,6 +4,7 @@
   $PY scripts/aim_session.py camera    arm power off. Item on spots 1 to 9, Enter at each. Fits and saves.
   $PY scripts/aim_session.py tags      instead of `camera`, with docs/tag_sheet.pdf under the arm: one look, no item, arm power off.
                                        After that `pick` looks again by itself, so a moved camera needs nothing.
+  $PY scripts/aim_session.py where     arm power off. Says where the camera thinks the item is, to compare with the sheet or a ruler.
   $PY scripts/aim_session.py arm       12 V on, motors limp. Jaw tips on spots 1 to 9, Enter at each. Fits, then the jaw range.
                                        Says so and stops if the arm is already calibrated (--redo to do it again).
   $PY scripts/aim_session.py pick      dry run of a pickup the detector aims; then, only if you type yes, the real one.
@@ -30,6 +31,7 @@ sys.path.insert(0, str(HERE))
 SPOTS = [(14, 9), (14, -9), (14, 0), (24, 9), (24, -9), (19, -9), (19, 9), (24, 0), (19, 0)]
 DEPOSIT = ("16", "-10", "1.5")        # on Dec 30 the ball rolled 5 to 8 cm when let go at 4 cm, about 4 cm at 1.5
 MIN_MOVE_PX = 15.0
+MIN_TIP_CM = 0.9            # jaw tips above the table; lower has not been tried
 # The lean must vary, or the fit cannot tell the elbow from the wrist (simulated worst tip error 17 mm instead of 6).
 LEANS = ["jaw tips on it, gripper as upright as it goes", "jaw tips on it, gripper leaned well over"]
 
@@ -146,11 +148,8 @@ def scan(item_cm):
     """One look at the sheet -> (calibration, details), or stop with the reason. Saves nothing."""
     import calibrate_camera as cc
     from so101_pickup import tag_sheet as ts
-    set_cm = cc.CFG["pickup"]["object_height_m"] * 100
-    item_cm = item_cm or set_cm
+    item_cm = item_cm or cc.CFG["pickup"]["object_height_m"] * 100
     print(f"for an item {item_cm:g} cm high")
-    if abs(item_cm - set_cm) > 0.5:
-        print(f"  CAREFUL: object_height_m in the settings is {set_cm:g} cm, and the arm aims for that height. Make them the same")
     try:
         size, frames = see_tags()
         cal, info = ts.calibrate(ts.combine(frames), size, cc.plane_z(), item_cm / 100)
@@ -186,12 +185,35 @@ def tags(a):
 
 
 def look_again(a):
-    """If the camera was calibrated from tags, do it again now: the camera may have moved."""
+    """If the camera was calibrated from tags, do it again now: the camera may have moved. Returns the item height in cm, if known."""
     import calibrate_camera as cc
     from so101_pickup import tag_sheet as ts
     old = cc.load_camera_calibration(cc.CAMERA_CAL_PATH)
     if ts.is_from_tags(old):
-        scan(a.item_cm or ts.item_cm_of(old))[0].save(cc.CAMERA_CAL_PATH)
+        cal = scan(a.item_cm or ts.item_cm_of(old))[0]
+        cal.save(cc.CAMERA_CAL_PATH)
+        return ts.item_cm_of(cal)
+    return a.item_cm
+
+
+def where(a):
+    import calibrate_camera as cc
+    from so101_pickup.pickup_checks import watch_reachable
+    from so101_pickup.runtime import vision_state
+    look_again(a)
+    cam = cc.load_camera_calibration(cc.CAMERA_CAL_PATH)
+    if cam is None or not cam.validated:
+        sys.exit("no camera calibration yet: run `tags` or `camera` first")
+    while input("Item down, hands away, then Enter (q = stop): ").strip().lower() != "q":
+        seen, why = watch_reachable(vision_state, cam, cc.CFG)
+        if seen is None:
+            print(f"  nothing to aim at: {why}")
+            continue
+        det, (x, y), _ = seen
+        f, left = (x - cc.PAN_AXIS_X) * 100, y * 100
+        n = min(range(len(SPOTS)), key=lambda i: math.dist((f, left), SPOTS[i]))
+        print(f"  {f:.1f} cm forward, {abs(left):.1f} cm {'left' if left >= 0 else 'right'} (confidence {det.conf:.2f}). "
+              f"Nearest printed spot is {n + 1}, {math.dist((f, left), SPOTS[n]):.1f} cm away")
 
 
 def arm(a):
@@ -217,11 +239,13 @@ def arm(a):
 
 
 def pick(a):
-    look_again(a)
+    item_cm = look_again(a)
     cmd = [sys.executable, str(HERE / "pickup.py"), "--deposit", *DEPOSIT]
+    if item_cm:             # the same height for the camera and the arm; tips 1 cm below the middle, as in the picks of Dec 30
+        cmd += ["--item-cm", f"{item_cm:g}", "--lower-cm", f"{min(1.0, max(0.0, item_cm / 2 - MIN_TIP_CM)):g}"]
     if subprocess.run(cmd).returncode:
         sys.exit("dry run refused; the arm was not moved")
-    print("\nCompare the target above with where the item really is (metres from the model origin: forward + 0.039, left).")
+    print("\nCompare 'cm forward' and 'cm left' above with where the item really is. More than about 1 cm off: answer no.")
     if input("Real pickup now? Someone at the 12 V switch, everyone clear. Type 'yes': ").strip() != "yes":
         sys.exit("not executed")
     sys.exit(subprocess.run([*cmd, "--execute"]).returncode)
@@ -229,9 +253,9 @@ def pick(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["camera", "tags", "arm", "pick"])
-    ap.add_argument("--item-cm", type=float, help="tags, pick: height of the item as it lies there "
+    ap.add_argument("cmd", choices=["camera", "tags", "where", "arm", "pick"])
+    ap.add_argument("--item-cm", type=float, help="tags, where, pick: height of the item as it lies there "
                     "(default: what `tags` used, else object_height_m in the settings)")
     ap.add_argument("--redo", action="store_true", help="arm: calibrate again even if already done")
     args = ap.parse_args()
-    {"camera": camera, "tags": tags, "arm": arm, "pick": pick}[args.cmd](args)
+    {"camera": camera, "tags": tags, "where": where, "arm": arm, "pick": pick}[args.cmd](args)

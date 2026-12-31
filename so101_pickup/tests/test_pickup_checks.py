@@ -180,9 +180,9 @@ p.Executor = Ex
 def state():
     k = int(time.time() * 20)
     there = not lifted or SCENE == 'missed'
-    return dict(frame_id=k, frame_time=k / 20, error='', detections=[box(0.2188, 0.0)] if there else [])
+    return dict(frame_id=k, frame_time=k / 20, error='', detections=[box(0.2188, 0.0)] * there + [box(0.2188, 0.0, half=110)] * (SCENE == 'on the sheet'))
 p.vision_state = state
-sys.argv = ['pickup.py', '--deposit', '16', '-10', '4'] + (['--execute'] if LIVE else [])
+sys.argv = ['pickup.py', '--deposit', '16', '-10', '1.5', '--item-cm', '3.8', '--lower-cm', '1'] + (['--execute'] if LIVE else [])
 p.main()
 """
 
@@ -200,6 +200,11 @@ def test_barely_held_ball_is_carried_not_dropped(tmp_path):
     assert r.returncode == 0, r.stderr
     assert rec["grasp"] == "empty" and rec["left_on_table"] == "no"          # the jaw alone would have said "nothing"
     assert rec["completed_legs"][-1] == "retreat" and rec["auto_verdict"].startswith("candidate success")
+
+
+def test_ball_on_the_sheet_is_carried_although_the_sheet_stays_in_view(tmp_path):
+    r, rec = run_program("on the sheet", tmp_path)               # P19, with the sheet's middle exactly under the ball
+    assert rec["left_on_table"] == "no" and rec["completed_legs"][-1] == "retreat", r.stderr
 
 
 def test_dry_run_with_the_item_still_there_ends_well(tmp_path):

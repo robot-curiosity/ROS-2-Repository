@@ -1,7 +1,7 @@
 # From fitted camera to a pickup the detector aims
 
 Three steps, run from `so101_pickup/`. First run on the real arm on Dec 30:
-`camera` and `arm` passed; `pick` cannot get past its dry run (P16 in [PROBLEMS.md](../../docs/PROBLEMS.md)). Results and lessons: [PI_SESSION.md](../../docs/PI_SESSION.md).
+`camera` and `arm` passed; `pick` stopped after its dry run (P16, fixed since). Results and lessons: [PI_SESSION.md](../../docs/PI_SESSION.md).
 **The detector sees the white sheet as litter:** mark the spots on a dark table and take the sheet away before `camera`. Reach numbers are from simulation.
 Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) first.
 
@@ -29,14 +29,16 @@ For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, th
 1. Print at 100 percent, check the 10 cm line. Arm power off. Put **both front feet of the base on the outline**, paper flat, tape it, clamp the base.
    Base already clamped? Cut the two feet out along the outline and slide the sheet around them instead of lifting the arm.
 2. `$PY scripts/aim_session.py tags`. No item and no spots to visit. The camera only has to see most of the sheet.
-3. Leave the sheet there. `pick` looks at the tags again by itself before it plans, so a bumped or moved camera needs nothing.
+3. `$PY scripts/aim_session.py where`, arm power still off: ball on spot 9, Enter, then on spots 7 and 2. It says where the camera sees it.
+   More than about 1 cm off: do not pick. Check the outline, the 10 cm line and the item height.
+4. Leave the sheet there. `pick` looks at the tags again by itself before it plans, so a bumped or moved camera needs nothing.
    It stops if it cannot see enough tags; it never falls back to the old camera position.
 
 - **To check it: do the 9 spots, then `tags` without touching the camera or the arm.** It prints how far the two disagree. Expect under 10 mm.
 - It replaces the 9 spots of the **camera** only. The 9 spots of the **arm** (step 3) stay, and can be done on this sheet.
 - Moved the arm or the paper? Put the base back on the outline. The tags cannot see where the arm stands, nor a wrong print size.
-- Item height: `object_height_m` from the settings, or `--item-cm 3.8`, which `pick` then remembers. The arm's own aim height always comes
-  from the settings, so set it there too. 1 cm wrong is about 3 mm off with the camera 60 degrees down, more when flatter.
+- Item height: `object_height_m` from the settings, or `--item-cm 3.8`, which `where` and `pick` then remember and use for the arm
+  as well. 1 cm wrong is about 3 mm off with the camera 60 degrees down, more when flatter.
 - The sheet itself is seen as litter (P19). `pick` ignores boxes wider than 16 cm on both sides, so a ball on the sheet can be picked if the
   detector gives it a box of its own. For the camera's 9 spots the sheet still has to go.
 - **Simulated only**: under 1 mm from the tags themselves, also with a quarter of them hidden. On the real table the outline, the print and

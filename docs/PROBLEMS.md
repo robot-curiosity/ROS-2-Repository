@@ -37,6 +37,8 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 | P14 | Nothing starts on boot when ROS runs in Docker | After the first field test |
 | P18 | Items landed 4 to 8 cm beside the drop point on Dec 30, and 2 to 6 cm too near the base. The sideways part is now corrected by 4 cm (`held_offset_m`, from one low drop); the other part is not explained | Let go at 1.5 cm, not 4. Measure 5 drops, then set `held_offset_m` |
 | P19 | The detector takes the placement sheet and pale patches on the table for litter, with up to 0.93 confidence | `pick` now ignores boxes over 16 cm wide both ways (the sheet). Pale patches remain: dark clean surface; training pictures without litter (P8) |
+| P20 | The moving jaw is to become a fork that the fixed jaw passes through (requested by Christopher, Dec 30) | Measure the fixed jaw, then design it: `PI_SESSION.md`, "Request: a fork-shaped moving jaw" |
+| P21 | Camera and arm disagree by about 1.2 cm forward since the AprilTag calibration; the arm still has the old sheet's | `aim_session.py arm --redo` on the tag sheet. Until then add 1.2 cm by hand |
 | P15 | `master` is far behind `dev`, and no branch is protected | Promote after a hardware test |
 
 ## Useful, easy to miss
