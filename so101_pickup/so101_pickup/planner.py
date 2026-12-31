@@ -16,6 +16,7 @@ from .kinematics import SO101Kinematics
 from .vendor import arm_sim_motion as am
 
 # Link origins checked against the table (origins only: keep the clearance generous).
+SHORT_OF_SQUARE_DEG = (0, 20, -20)     # still gripped in simulation, and it reaches more places
 CLEARANCE_FRAMES = ["lower_arm_link", "wrist_link", "gripper_link", "gripper_frame_link"]
 
 
@@ -73,7 +74,66 @@ def inside_box(p, ws) -> bool:
 
 
 def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, cal: ArmCalibration,
-                cfg: dict) -> PickupPlan:
+                cfg: dict, item_axis_deg: float | None = None) -> PickupPlan:
+    """`item_axis_deg`: direction of a long item's axis (item_angle.py). The wrist then turns so that the jaws close across it.
+    None: the wrist keeps the turn it has."""
+    if item_axis_deg is None:
+        return _plan(target_xyz, start_q, start_grip, kin, cal, cfg)
+    why = None
+    for side_deg, short_deg in _closing_choices(target_xyz, start_q, kin, item_axis_deg):
+        try:
+            plan = _plan(target_xyz, start_q, start_grip, kin, cal, cfg, side_deg)
+        except PlanError as exc:
+            why = why or str(exc)
+            continue
+        plan.notes.append(f"wrist turned to {math.degrees(plan.legs[2].q_to[4]):.0f} deg to close across the item"
+                          + (f", {abs(short_deg)} deg short of square because of the reach" if short_deg else ""))
+        return plan
+    plan = _plan(target_xyz, start_q, start_grip, kin, cal, cfg)
+    plan.notes.append(f"WRIST NOT TURNED, the jaws may close along the item: {why}")
+    return plan
+
+
+def _wrap(deg):
+    return (deg + 180.0) % 360.0 - 180.0
+
+
+def _heading_deg(v) -> float:
+    return math.degrees(math.atan2(v[1], v[0]))
+
+
+def _turn_sense(kin, q) -> float:
+    """+1 if turning the wrist up turns the closing direction towards +Y, else -1."""
+    return math.copysign(1.0, _wrap(_heading_deg(kin.jaw_side(q + [0, 0, 0, 0, 0.01])) - _heading_deg(kin.jaw_side(q))))
+
+
+def _closing_choices(target, start_q, kin, axis_deg):
+    """(closing direction, how far from square) to try. Square first, and the way round that moves the wrist joint least:
+    the joint cannot go through 180, so the nearer direction can be the longer way, and it would wind up the cable."""
+    q = kin.solve_with_tilt_fallback(target, wrist_roll=float(start_q[4])).q
+    now, sense, start = _heading_deg(kin.jaw_side(q)), _turn_sense(kin, q), math.degrees(start_q[4])
+
+    def travel(side_deg):
+        return abs(_wrap(start + sense * _wrap(side_deg - now)) - start)
+    return [(end + s, s) for s in SHORT_OF_SQUARE_DEG for end in sorted((axis_deg + 90.0, axis_deg - 90.0), key=travel)]
+
+
+def _roll_for(kin, p, side_deg, start_roll):
+    """Wrist turn that points the jaws along `side_deg` with the tip at p, or a PlanError."""
+    roll = start_roll
+    for _ in range(6):
+        r = kin.solve_with_tilt_fallback(p, wrist_roll=roll)
+        off = _wrap(side_deg - _heading_deg(kin.jaw_side(r.q)))
+        if r.ok and abs(off) < 1.0:
+            return roll
+        if abs(off) >= 1.0:
+            roll = math.radians(_wrap(math.degrees(roll) + _turn_sense(kin, r.q) * off))
+        if not kin.lower[4] <= roll <= kin.upper[4]:
+            raise PlanError(f"the wrist cannot turn to {math.degrees(roll):.0f} deg")
+    raise PlanError(f"no wrist turn found for {np.round(p, 3)}")
+
+
+def _plan(target_xyz, start_q, start_grip, kin, cal, cfg, side_deg: float | None = None) -> PickupPlan:
     pk, ws, dep = cfg["pickup"], cfg["workspace"], cfg["deposit"]
     target = np.asarray(target_xyz, float)
     deposit = np.array([dep["x_m"], dep["y_m"], dep["z_m"]], float)
@@ -87,7 +147,7 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
     above = grasp + np.array([0, 0, pk["approach_height_m"]])
     lifted = grasp + np.array([0, 0, pk["lift_height_m"]])
 
-    roll = float(start_q[4])  # keep the current wrist roll: yaw is not controlled (5 DOF)
+    roll = float(start_q[4])
 
     def ik(p, seed=None):
         r = kin.solve_with_tilt_fallback(p, wrist_roll=roll, seed=seed)
@@ -100,6 +160,9 @@ def plan_pickup(target_xyz, start_q, start_grip: float, kin: SO101Kinematics, ca
     # The TCP is the tip of the FIXED jaw. Sent to the object's centre it would land on top of the object, so put it
     # beside the object, on the side away from the moving jaw. The jaw direction depends on pan: iterate.
     offset = pk.get("jaw_offset_m", 0.0)
+    if side_deg is not None:
+        side = np.array([math.cos(math.radians(side_deg)), math.sin(math.radians(side_deg)), 0.0])
+        roll = _roll_for(kin, grasp - offset * side + np.array([0, 0, pk["approach_height_m"]]), side_deg, roll)
     if offset:
         centre = grasp.copy()
         for _ in range(4):

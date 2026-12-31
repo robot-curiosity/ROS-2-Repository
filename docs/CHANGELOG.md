@@ -5,6 +5,9 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 ## Dec 30, 2026
 
+- **New, off by default: the wrist turns so that the jaws close across a bottle or can.** The camera finds which way it lies from its
+  outline, or from its edges without the extra model. `aim_session.py pick --turn`. Simulated only: `so101_pickup/docs/WRIST_TURN.md`.
+- **Fixed: a bottle lying diagonally was ignored as "too big", like the printed sheet.** The limit is now 20 cm both ways, not 16.
 - **First pickups aimed by the detector on the real arm.** Camera and arm calibration passed on the desk, and the arm moved a paper ball in
   3 of 4 tries. Not scored as successes, because rise and hold were not measured. See [PI_SESSION.md](PI_SESSION.md); new problems P16 to P19.
 - **Fixed: the jaws closed again right after letting go** (P17), when the grip was "stalled".

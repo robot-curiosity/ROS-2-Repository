@@ -7,6 +7,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import JOINT_ORDER, load_config
+from .item_angle import ItemAngle, from_seen
 from .joints import ArmCalibration
 from .kinematics import SO101Kinematics
 
@@ -40,6 +41,21 @@ def vision_state(timeout: float = 1.0) -> dict:
     url = f"http://127.0.0.1:{CFG['vision']['http_port']}/target"
     with urllib.request.urlopen(url, timeout=timeout) as r:
         return json.loads(r.read())
+
+
+def item_outline(u: float, v: float, timeout: float = 15.0) -> dict:
+    """Outline or edges of the detected item nearest that pixel (vision/item_outline.py)."""
+    url = f"http://127.0.0.1:{CFG['vision']['http_port']}/outline?u={u:.1f}&v={v:.1f}"
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def item_angle(u: float, v: float, cam) -> tuple[ItemAngle | None, str]:
+    """(angle, "") or (None, why). Never raises: without an angle the wrist just stays as it is."""
+    try:
+        return from_seen(item_outline(u, v), cam)
+    except (OSError, ValueError) as exc:
+        return None, f"no outline from the vision service: {exc}"
 
 
 def fresh_stable_target(max_wait_s: float = 5.0) -> tuple[dict | None, str]:

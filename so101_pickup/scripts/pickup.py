@@ -30,13 +30,15 @@ from so101_pickup.camera_calib import load_camera_calibration  # noqa: E402
 from so101_pickup.executor import Executor  # noqa: E402
 from so101_pickup.feetech import BusError, FeetechBus  # noqa: E402
 from so101_pickup.hardware_lock import HardwareLocked  # noqa: E402
+from so101_pickup.item_angle import ItemAngle, angle_between  # noqa: E402
 from so101_pickup.planner import Leg, PickupPlan, PlanError, interpolate_leg, plan_pickup, preflight  # noqa: E402
 from so101_pickup.pickup_checks import (arm_moved, left_on_table, limit_to_calibration, outside_limits,  # noqa: E402
                                         watch_reachable)
 from so101_pickup.runtime import (CAMERA_CAL_PATH, CFG, IDS, append_jsonl, confirm, kinematics,  # noqa: E402
-                                  load_joint_cal, vision_state)
+                                  item_angle, load_joint_cal, vision_state)
 
 PAN_AXIS_X, TABLE_Z = 0.0388353, -0.0024
+TURNED_DEG = 20.0            # the same for its direction
 MOVED_M = 0.015              # item moved more than this between planning and the typed yes: plan again
 
 
@@ -63,6 +65,17 @@ def get_target(a):
                                  "frame_age_s": time.time() - frame_time}, (det.cx, det.cy)
 
 
+def get_axis(a, px):
+    """The item's ItemAngle when the wrist is to turn, else None."""
+    if a.axis is not None:
+        return ItemAngle(a.axis % 180.0, "typed")
+    if px is None or not (a.turn or CFG["pickup"].get("turn_wrist", False)):
+        return None
+    axis, why = item_angle(*px, load_camera_calibration(CAMERA_CAL_PATH))
+    log(f"item: {axis}" if axis else f"wrist stays as it is: {why}")
+    return axis
+
+
 def recovery_plan(io, kin, cal, up_q):
     """Open the jaws, then go to the raised pose `up_q` of the plan. Joint moves from the MEASURED pose, held inside the
     limits: following a straight line from a pose that sagged a few degrees was refused every time in simulation."""
@@ -85,6 +98,9 @@ def main():
                     help="tape-measured deposit point (overrides config [deposit])")
     ap.add_argument("--item-cm", type=float, help="height of the item (overrides object_height_m)")
     ap.add_argument("--lower-cm", type=float, help="jaw tips this far below the item's middle (overrides grasp_height_offset_m)")
+    ap.add_argument("--turn", action="store_true", help="turn the wrist so the jaws close across a long item (same as turn_wrist)")
+    ap.add_argument("--axis", type=float, metavar="DEG", help="the same with the item's direction typed in: its long axis, "
+                    "0 = pointing away from the arm, 90 = lying left to right, 45 = far end to the left")
     a = ap.parse_args()
     if a.item_cm is not None:
         CFG["pickup"]["object_height_m"] = a.item_cm / 100
@@ -100,6 +116,8 @@ def main():
     log(f"that is {(target[0] - PAN_AXIS_X) * 100:.1f} cm forward and {target[1] * 100:+.1f} cm left; item "
         f"{CFG['pickup']['object_height_m'] * 100:g} cm high, jaw tips "
         f"{(target[2] - TABLE_Z + CFG['pickup']['grasp_height_offset_m']) * 100:.1f} cm above the table")
+
+    axis = get_axis(a, px)
 
     if a.execute:
         problems = []
@@ -129,7 +147,8 @@ def main():
         raise SystemExit("the arm starts outside its limits: " + "; ".join(bad) + ". Turn that joint back by hand, then try again")
 
     try:
-        plan = plan_pickup(target, start_q, start_grip, kin, cal, CFG)
+        plan = plan_pickup(target, start_q, start_grip, kin, cal, CFG,
+                           item_axis_deg=axis.axis_deg if axis else None)
     except PlanError as exc:
         log(f"PLAN REJECTED: {exc}")
         append_jsonl("attempts.jsonl", {"mode": "live" if a.execute else "dry", "target_m": target.tolist(),
@@ -145,11 +164,15 @@ def main():
         io = ServoIO(bus, IDS)
         # Planning and the typed yes take a while; the limp arm or the item may have moved since.
         if px is not None:
-            now_at = get_target(a)[0]
+            now_at, _, now_px = get_target(a)
             moved = float(np.linalg.norm(now_at - target))
             if moved > MOVED_M:
                 bus.close()
                 raise SystemExit(f"the item is now {moved * 100:.1f} cm from where it was planned; run this again")
+            again = get_axis(a, now_px) if axis else None
+            if again and angle_between(again.axis_deg, axis.axis_deg) > TURNED_DEG:
+                bus.close()
+                raise SystemExit("the item lies differently now than when it was planned; run this again")
         moved = arm_moved(start_ticks, io.read_ticks())
         if moved:
             bus.close()

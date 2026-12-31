@@ -12,7 +12,9 @@ from .selection import Detection, TargetSelector
 NEAR_DEPOSIT_M = 0.06       # an item this close to the drop point was already picked up
 LEFT_ON_TABLE_PX = 25.0
 MOVED_DEG = 2.0
-TOO_WIDE_M = 0.16           # a box wider than this both ways is not litter the jaws could hold: the printed sheet (P19)
+# A box wider than this both ways is not litter the jaws could hold: the printed sheet, 21.6 cm (P19). Not less: a half-litre
+# bottle (20.5 x 6.5 cm) lying diagonally fills a box of 19 cm both ways.
+TOO_WIDE_M = 0.20
 
 
 def limit_to_calibration(kin, cal) -> None:
