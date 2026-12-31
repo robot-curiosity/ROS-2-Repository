@@ -5,6 +5,9 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 ## Dec 30, 2026
 
+- **Fixed: a jaw stopped far open counted as a grip.** At 53.5 degrees nothing was carried, but the program said "candidate success". Above
+  `max_grip_gap_deg` (45, a guess between 16.2 held and 53.5 missed) it now says "not known", also if the item is gone from its spot. It still
+  lifts and carries. Simulated only. A full can may read about 50; set the limit again for another jaw.
 - **First pickups aimed by the detector on the real arm.** Camera and arm calibration passed on the desk, and the arm moved a paper ball in
   3 of 4 tries. Not scored as successes, because rise and hold were not measured. See [PI_SESSION.md](PI_SESSION.md); new problems P16 to P19.
 - **Fixed: the jaws closed again right after letting go** (P17), when the grip was "stalled".

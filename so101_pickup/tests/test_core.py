@@ -244,6 +244,32 @@ def test_grip_classification_empty_vs_stalled(kin):
     assert res.grasp == "stalled"
 
 
+@pytest.mark.parametrize("gap_deg, grasp", [
+    (1.7, "empty"), (1.8, "empty"),                                        # misses on the real arm, Dec 30
+    (4.8, "stalled"), (6.9, "stalled"), (8.1, "stalled"), (16.2, "stalled"),   # carried
+    (53.5, "too_wide"),                                                    # a miss that was called a candidate success
+])
+def test_grip_check_agrees_with_the_real_gaps(kin, gap_deg, grasp):
+    cfg, cal = fast_cfg(), make_cal()
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    block = 1800 + round(gap_deg * 4096 / 360)
+    io = _sim_for(plan, cal, gripper_block_ticks=block)
+    res = Executor(io, cal, cfg, on_leg_done=lambda leg, r: leg.name != "lift", log=lambda *_: None).run(plan)
+    assert res.grasp == grasp and res.grip_gap_deg == pytest.approx(gap_deg, abs=0.3)
+    lift = next(leg for leg in plan.legs if leg.name == "lift")
+    pull = block - lift.waypoints_ticks[-1]["gripper"]
+    assert pull <= 58                                       # never pulls harder than the squeeze, also when jammed
+
+
+def test_grip_limit_comes_from_the_settings(kin):
+    cfg, cal = fast_cfg(), make_cal()
+    cfg["gripper"]["max_grip_gap_deg"] = 60.0
+    plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)
+    io = _sim_for(plan, cal, gripper_block_ticks=1800 + round(53.5 * 4096 / 360))
+    res = Executor(io, cal, cfg, on_leg_done=lambda leg, r: leg.name != "close", log=lambda *_: None).run(plan)
+    assert res.grasp == "stalled"
+
+
 def test_squeeze_is_kept_after_closing(kin):
     cfg, cal = fast_cfg(), make_cal()
     plan = plan_pickup((0.2, 0.0, 0.015), np.zeros(5), 0.0, kin, cal, cfg)

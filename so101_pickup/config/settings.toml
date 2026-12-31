@@ -53,6 +53,10 @@ servo_accel = 20
 # A grasp is only *suspected* when the jaw stalls short of closed by more than this:
 # Real gaps so far, paper ball: about 1.7 empty or slipped (twice); about 3, 4.8, 5.4 and 6.9 held. Six tries, so a hint only.
 stall_gap_deg = 2.5
+# ...and by no more than this: 53.5 was a miss on Dec 30, real grips were 3 to 16.2. In between nothing is measured, so 45 is a guess.
+# Above it the arm still lifts and carries, but the result is "not known". A full 6.6 cm can may read about 50 (rough estimate).
+# Set both limits again for another jaw.
+max_grip_gap_deg = 45.0
 # After closing, keep commanding this much tighter than where the jaw stopped (about 5 held it for whole carries, Dec 30).
 squeeze_deg = 5.0
 # ...and only *verified* by vision after lift (target gone from table / in jaw region).

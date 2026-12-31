@@ -202,6 +202,12 @@ def test_barely_held_ball_is_carried_not_dropped(tmp_path):
     assert rec["completed_legs"][-1] == "retreat" and rec["auto_verdict"].startswith("candidate success")
 
 
+def test_jaw_stopped_far_open_is_not_a_success(tmp_path):
+    r, rec = run_program("held", tmp_path, grip=0.483)      # 53.5 degrees; the ball was pushed away, so it is gone from its spot
+    assert rec["grasp"] == "too_wide" and rec["left_on_table"] == "no", r.stderr
+    assert rec["auto_verdict"].startswith("NOT KNOWN") and rec["completed_legs"][-1] == "retreat"
+
+
 def test_ball_on_the_sheet_is_carried_although_the_sheet_stays_in_view(tmp_path):
     r, rec = run_program("on the sheet", tmp_path)               # P19, with the sheet's middle exactly under the ball
     assert rec["left_on_table"] == "no" and rec["completed_legs"][-1] == "retreat", r.stderr

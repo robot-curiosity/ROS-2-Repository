@@ -7,6 +7,8 @@
 - The gripper close is classified from measurement, never assumed:
     "empty"      jaw reached (near) the closed command -> nothing between the jaws
     "stalled"    jaw stopped short by > stall_gap -> something is (probably) held
+    "too_wide"   jaw stopped short by > max_grip_gap -> jammed or blocked, NOT counted as held
+                 (it still eases off and lifts, in case it is a wide item)
   "stalled" is only a *candidate* grasp; pickup success additionally needs vision
   (object gone from its table spot after lift) AND the operator's observation.
 """
@@ -34,7 +36,7 @@ class ExecResult:
     completed_legs: list[str] = field(default_factory=list)
     stopped_in: str | None = None
     reason: str = "ok"
-    grasp: str | None = None          # "empty" | "stalled" | None
+    grasp: str | None = None          # "empty" | "stalled" | "too_wide" | None
     grip_gap_deg: float | None = None
     max_tracking_err_deg: float = 0.0
     events: list[str] = field(default_factory=list)
@@ -53,6 +55,7 @@ class Executor:
         self.settle_ticks = math.radians(m["settle_tolerance_deg"]) / RAD_PER_TICK
         self.settle_timeout = m["settle_timeout_s"]
         self.stall_gap_ticks = math.radians(cfg["gripper"]["stall_gap_deg"]) / RAD_PER_TICK
+        self.max_gap_ticks = math.radians(cfg["gripper"].get("max_grip_gap_deg", 45.0)) / RAD_PER_TICK
         self.squeeze_ticks = math.radians(cfg["gripper"].get("squeeze_deg", 5.0)) / RAD_PER_TICK
 
     def _check_cancel(self):
@@ -113,8 +116,8 @@ class Executor:
         cmd = leg.waypoints_ticks[-1]["gripper"]
         gap = abs(last - cmd)
         res.grip_gap_deg = math.degrees(gap * RAD_PER_TICK)
-        res.grasp = "stalled" if gap > self.stall_gap_ticks else "empty"
-        if res.grasp == "stalled":
+        res.grasp = "empty" if gap <= self.stall_gap_ticks else "stalled" if gap <= self.max_gap_ticks else "too_wide"
+        if res.grasp != "empty":
             # Ease off: command where the jaw actually is plus a small squeeze, so the servo
             # does not keep pulling hard against the object and trip overload (arm-sim lesson).
             closing_dir = 1 if cmd > last else -1
@@ -132,7 +135,7 @@ class Executor:
             for leg in plan.legs:
                 current = leg.name
                 self.log(f"leg {leg.name} ({leg.duration_s:.1f}s)")
-                if leg.name in ("lift", "to_deposit", "lower") and res.grasp == "stalled":
+                if leg.name in ("lift", "to_deposit", "lower") and res.grasp in ("stalled", "too_wide"):
                     # Keep the eased-off gripper hold instead of the planned fully-closed command.
                     hold = self._grip_hold
                     for wp in leg.waypoints_ticks:

@@ -175,6 +175,8 @@ def main():
             # Not proof: on Dec 24 a held paper ball stopped the jaw at 2.7 percent, empty was 1.6. Opening here would
             # drop it, so lift and look. The jaw keeps its closed command.
             log("jaw closed almost fully: a thin or soft item, or nothing. Lifting to find out")
+        if leg.name == "close" and res.grasp == "too_wide":
+            log("jaw stopped far open: jammed, blocked, or a very wide item. Not counted as a grip")
         if leg.name == "lift" and px is not None and a.execute:    # a dry run leaves the real item where it is
             verdict["left_on_table"] = left_on_table(vision_state, px, CFG, load_camera_calibration(CAMERA_CAL_PATH))
             log(f"post-lift vision: object still at original spot? {verdict['left_on_table']}")
@@ -193,9 +195,10 @@ def main():
             log(f"recovery not planned ({exc}); HOLDING measured pose")
 
     if res.stopped_in is None:
-        jaw = "grip stalled on object" if res.grasp == "stalled" else "jaw almost closed: thin item or nothing"
+        jaw = {"stalled": "grip stalled on object", "too_wide": "jaw stopped too far open to count as a grip"}.get(
+            res.grasp, "jaw almost closed: thin item or nothing")
         gone = verdict["left_on_table"] == "no"
-        auto = ("candidate success" if gone or res.grasp == "stalled" else "NOT KNOWN whether it held anything") + (
+        auto = ("candidate success" if res.grasp == "stalled" or gone and res.grasp != "too_wide" else "NOT KNOWN whether it held anything") + (
             f" ({jaw}, {'vision: not left on table' if gone else 'no vision confirmation'})")
     else:
         auto = f"stopped in {res.stopped_in}: {res.reason}"

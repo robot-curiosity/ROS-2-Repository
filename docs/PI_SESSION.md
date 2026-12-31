@@ -203,7 +203,7 @@ roll of tape was on the table at the end. They stay in the table and the log, bu
 
 - **The 1.2 cm is a stopgap**, chosen between two misses. The proper fix is `aim_session.py arm --redo` on the tag sheet.
 - **The drop fix works:** about 1 cm off in the two measured drops, against 4 to 10 cm in the morning.
-- **A large gap is not a grip either.** At 53.5 deg the jaw stopped far from closed and nothing was carried. The grip check has no upper limit.
+- **A large gap is not a grip either.** At 53.5 deg the jaw stopped far from closed and nothing was carried. The grip check had no upper limit; it now has one (`max_grip_gap_deg`).
 - **Settings:** as in the morning (14:12 at 45 deg/s, the rest at 30), and `jaw_offset_m` 0.042 from 14:18 on, because at 0.045 the fixed jaw would have left the workspace box.
 
 ### Request: a fork-shaped moving jaw
@@ -234,7 +234,7 @@ Not in the request, but the design has to settle these (Claude's notes):
 both tips when open and closed.
 
 **After fitting it:** move it by hand through its whole range before any power. Then set the gripper's closed position and limits again, and
-`stall_gap_deg`, `jaw_offset_m` and `held_offset_m`: "closed" is no longer jaw against jaw, so the old empty reading (about 1.7 deg) does not hold. Then
+`stall_gap_deg`, `max_grip_gap_deg`, `jaw_offset_m` and `held_offset_m`: "closed" is no longer jaw against jaw, so the old empty reading (about 1.7 deg) does not hold. Then
 film 10 picks each with the old and the new jaw, same ball, same places.
 
 This reopens the Dec 24 decision to wait with a redesign until pads are tested (`DECISIONS.md`). Bryan and Christopher decide.
