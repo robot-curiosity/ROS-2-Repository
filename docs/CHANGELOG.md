@@ -5,6 +5,11 @@ Decisions are in [DECISIONS.md](DECISIONS.md), open problems in [PROBLEMS.md](PR
 
 ## Dec 30, 2026
 
+- **New, simulated only: the arm may stand higher than the litter** (books, the robot's shelf). `aim_session.py surface` measures the height and the
+  sheet's place by touching 5 printed spots; camera, target, limits and drop point follow. Without it nothing changes. Steps: `CAMERA_AIM.md`, 3b.
+- **New: the fork jaw with a lip** (`so101_pickup/cad/`, Bryan's choice), one setting to switch (`[jaw] fitted`), and a physics simulation of the whole pickup with the
+  raised arm and each jaw (`so101_pickup/sim/`). The real arm refuses a jaw whose values are not measured.
+- Items lower than 1.8 cm: `pick` now keeps the jaw tip at 9 mm instead of going lower or refusing.
 - **First pickups aimed by the detector on the real arm.** Camera and arm calibration passed on the desk, and the arm moved a paper ball in
   3 of 4 tries. Not scored as successes, because rise and hold were not measured. See [PI_SESSION.md](PI_SESSION.md); new problems P16 to P19.
 - **Fixed: the jaws closed again right after letting go** (P17), when the grip was "stalled".

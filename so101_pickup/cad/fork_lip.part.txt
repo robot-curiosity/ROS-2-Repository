@@ -1,0 +1,38 @@
+partdown 3
+part "Fork jaw with lip" {
+  material "PLA"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+  color "#8e44ad"
+  // rough: the fixed jaw is taken from the stock SO-101 file, not measured on the real robot.
+  param gap = 34 mm in 24..35 mm "Gap between prongs"
+  param prong = 7 mm in 5..10 mm "Prong width"
+
+  // The stock hub keeps the servo fit unchanged. Only the finger is replaced.
+  stock = import("moving_jaw_so101.step")
+  hub = cut(above: xz(20 mm))
+  // why: the user wants room near the pivot for bigger objects, and a stronger tip for outdoor use.
+  // Each prong bows out past the fixed jaw, then curls in under the ball.
+  sketch side_view on xy {
+    blade = path([8 mm, -17.5 mm], line([8 mm, -20 mm]), spline([[12.5 mm, -32 mm], [13.5 mm, -46 mm], [9 mm, -62 mm], [2 mm, -75 mm], [-9.5 mm, -85 mm]], smooth: start), arc([-16.5 mm, -80 mm], through: [-15 mm, -84.2 mm]), spline([[-9.5 mm, -73.5 mm], [-5 mm, -62 mm], [1 mm, -47 mm], [0, -33 mm], [-8 mm, -22 mm]]), line([-8 mm, -17.5 mm]))
+    grips = repeat(circle(d: 1.8 mm), at: [[-5.3 mm, -62.8 mm], [-7.2 mm, -68.5 mm], [-9.7 mm, -73.9 mm]])
+    outline = blade - grips
+  }
+  prongs = extrude(side_view, gap + 2 * prong, both: true)
+  // why: with 24 mm between them, an off-center ball rolled out sideways in simulation.
+  // why: gap plus both prongs is 48 mm, the hub width, so one prong lies flat on the print bed.
+  // The fixed jaw passes through this slot as the fork closes.
+  sketch slot_view on yz { slot = slot(from: [-120 mm, 0], to: [-36 mm - gap / 2, 0], width: gap) }
+  slot = cut(slot_view)
+  // why: caps and wrappers narrower than the gap slipped between the prongs in simulation.
+  // A thin wall across the back of the tips stops them. It stays low so a 3.8 cm ball rests on the prongs, not on it.
+  sketch lip_view on xy {
+    blade = path([8 mm, -17.5 mm], line([8 mm, -20 mm]), spline([[12.5 mm, -32 mm], [13.5 mm, -46 mm], [9 mm, -62 mm], [2 mm, -75 mm], [-9.5 mm, -85 mm]], smooth: start), arc([-16.5 mm, -80 mm], through: [-15 mm, -84.2 mm]), spline([[-9.5 mm, -73.5 mm], [-5 mm, -62 mm], [1 mm, -47 mm], [0, -33 mm], [-8 mm, -22 mm]]), line([-8 mm, -17.5 mm]))
+    back = path([9 mm, -73 mm], line([-0.3 mm, -73 mm]), spline([[-4.7 mm, -78.1 mm], [-9.7 mm, -82.2 mm], [-14.7 mm, -84.4 mm]]), line([-14.7 mm, -88 mm]), line([9 mm, -88 mm]))
+    lip = back & blade
+  }
+  lip = extrude(lip_view, gap + 2 mm, both: true)
+  // Lying on its side, so the layers run along the finger. Needs supports.
+  frame print_bed = place(origin: [0, -30 mm, -24 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame pivot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

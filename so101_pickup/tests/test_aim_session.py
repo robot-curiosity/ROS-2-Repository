@@ -41,7 +41,6 @@ def test_camera_session_fits_with_redo_and_refuses_an_unmoved_item(cam, monkeypa
         key, cam["spot"] = next(script)
         return key
     monkeypatch.setattr("builtins.input", ask)
-    monkeypatch.setattr(ai.walk, "__defaults__", (ask,))
     ai.camera(None)
     pts = [json.loads(x) for x in cc.PTS.read_text().splitlines()]
     assert [p["role"] for p in pts] == ["fit", "fit", "holdout"] * 3

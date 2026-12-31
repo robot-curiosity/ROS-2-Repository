@@ -191,6 +191,20 @@ def _tilt_of(kin, q, p) -> float:
     return float(math.acos(np.clip(-d[2], -1, 1)))
 
 
+def _clear_of_edge(frames, ws, where) -> None:
+    """The base may stand on something with the litter lower down (surface.py). No part of the arm may dip below the top of
+    it before it is past its front edge. Checked along the links, because a link can cross the edge with both ends clear."""
+    edge = ws.get("edge_x_m")
+    if edge is None:
+        return
+    p = np.array([frames[f][:3, 3] for f in CLEARANCE_FRAMES])
+    for a, b, f in zip(p, p[1:], CLEARANCE_FRAMES[1:]):
+        s = a + np.linspace(0, 1, 11)[:, None] * (b - a)
+        if np.any((s[:, 0] < edge) & (s[:, 2] < ws["edge_z_min_m"])):
+            raise PlanError(f"{where}: {f} would hit what the arm stands on. Item too close to it, or the arm "
+                            "started out hanging over its edge")
+
+
 def preflight(plan: PickupPlan, kin: SO101Kinematics, cal: ArmCalibration, cfg: dict) -> None:
     """Check EVERY waypoint of EVERY leg; raise PlanError before anything moves."""
     ws = cfg["workspace"]
@@ -215,6 +229,7 @@ def preflight(plan: PickupPlan, kin: SO101Kinematics, cal: ArmCalibration, cfg: 
                 z = frames[f][2, 3]
                 if z < ws["z_min_m"]:
                     raise PlanError(f"{where}: {f} at z={z:.3f} m below table clearance {ws['z_min_m']} m")
+            _clear_of_edge(frames, ws, where)
             tcp = frames["gripper_frame_link"][:3, 3]
             if leg.in_workspace and not inside_box(tcp, ws):
                 raise PlanError(f"{where}: TCP {np.round(tcp, 3)} leaves the workspace box")

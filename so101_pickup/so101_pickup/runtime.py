@@ -14,6 +14,7 @@ CFG = load_config()
 CAL_DIR = Path(CFG["paths"]["calibration_dir"])
 LOG_DIR = Path(CFG["paths"]["log_dir"])
 JOINT_CAL_PATH = CAL_DIR / "joints.json"
+SURFACE_PATH = CAL_DIR / "surface.json"        # where the litter lies, seen from the arm (surface.py)
 CAMERA_CAL_PATH = CAL_DIR / "camera_table.json"
 IDS = {n: CFG["joints"][n]["id"] for n in JOINT_ORDER}
 

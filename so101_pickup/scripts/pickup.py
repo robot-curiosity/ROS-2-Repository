@@ -33,10 +33,11 @@ from so101_pickup.hardware_lock import HardwareLocked  # noqa: E402
 from so101_pickup.planner import Leg, PickupPlan, PlanError, interpolate_leg, plan_pickup, preflight  # noqa: E402
 from so101_pickup.pickup_checks import (arm_moved, left_on_table, limit_to_calibration, outside_limits,  # noqa: E402
                                         watch_reachable)
-from so101_pickup.runtime import (CAMERA_CAL_PATH, CFG, IDS, append_jsonl, confirm, kinematics,  # noqa: E402
-                                  load_joint_cal, vision_state)
+from so101_pickup.runtime import (CAMERA_CAL_PATH, CFG, IDS, SURFACE_PATH, append_jsonl, confirm,  # noqa: E402
+                                  kinematics, load_joint_cal, vision_state)
+from so101_pickup.surface import SurfaceError, load as load_surface  # noqa: E402
 
-PAN_AXIS_X, TABLE_Z = 0.0388353, -0.0024
+PAN_AXIS_X = 0.0388353
 MOVED_M = 0.015              # item moved more than this between planning and the typed yes: plan again
 
 
@@ -47,14 +48,16 @@ def log(msg):
         f.write(line + "\n")
 
 
-def get_target(a):
-    z = TABLE_Z + CFG["pickup"]["object_height_m"] / 2.0
+def get_target(a, surface):
+    z = surface.z_m + CFG["pickup"]["object_height_m"] / 2.0
     if a.target:
         return np.array([a.target[0] / 100 + PAN_AXIS_X, a.target[1] / 100, z]), {"source": "tape", "cm": a.target}, None
     cam = load_camera_calibration(CAMERA_CAL_PATH)
     if cam is None or not cam.validated:
         raise SystemExit("no VALIDATED camera calibration (camera/arm not yet secured+calibrated); "
                          "use --target FWD_CM LEFT_CM for a tape-measured target")
+    if not surface.fits(cam):
+        raise SystemExit("the camera was calibrated before the arm's height was measured or changed; run aim_session.py tags (or camera) again")
     seen, why = watch_reachable(vision_state, cam, CFG)
     if seen is None:
         raise SystemExit(f"no fresh, stable target within reach: {why}")
@@ -90,22 +93,31 @@ def main():
         CFG["pickup"]["object_height_m"] = a.item_cm / 100
     if a.lower_cm is not None:
         CFG["pickup"]["grasp_height_offset_m"] = -a.lower_cm / 100
+    kin, cal = kinematics(), load_joint_cal()
+    try:
+        surface = load_surface(SURFACE_PATH, cal)
+    except SurfaceError as exc:
+        raise SystemExit(f"{exc}")
+    surface.apply(CFG)
+    log(f"{surface}")
     if a.deposit:
         CFG["deposit"] = {"x_m": a.deposit[0] / 100 + PAN_AXIS_X, "y_m": a.deposit[1] / 100,
-                          "z_m": a.deposit[2] / 100 + TABLE_Z}
-    kin, cal = kinematics(), load_joint_cal()
+                          "z_m": a.deposit[2] / 100 + surface.z_m}
     limit_to_calibration(kin, cal)
-    target, tinfo, px = get_target(a)
+    target, tinfo, px = get_target(a, surface)
     log(f"target {np.round(target, 3)} m from {tinfo}")
     log(f"that is {(target[0] - PAN_AXIS_X) * 100:.1f} cm forward and {target[1] * 100:+.1f} cm left; item "
         f"{CFG['pickup']['object_height_m'] * 100:g} cm high, jaw tips "
-        f"{(target[2] - TABLE_Z + CFG['pickup']['grasp_height_offset_m']) * 100:.1f} cm above the table")
+        f"{(target[2] - surface.z_m + CFG['pickup']['grasp_height_offset_m']) * 100:.1f} cm above the table")
 
     if a.execute:
         problems = []
         if not cal.fully_validated:
             problems.append("joint/gripper calibration not validated "
                             f"({[n for n, j in cal.joints.items() if not j.validated]}, gripper={cal.gripper.validated})")
+        jaw = CFG["jaw"]["fitted"]
+        if not CFG["jaws"][jaw].get("measured", False):
+            problems.append(f"the values for the jaw {jaw!r} are not measured yet ([jaws.{jaw}] in settings.toml, cad/README.md)")
         if problems:
             raise SystemExit("LIVE refused: " + "; ".join(problems))
 
@@ -140,12 +152,12 @@ def main():
     log("PLAN OK (preflight passed for every waypoint)\n" + plan.summary())
 
     if a.execute:
-        if not confirm("LIVE pickup: operator present, hand near power/E-stop, area clear?"):
+        if not confirm(f"{surface}. LIVE pickup: that still true, operator present, hand near power/E-stop, area clear?"):
             sys.exit("not executed")
         io = ServoIO(bus, IDS)
         # Planning and the typed yes take a while; the limp arm or the item may have moved since.
         if px is not None:
-            now_at = get_target(a)[0]
+            now_at = get_target(a, surface)[0]
             moved = float(np.linalg.norm(now_at - target))
             if moved > MOVED_M:
                 bus.close()
@@ -213,7 +225,7 @@ def main():
         "grasp": res.grasp, "grip_gap_deg": res.grip_gap_deg, "left_on_table": verdict["left_on_table"],
         "max_tracking_err_deg": res.max_tracking_err_deg, "auto_verdict": auto,
         "recovery": recovery.reason if recovery else None, "operator_observation": observed,
-        "calibration_source": cal.source})
+        "calibration_source": cal.source, "jaw": CFG["jaw"]["fitted"], "base_above_surface_m": round(surface.height_m, 4)})
     if a.execute:
         log("Arm left HOLDING with torque ON. To power down: support the arm, then "
             "scripts/arm_tool.py release --execute")

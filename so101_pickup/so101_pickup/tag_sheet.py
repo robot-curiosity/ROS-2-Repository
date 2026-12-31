@@ -5,7 +5,7 @@ the camera's pose; the lens is estimated from the same look, because the zoom of
 lie ON the table, while the detector reports the middle of an item ABOVE it. The mapping is therefore made for the height
 of that middle. Leaving that out puts a 6 cm ball about 17 mm off with the camera 60 degrees down.
 
-It cannot notice a sheet printed at the wrong size, or a base that is not on its outline.
+It cannot notice a sheet printed at the wrong size, or a base that is not on its outline (surface.py measures that).
 """
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ import time
 import numpy as np
 
 from .camera_calib import CameraCalibration, apply_homography, fit_homography
+from .surface import PAN_AXIS_X, TABLE_Z, Surface
 
-PAN_AXIS_X, TABLE_Z = 0.0388353, -0.0024
 TAG_M = 0.030
 # id -> centre, (cm forward of the pan axis, cm left). Between the 9 spots of aim_session.py.
 TAGS = dict(enumerate([(10, 8.5), (10, 4.5), (10, 0), (10, -4.5), (10, -8.5), (14, 4.5), (14, -4.5), (16.5, 8.5), (16.5, 0),
@@ -171,8 +171,9 @@ def mapping(cam: Camera, z: float) -> np.ndarray:
     return fit_homography(cam.project(grid, z), grid)
 
 
-def calibrate(tags: dict, size, plane_z_m: float, item_height_m: float) -> tuple[CameraCalibration, dict]:
-    """`plane_z_m`: height handed to the arm. `item_height_m`: height of the item the detector looks at."""
+def calibrate(tags: dict, size, plane_z_m: float, item_height_m: float, surface: Surface = Surface()) -> tuple[CameraCalibration, dict]:
+    """`plane_z_m`: height handed to the arm. `item_height_m`: height of the item the detector looks at.
+    The camera is worked out relative to the sheet; `surface` then says where the sheet is from the arm."""
     cam, used, dropped = fit_camera(tags, size)
     err = []
     ids = sorted(used)
@@ -184,9 +185,9 @@ def calibrate(tags: dict, size, plane_z_m: float, item_height_m: float) -> tuple
     rms, worst = float(np.sqrt(np.mean(np.square(err)))), float(max(err))
     ok = rms <= MAX_RMS_M and worst <= MAX_ERR_M
     notes = [NOTE] + ([] if ok else [f"left-out tags are {rms * 1000:.1f} mm off (worst {worst * 1000:.1f})"])
-    cal = CameraCalibration(mapping(cam, TABLE_Z + item_height_m / 2).tolist(), plane_z_m, [], [], rms, rms, worst, ok,
+    cal = CameraCalibration((surface.matrix() @ mapping(cam, TABLE_Z + item_height_m / 2)).tolist(), plane_z_m, [], [], rms, rms, worst, ok,
                             MAX_RMS_M, time.strftime("%Y-%m-%dT%H:%M:%S%z"), notes)
-    return cal, {**cam.describe(), "used": ids, "dropped": dropped}
+    return surface.tag(cal), {**cam.describe(), "used": ids, "dropped": dropped}
 
 
 def item_note(item_cm: float) -> str:
