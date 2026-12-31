@@ -105,6 +105,7 @@ class Args:
 
 class NoArgs:
     item_cm = None
+    turn = False
 
 
 def test_session_replaces_the_nine_spots_only_after_yes_then_follows_the_camera(files, monkeypatch, capsys):

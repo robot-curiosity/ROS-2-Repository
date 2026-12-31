@@ -199,7 +199,7 @@ def look_again(a):
 def where(a):
     import calibrate_camera as cc
     from so101_pickup.pickup_checks import watch_reachable
-    from so101_pickup.runtime import vision_state
+    from so101_pickup.runtime import item_angle, vision_state
     look_again(a)
     cam = cc.load_camera_calibration(cc.CAMERA_CAL_PATH)
     if cam is None or not cam.validated:
@@ -214,6 +214,8 @@ def where(a):
         n = min(range(len(SPOTS)), key=lambda i: math.dist((f, left), SPOTS[i]))
         print(f"  {f:.1f} cm forward, {abs(left):.1f} cm {'left' if left >= 0 else 'right'} (confidence {det.conf:.2f}). "
               f"Nearest printed spot is {n + 1}, {math.dist((f, left), SPOTS[n]):.1f} cm away")
+        axis, no = item_angle(det.cx, det.cy, cam)
+        print(f"  {axis or 'no direction: ' + no}")
 
 
 def arm(a):
@@ -243,6 +245,7 @@ def pick(a):
     cmd = [sys.executable, str(HERE / "pickup.py"), "--deposit", *DEPOSIT]
     if item_cm:             # the same height for the camera and the arm; tips 1 cm below the middle, as in the picks of Dec 30
         cmd += ["--item-cm", f"{item_cm:g}", "--lower-cm", f"{min(1.0, max(0.0, item_cm / 2 - MIN_TIP_CM)):g}"]
+    cmd += ["--turn"] if a.turn else []
     if subprocess.run(cmd).returncode:
         sys.exit("dry run refused; the arm was not moved")
     print("\nCompare 'cm forward' and 'cm left' above with where the item really is. More than about 1 cm off: answer no.")
@@ -256,6 +259,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["camera", "tags", "where", "arm", "pick"])
     ap.add_argument("--item-cm", type=float, help="tags, where, pick: height of the item as it lies there "
                     "(default: what `tags` used, else object_height_m in the settings)")
+    ap.add_argument("--turn", action="store_true", help="pick: turn the wrist to a long item (docs/WRIST_TURN.md)")
     ap.add_argument("--redo", action="store_true", help="arm: calibrate again even if already done")
     args = ap.parse_args()
     {"camera": camera, "tags": tags, "where": where, "arm": arm, "pick": pick}[args.cmd](args)

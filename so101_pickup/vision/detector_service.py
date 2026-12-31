@@ -10,6 +10,7 @@ Single consumer of the UDP stream from the host's rpicam-vid. Serves (network=ho
   /stream.mjpg  annotated MJPEG
   /target       JSON: latest detections + stable selection (presence only; no localization)
   /status       JSON: health
+  /outline?u=&v=  JSON: outline (or edges) of the detected item nearest that pixel, worked out when asked
 
 The arm controller on the host polls /target and itself re-checks frame age and
 stability; it never trusts this process blindly.
@@ -17,6 +18,7 @@ stability; it never trusts this process blindly.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import threading
@@ -24,11 +26,13 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import item_outline  # noqa: E402
 from so101_pickup.config import load_config  # noqa: E402
 from so101_pickup.perception_scheduler import Observation, Scheduler  # noqa: E402
 from so101_pickup.selection import Detection, TargetSelector  # noqa: E402
@@ -98,6 +102,29 @@ class FrameGrabber(threading.Thread):
             return self.frame, self.frame_time, self.frame_id, self.error
 
 
+class Outliner:
+    """Works on the clean picture the detector last looked at, not on the preview, which has boxes drawn in it."""
+
+    def __init__(self, path=VC.get("outline_model_path")):
+        self.lock, self.seen, self.net = threading.Lock(), None, None
+        try:
+            self.net = item_outline.load_model(path) if path and Path(path).exists() else None
+        except (cv2.error, AttributeError) as exc:      # AttributeError: OpenCV too old to read the file
+            log(f"outline model not usable, edges only: {exc}")
+
+    def look(self, u, v):
+        seen = self.seen
+        if seen is None or time.time() - seen[2] > 2 * PK["max_frame_age_s"]:
+            return {"error": "no fresh picture"}
+        frame, dets, _ = seen
+        near = [d for d in dets if d.x1 <= u <= d.x2 and d.y1 <= v <= d.y2]
+        if not near:
+            return {"error": "nothing detected at that pixel"}
+        d = min(near, key=lambda d: math.hypot(d.cx - u, d.cy - v))
+        with self.lock:                                 # one network, one caller at a time
+            return item_outline.look(frame, (d.x1, d.y1, d.x2, d.y2), self.net)
+
+
 class Detector(threading.Thread):
     def __init__(self, grabber: FrameGrabber):
         super().__init__(daemon=True)
@@ -109,6 +136,7 @@ class Detector(threading.Thread):
                                        PK["min_confidence"], PK["max_frame_age_s"])
         self.lock = threading.Lock()
         self.jpeg = None
+        self.outliner = Outliner()
         self.state = {"ok": False, "error": "warming up"}
         self.infer_ms = 0.0
         self.sched = Scheduler(SC) if SC.get("enabled") else None      # None = every frame, as before
@@ -135,6 +163,7 @@ class Detector(threading.Thread):
                 self.infer_ms = (time.time() - t0) * 1000
                 dets = [Detection(*map(float, b[:4]), float(c), int(k)) for b, c, k in
                         zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), r.boxes.cls.tolist())]
+                self.outliner.seen = (frame, dets, ftime)
                 sel = self.selector.update(dets, ftime, time.time(), fid)
                 if self.sched:
                     seen = any(d.conf >= PK["min_confidence"] for d in dets)
@@ -225,6 +254,13 @@ def make_handler(det: Detector):
                     st = dict(det.state)
                 st["served_at"] = time.time()
                 return self._send(200, "application/json", json.dumps(st).encode())
+            if self.path.startswith("/outline?"):
+                try:
+                    q = parse_qs(urlparse(self.path).query)
+                    out = det.outliner.look(float(q["u"][0]), float(q["v"][0]))
+                except Exception as exc:  # noqa: BLE001
+                    out = {"error": f"outline failed: {exc}"}
+                return self._send(200, "application/json", json.dumps(out).encode())
             if self.path == "/stream.mjpg":
                 self.send_response(200)
                 self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")

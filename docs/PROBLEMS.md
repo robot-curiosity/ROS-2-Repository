@@ -29,7 +29,7 @@ Decided Dec 25: Docker on the Pi (D1), Christopher's motor code for the arm (D2)
 
 | # | Problem | Next step |
 |---|---|---|
-| P7 | The grab works on 37 of 150 items in simulation (25 percent). By item, best to worst: ball 12 of 21, upright can 10 of 22, cup 8 of 21, bottle 4 of 21, lying can 3 of 22, crushed can and wrapper 0. The wrist does not turn to match the item | Research item: turn the wrist. Meanwhile test with balls, cups and upright cans |
+| P7 | The grab works on 37 of 150 items in simulation (25 percent). By item, best to worst: ball 12 of 21, upright can 10 of 22, cup 8 of 21, bottle 4 of 21, lying can 3 of 22, crushed can and wrapper 0. The wrist turn for long items is written but off, and has not run on the real arm | Try it: `so101_pickup/docs/WRIST_TURN.md`. Meanwhile test with balls, cups and upright cans |
 | P8 | The detector is sure about some things that are not litter (light switch 0.92, cables) | Training pictures without litter |
 | P9 | The navigation benchmark collects 45 percent in 10 minutes; the goal is 80 | Research M-items |
 | P10 | The Pi reported undervoltage and throttling | 5 V 5 A supply, cooler |
