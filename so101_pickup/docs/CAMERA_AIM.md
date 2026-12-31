@@ -12,7 +12,7 @@ Print [placement_sheet.pdf](placement_sheet.pdf) at 100 percent (US Letter) firs
     $PY scripts/aim_session.py pick        # dry run, then the real pickup if you type yes
 
 ## 1. Set up, arm power off
-- Arm base and litter on the **same flat surface**, no book under the arm. Clamp the base.
+- Arm base and litter on the **same flat surface**. Clamp the base. Arm on books or on a shelf: do `arm` flat once, then see 3b.
 - Camera about **60 degrees down** (chosen by Bryan, Dec 30), all 9 spots in the picture at `http://<pi>:8090/`. At the 35 degrees from
   CAD none of the spots is in view. Fix everything: if the camera, arm or table moves, run `camera` again.
 - Sheet: the 10 cm line must measure 10 cm. Push the bottom edge against the front of the base, centre line on the middle of the base,
@@ -50,6 +50,20 @@ For when the camera gets moved. [tag_sheet.pdf](tag_sheet.pdf) has AprilTags, th
 ## 3. `arm`
 **From here on a person stays at the 12 V switch.** A person opens the servo lock (`so101_pickup/hardware_lock.py`). Nearly closed jaw tips
 on each spot, Enter. **Lean the gripper as it asks**, upright and leaned over in turn; it matters. It must say `PASS`; type `yes` to save. Then close and open the jaws once by hand.
+
+## 3b. `surface`: the arm stands higher than the litter
+For an arm on books, or on the robot's shelf. **Simulated only.** The arm must already be calibrated (step 3, done flat); that stays valid at any height.
+
+1. Clamp the arm on its books. Tape the sheet flat where the litter will be, spots 1 to 3 nearest to the arm. It need not touch the outline.
+2. `$PY scripts/aim_session.py surface`, 12 V on, motors limp, person at the switch. Jaw tips on 5 spots, Enter at each; `s` skips one you cannot reach.
+   Then type how far the books stick out in front of the arm's feet. It prints the height: **check it with your eyes or a ruler** before the yes.
+3. `$PY scripts/aim_session.py tags` again, then `where` and `pick` as usual. All heights now count from the lower surface.
+
+- It finds the height and also where the sheet lies, so camera and arm agree on the same spots.
+- **Books changed, arm or sheet moved: do it again. Books gone: `$PY scripts/aim_session.py flat`.** The program cannot notice this by itself. With an old
+  height it would push the jaws into the table. `pickup.py` therefore shows the height again before the typed yes.
+- A plan in which the arm would touch the front edge of the books is refused.
+- Simulated with spots touched to 2 mm: the tip ends up 1 mm off typically, 3 mm at worst, for 0 to 12 cm. At 20 cm the far spots are hard to touch.
 
 ## 4. `pick`
 Take the sheet away or leave it. Put the ball **16 to 21 cm forward, at most 8 cm to the side**, everything else out of view. The dry run

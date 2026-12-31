@@ -57,9 +57,20 @@ stall_gap_deg = 2.5
 squeeze_deg = 5.0
 # ...and only *verified* by vision after lift (target gone from table / in jaw region).
 
+# Which moving jaw is on the arm: "stock" or "fork_lip" (Bryan's choice, Dec 30; not printed yet). Shapes: cad/README.md.
+# After changing the jaw: `arm_tool.py gripper-cal`, then measure the values of that jaw below and set measured = true.
+[jaw]
+fitted = "stock"
+[jaws.stock]
+measured = true
+[jaws.fork_lip]
+measured = false
+pickup = { min_tip_m = 0.013 }      # the prongs hang lower than the stock jaw: at 0.009 they hit the floor in simulation
+
 [pickup]
 approach_height_m = 0.08      # above object top before descending
 grasp_height_offset_m = 0.0   # added to object-centre height at the grasp
+min_tip_m = 0.009             # `aim_session.py pick` never plans the jaw tip lower than this above the surface; lower has not been tried
 lift_height_m = 0.10
 # The fixed jaw goes down this far beside the object's centre, so the object is between the jaws.
 # Half the opening: about 9 cm was seen on Dec 24 (docs/PI_SESSION.md). Measure it; 0 = old behaviour.

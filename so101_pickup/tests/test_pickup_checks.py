@@ -169,6 +169,7 @@ start = dict(cal.q_to_ticks([0] * 5), gripper=2100)
 p.ServoIO = lambda bus, ids: Io(ids, start)
 import builtins; builtins.input = lambda q='': 'seen'
 class Cal(Cam):
+    notes = []
     validated = True
 p.load_camera_calibration = lambda path: Cal()
 real = p.Executor

@@ -22,15 +22,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from so101_pickup.camera_calib import build_calibration, load_camera_calibration  # noqa: E402
-from so101_pickup.runtime import (CAL_DIR, CAMERA_CAL_PATH, CFG, IDS, fresh_stable_target,  # noqa: E402
+from so101_pickup.runtime import (CAL_DIR, CAMERA_CAL_PATH, CFG, IDS, SURFACE_PATH, fresh_stable_target,  # noqa: E402
                                   kinematics, load_joint_cal)
+from so101_pickup.surface import load as load_surface  # noqa: E402
 
 PTS = CAL_DIR / "camera_points.jsonl"
-PAN_AXIS_X, TABLE_Z = 0.0388353, -0.0024
+PAN_AXIS_X = 0.0388353
 
 
 def plane_z():
-    return TABLE_Z + CFG["pickup"]["object_height_m"] / 2.0
+    return load_surface(SURFACE_PATH).z_m + CFG["pickup"]["object_height_m"] / 2.0
 
 
 def load_points():
@@ -57,7 +58,7 @@ def store(u, v, x, y, conf):
 
 
 def save_point(px, spot_cm, conf):
-    store(*px, spot_cm[0] / 100 + PAN_AXIS_X, spot_cm[1] / 100, conf)
+    store(*px, *map(float, load_surface(SURFACE_PATH).spot(spot_cm)), conf)
 
 
 def collect():
@@ -88,7 +89,7 @@ def fit():
     hold = [[*p["px"], *p["xy_m"]] for p in pts if p["role"] == "holdout"]
     if len(fitp) < 4:
         sys.exit(f"need >= 4 fit points (have {len(fitp)})")
-    cal = build_calibration(fitp, hold, plane_z())
+    cal = load_surface(SURFACE_PATH).tag(build_calibration(fitp, hold, plane_z()))
     cal.save(CAMERA_CAL_PATH)
     print(f"fit RMS {cal.fit_rms_m*1000:.1f} mm, HOLDOUT RMS {cal.holdout_rms_m*1000:.1f} mm "
           f"(max {cal.holdout_max_m*1000:.1f} mm) -> validated={cal.validated}  notes={cal.notes}")

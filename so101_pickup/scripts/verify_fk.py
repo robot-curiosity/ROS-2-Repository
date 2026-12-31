@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from so101_pickup.config import ARM_JOINTS  # noqa: E402
 from so101_pickup.feetech import FeetechBus  # noqa: E402
 from so101_pickup.joints import RAD_PER_TICK  # noqa: E402
-from so101_pickup.runtime import CAL_DIR, CFG, IDS, JOINT_CAL_PATH, kinematics, load_joint_cal  # noqa: E402
+from so101_pickup.runtime import CAL_DIR, CFG, IDS, JOINT_CAL_PATH, SURFACE_PATH, kinematics, load_joint_cal  # noqa: E402, F401
 
 PTS = CAL_DIR / "fk_points.jsonl"
 PAN_AXIS_X = 0.0388353   # upstream URDF: shoulder_pan origin in base_link
