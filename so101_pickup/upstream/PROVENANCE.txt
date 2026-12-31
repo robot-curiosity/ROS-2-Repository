@@ -1,0 +1,7 @@
+repo: https://github.com/TheRobotStudio/SO-ARM100
+commit: 141aea7bcac2744d92998e30268c413202a56f96
+files: Simulation/SO101/so101_new_calib.urdf (unmodified)
+not included: Simulation/SO101/assets/*.stl (16 MB). Our code reads only the URDF. To view the model, copy that
+  folder from the commit above to SO101/assets/.
+license: LICENSE (upstream, Apache-2.0)
+fetched: 2026-12-06T09:15:21-08:00

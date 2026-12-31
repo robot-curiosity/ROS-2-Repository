@@ -1,0 +1,36 @@
+{
+ "refine_ms": {
+  "640x480 alone": {
+   "median": 1.13,
+   "p95": 1.33,
+   "max": 140.45
+  },
+  "640x480 beside YOLO": {
+   "median": 2.0,
+   "p95": 9.34,
+   "max": 144.86,
+   "yolo_median_ms": 180.02
+  },
+  "2304x1296 alone": {
+   "median": 3.98,
+   "p95": 4.55,
+   "max": 145.12
+  },
+  "2304x1296 beside YOLO": {
+   "median": 5.05,
+   "p95": 8.77,
+   "max": 155.2,
+   "yolo_median_ms": 88.99
+  }
+ },
+ "network_ms": {
+  "yolo11n.yaml 640 (PyTorch, 2 threads, untrained)": 315.5,
+  "yolo11n.yaml 320 (PyTorch, 2 threads, untrained)": 88.0,
+  "yolo11n.yaml 160 (PyTorch, 2 threads, untrained)": 32.6,
+  "yolo11n.yaml parameters": 2624080,
+  "yolo11n-seg.yaml 640 (PyTorch, 2 threads, untrained)": 511.3,
+  "yolo11n-seg.yaml 320 (PyTorch, 2 threads, untrained)": 143.9,
+  "yolo11n-seg.yaml 160 (PyTorch, 2 threads, untrained)": 43.8,
+  "yolo11n-seg.yaml parameters": 2876848
+ }
+}

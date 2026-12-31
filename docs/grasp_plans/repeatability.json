@@ -1,0 +1,10 @@
+{
+  "_comment": "EXAMPLE. Coordinates are metres in the arm base frame (docs/GRASP_LOG_FORMAT.md); z -0.1675 is a lying can on a table 0.2005 m below the arm base (CAD value per docs/ROBOT_GEOMETRY.md, not measured: TODO: Bryan to measure).",
+  "type": "repeatability",
+  "spot": [
+    0.2,
+    0.0,
+    -0.1675
+  ],
+  "repeats": 10
+}

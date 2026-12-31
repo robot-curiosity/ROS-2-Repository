@@ -1,0 +1,6 @@
+[Unit]
+Description=Curiosity robot stack (behavior starts with enabled:=false)
+Wants=network.target
+
+[Install]
+WantedBy=multi-user.target

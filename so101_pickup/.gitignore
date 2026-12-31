@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+# Operator unlock file for the servo port (so101_pickup/hardware_lock.py)
+servo_bus_unlock*.json
+# Model weights and exports
+*.pt
+*.onnx
+*.ncnn.bin
+*.ncnn.param
+*_ncnn_model/
+# SO-101 meshes: fetch them, see upstream/PROVENANCE.txt
+upstream/SO101/assets/
+# Data that stays on the robot: camera images, recordings, logs, this arm's calibration
+so101-data/
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.h264
+*.log
+/calibration/
+/logs/
+*.db3
+*.mcap
+*.bag
